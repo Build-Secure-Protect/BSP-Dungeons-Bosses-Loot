@@ -1,0 +1,7 @@
+{
+  "note": "Placeholder guards (vanilla mobs) until the bosses line tunes them. Written by tools/gen_guard_lists.py.",
+  "kinds": [
+    "minecraft:husk",
+    "minecraft:stray"
+  ]
+}

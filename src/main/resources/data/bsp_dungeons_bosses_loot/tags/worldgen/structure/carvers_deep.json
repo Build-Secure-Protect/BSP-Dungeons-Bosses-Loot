@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "bsp_dungeons_bosses_loot:carvers_deep_1s",
+    "bsp_dungeons_bosses_loot:carvers_deep_1m",
+    "bsp_dungeons_bosses_loot:carvers_deep_1l",
+    "bsp_dungeons_bosses_loot:carvers_deep_2s",
+    "bsp_dungeons_bosses_loot:carvers_deep_2m",
+    "bsp_dungeons_bosses_loot:carvers_deep_2l",
+    "bsp_dungeons_bosses_loot:carvers_deep_3s",
+    "bsp_dungeons_bosses_loot:carvers_deep_3m",
+    "bsp_dungeons_bosses_loot:carvers_deep_3l"
+  ]
+}

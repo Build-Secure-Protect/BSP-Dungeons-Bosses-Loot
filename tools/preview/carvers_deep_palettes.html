@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Carvers' Deep in real blocks: three palettes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a designer's board of the three block palettes a quarry dungeon's copies roll between
+   IDEA the same carved copy dressed three ways (each copy rolls one), turning in the viewer, every block laid out on a swatch board under it
+   PICTURE one large turning voxel cutaway with palette keys A / B / C, designs 1 / 2 / 3 and sizes S / M / L; three swatch boards below
+   COLOUR BSP dark board: ground #0F1115, panels #10151C, slots #0C0E12; teal for the picked palette
+   TYPE Silkscreen for labels and keys, IBM Plex Sans for text
+   LAYOUT title band; viewer left with its card right (stacked under 900px); three boards in a row; picks */
+:root{color-scheme:dark;--bg:#0F1115;--panel:#10151C;--slot:#0C0E12;--dim:#2A2F3A;--muted:#9AA3B5;--ink:#E6E9F0;--teal:#19D3B0;--violet:#B58CFF;--gold:#FFD23A;--red:#FF6B5C}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(4vw,16px)}
+h1{font:400 clamp(30px,4.4vw,46px)/1.05 Silkscreen,monospace;margin:0 0 10px;text-wrap:balance}
+h2{font:400 clamp(24px,3vw,32px)/1.1 Silkscreen,monospace;margin:0 0 6px}
+h3{font:400 18px/1.2 Silkscreen,monospace;margin:0 0 6px}
+p{margin:0 0 10px;max-width:70ch}
+.lede{color:var(--muted);max-width:80ch}
+.note{color:var(--muted);font-size:14px}
+.wrap{max-width:1240px;margin:0 auto}
+.dg{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.dg{grid-template-columns:minmax(0,1fr)}}
+.view{position:relative;background:var(--slot);border:1px solid var(--dim);min-height:600px;height:clamp(600px,80vh,860px);overflow:hidden}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.lbl{position:absolute;transform:translate(-50%,-100%);font:400 11px/1 Silkscreen,monospace;color:var(--ink);background:rgba(12,14,18,.82);border:1px solid var(--dim);padding:3px 5px;white-space:nowrap;pointer-events:none}
+.lbl.b{border-color:var(--red);color:#ffd2cc}.lbl.v{border-color:var(--violet)}.lbl.e{border-color:var(--teal)}.lbl.p{border-color:var(--gold)}.lbl.s{border-color:#ff2a1a;color:#ffc7bf}
+.bar{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.top{position:absolute;left:8px;top:8px;display:flex;flex-wrap:wrap;gap:6px;right:8px}
+.top .gap{width:10px}
+.key{font:400 13px/1 Silkscreen,monospace;background:var(--panel);color:var(--ink);border:1px solid var(--dim);min-height:36px;min-width:36px;padding:0 10px;cursor:pointer}
+.key:hover{border-color:var(--muted)}.key:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.key[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}
+.key.big{min-height:44px;min-width:44px;font-size:16px}
+.range{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--dim);padding:0 8px;min-height:36px;font:400 12px Silkscreen,monospace}
+input[type=range]{accent-color:var(--teal);width:86px}
+.card{background:var(--panel);border:1px solid var(--dim);padding:16px;display:flex;flex-direction:column;gap:8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:6px}
+.stat{background:var(--slot);border:1px solid var(--dim);padding:6px 8px}
+.stat b{display:block;font:400 18px/1.1 Silkscreen,monospace}.stat span{font-size:13px;color:var(--muted)}
+.uses{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;font-size:14px}
+.uses canvas,.sws canvas{width:32px;height:32px;image-rendering:pixelated;border:1px solid #000;display:block}
+.uses span:last-child{color:var(--muted);font-variant-numeric:tabular-nums}
+.boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;margin-top:14px}
+.board{background:var(--panel);border:1px solid var(--dim);padding:14px;display:flex;flex-direction:column;gap:10px}
+.board.on{border-color:var(--teal)}
+.board h3 button{all:unset;cursor:pointer}.board h3 button:focus-visible{outline:2px solid var(--teal)}
+.grp{font:400 12px/1.2 Silkscreen,monospace;color:var(--muted);margin-top:4px}
+.sws{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.sw{display:flex;gap:8px;align-items:center;font-size:13px;line-height:1.25}
+.sw small{display:block;color:var(--muted);font-size:12px}
+ol li{margin:4px 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="band wrap">
+  <h1>The Carvers' Deep in real blocks: three palettes</h1>
+  <p class="lede">The same copies as the versions page, dressed in the blocks a copy is written in. Every Carvers' Deep copy picks one of the three palettes at random when it is made, a third each, and keeps it. Only the stone, brick, timber and cut-stone dress changes between them; the furniture, rails, chains, lanterns, liquids, ore and loose gravel are the same in all three, and our own blocks (vault door, altar, Marked Tiles, puzzle pieces, the trap blocks) and the chests keep the stand-in colours of the versions page, since their looks are already chosen. Drag to turn, scroll or use + and &minus; to zoom; CUT opens the copy down its middle and PEEL lifts away the levels above.</p>
+</header>
+
+<section class="band wrap" id="deep">
+  <h2>One copy, three dresses</h2>
+  <p class="lede">A, B and C show each palette; 1, 2 and 3 switch designs (Open Pit, Slanted Mine, Workshop Terraces); S, M and L switch sizes. The blocks are drawn as small pixel textures close to the game's, at the stand-ins' shapes.</p>
+  <div class="dg">
+    <div class="view" id="v-cd"></div>
+    <div class="card" id="c-cd"></div>
+  </div>
+</section>
+
+<section class="band wrap" id="boards">
+  <h2>Every block of each palette</h2>
+  <p class="lede">What each page kind becomes in each palette, grouped by what it is for. Click a palette's name to show it in the viewer.</p>
+  <div class="boards" id="b-cd"></div>
+</section>
+
+<section class="band wrap">
+  <h2>How a copy picks</h2>
+  <p class="note">Each copy rolls its palette from its own seed, after its traps, puzzle and rooms, so the same seed always makes the same copy in the same palette. The rooms, traps, chests, guards and puzzle are the same whichever palette it rolls; only the blocks named here change. The small (arena) copies roll theirs too.</p>
+  <p class="note">Sample copies and stand-in colours for our own blocks; the textures are drawn by this page, not the game's own.</p>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+/* ---------- palette: block kinds ---------- */
+const K = {
+  stone:['#7c7e84'], brick:['#6e7178'], mossy:['#5e7254'], cracked:['#64666c'], deep:['#4a4b52'], deeptile:['#3c3d44'],
+  chis:['#8d8a7c'], polish:['#9b9a92'], calc:['#cfcdc2'], gold:['#c9a227'], tet:['#6B4FA3'], ill:['#19D3B0',1],
+  wood:['#7a5a36'], dwood:['#4f3a22'], iron:['#8e9096'], chain:['#3c3f46'], bone:['#e3dcc5'], soil:['#6b4f35'],
+  gravel:['#8a8478'], mural:['#9c7b55'], glyph:['#7ff0d8',1], lantern:['#ffcf6b',1], candle:['#ffe2a0',1], banner:['#8b2f2f'],
+  rope:['#b59a6a'], leaf:['#3f6b35'], grass:['#4f7a3a'], water:['#3a6fb0'], plinth:['#a8a69b'], sand:['#d8c99a'],
+  chB:['#9AA3B5',1], chM:['#19D3B0',1], chE:['#B58CFF',1], chL:['#FFD23A',1], guard:['#FF6B5C',1], boss:['#ff3b2b',1],
+  altar:['#26222a'], ember:['#ff5a3a',1], redstone:['#ff2a1a',1], door:['#2b2730'], tile:['#3fd9bb',1], mirror:['#cfe9ff',1], lever:['#b0b4bc']
+};
+/* kinds this page adds: bells, lava, the trap-dispenser tints and the stand-ins for the seven trap blocks (DBL-2e) */
+Object.assign(K, { bell:['#b8893a'], lava:['#ff6a1a',1], drip:['#a58f78'], dispSlow:['#5f7fb8'], dispPoison:['#4f8f3a'],
+  rune:['#9b6bff',1], memst:['#5ad1ff',1], watch:['#bdb6a0'], eye:['#ff3030',1], crumb:['#b59a72'], blade:['#d8dce3'],
+  mshade:['#8fb0ff',1], sealdoor:['#6a2f2f'], sandtrap:['#e6cf86'], vent:['#3b2b24'], flame:['#ff9a2a',1] });
+const LEG = [['chB','Basic chest'],['chM','Mid chest'],['chE','Epic chest'],['chL','Legendary chest'],['guard','Guard spot'],['boss','Boss'],['tile','Puzzle piece'],['altar','New block (stand-in)'],['redstone','Redstone and pistons'],['rune','Trap block (stand-in)'],['lava','Lava'],['oreM','BSP-Core Magnatite ore'],['cutst','Cut stone']];
+/* the ore kinds are set with the DBL-2a4 and DBL-2a6 kits below, and cut stone with the DBL-2a6 kits; the legend needs them now */
+Object.assign(K, { oreT:['#8a72c4'], oreI:['#3cc7a8'], oreTD:['#5d4b8e'], oreID:['#2a917c'], oreM:['#7d93bf'], oreMD:['#52628a'], cutst:['#c2bba6'] });
+
+/* ---------- seeded random ---------- */
+function rng(seed){ let s = seed % 2147483647; if (s <= 0) s += 2147483646; return () => (s = s * 16807 % 2147483647) / 2147483647; }
+
+/* ---------- a block builder: what a template generator would write ---------- */
+class Builder {
+  constructor(seed){ this.v = new Map(); this.air = new Set(); this.r = rng(seed); this.anchors = []; this.minY = 0; }
+  key(x,y,z){ return x + ',' + y + ',' + z; }
+  set(x,y,z,t,s){ this.v.set(this.key(x,y,z), {x,y,z,t,s:s||null}); this.air.delete(this.key(x,y,z)); if (y < this.minY) this.minY = y; }
+  get(x,y,z){ const e = this.v.get(this.key(x,y,z)); return e ? e.t : null; }
+  del(x,y,z){ this.v.delete(this.key(x,y,z)); this.air.add(this.key(x,y,z)); if (y < this.minY) this.minY = y; }
+  fill(x0,y0,z0,x1,y1,z1,t){ for (let x=Math.min(x0,x1); x<=Math.max(x0,x1); x++) for (let y=Math.min(y0,y1); y<=Math.max(y0,y1); y++) for (let z=Math.min(z0,z1); z<=Math.max(z0,z1); z++) this.set(x,y,z,t); }
+  carve(x0,y0,z0,x1,y1,z1){ for (let x=Math.min(x0,x1); x<=Math.max(x0,x1); x++) for (let y=Math.min(y0,y1); y<=Math.max(y0,y1); y++) for (let z=Math.min(z0,z1); z<=Math.max(z0,z1); z++) this.del(x,y,z); }
+  /* a room: walls, floor, ceiling, air inside */
+  room(x0,y0,z0,x1,y1,z1,wall,floor,ceil){
+    for (let x=x0; x<=x1; x++) for (let z=z0; z<=z1; z++) for (let y=y0; y<=y1; y++){
+      const edge = x===x0||x===x1||z===z0||z===z1;
+      if (y===y0) this.set(x,y,z,floor||wall); else if (y===y1){ if (ceil) this.set(x,y,z,ceil); else this.del(x,y,z); }
+      else if (edge) this.set(x,y,z,wall); else this.del(x,y,z);
+    }
+  }
+  /* a round room with a dome */
+  round(cx,y0,cz,r,h,wall,floor,dome){
+    for (let x=cx-r-1; x<=cx+r+1; x++) for (let z=cz-r-1; z<=cz+r+1; z++){
+      const d = Math.hypot(x-cx,z-cz);
+      if (d > r+0.5) continue;
+      this.set(x,y0,z,floor||wall);
+      for (let y=y0+1; y<=y0+h; y++){ if (d > r-0.5) this.set(x,y,z,wall); else this.del(x,y,z); }
+      if (dome){ const top = y0+h+Math.round((r - d) / r * 3); for (let y=y0+h+1; y<=top; y++) this.del(x,y,z); this.set(x,top+1,z,wall); }
+      else this.set(x,y0+h+1,z,wall);
+    }
+  }
+  door(x,y,z,dx,dz){ this.carve(x,y+1,z,x+dx,y+3,z+dz); }
+  mix(x0,y0,z0,x1,y1,z1,from,to,p){ for (const e of this.v.values()) if (e.t===from && e.x>=x0&&e.x<=x1&&e.y>=y0&&e.y<=y1&&e.z>=z0&&e.z<=z1 && this.r()<p) e.t = to; }
+  /* broken tops: blocks open to the sky above go with chance p, twice over */
+  crumble(x0,y0,z0,x1,y1,z1,p){ for (let pass=0; pass<2; pass++) for (const e of [...this.v.values()]) if (e.x>=x0&&e.x<=x1&&e.y>=y0&&e.y<=y1&&e.z>=z0&&e.z<=z1 && !this.get(e.x,e.y+1,e.z) && this.r()<p) this.v.delete(this.key(e.x,e.y,e.z)); }
+  pillar(x,z,y0,y1,t){ for (let y=y0; y<=y1; y++) this.set(x,y,z,t); }
+  /* a straight stair going down from (x,yTop,z) along (dx,dz), width w across */
+  stairs(x,z,yTop,dx,dz,n,w,t,head){
+    for (let i=0; i<n; i++){
+      const sx = x+dx*i, sz = z+dz*i, y = yTop-i;
+      for (let k=-(w>>1); k<=((w-1)>>1); k++){
+        const px = dz ? sx+k : sx, pz = dx ? sz+k : sz;
+        for (let hy=y; hy<=y+(head||4); hy++) this.del(px,hy,pz);
+        this.set(px,y-1,pz,t);
+      }
+    }
+  }
+  /* a spiral stair down a round shaft */
+  spiral(cx,cz,r,yTop,yBot,wall,step){
+    for (let y=yBot; y<=yTop; y++) for (let x=cx-r-1; x<=cx+r+1; x++) for (let z=cz-r-1; z<=cz+r+1; z++){
+      const d = Math.hypot(x-cx,z-cz);
+      if (d <= r+0.5 && d > r-0.6) this.set(x,y,z,wall); else if (d <= r-0.6) this.del(x,y,z);
+    }
+    this.pillar(cx,cz,yBot,yTop,wall);
+    for (let y=yTop, a=0; y>=yBot; y--, a+=Math.PI/4){
+      for (let s=1; s<r; s++) this.set(Math.round(cx+Math.cos(a)*s), y, Math.round(cz+Math.sin(a)*s), step);
+    }
+  }
+  chest(x,y,z,tier){ this.set(x,y,z,'ch'+tier,[0.8,0.8,0.8,0,-0.1,0]); }
+  guard(x,y,z){ this.set(x,y,z,'guard',[0.35,0.9,0.35,0,0,0]); }
+  boss(x,y,z){ this.set(x,y,z,'boss',[1.4,2.6,1.4,0,0.8,0]); }
+  bones(x,y,z){ this.set(x,y,z,'bone',[0.7,0.25,0.5,0,-0.38,0]); }
+  candle(x,y,z){ this.set(x,y,z,'candle',[0.2,0.45,0.2,0,-0.27,0]); }
+  lantern(x,y,z){ this.set(x,y,z,'lantern',[0.45,0.5,0.45,0,0.1,0]); }
+  chain(x,y0,y1,z){ for (let y=y0; y<=y1; y++) this.set(x,y,z,'chain',[0.18,1,0.18,0,0,0]); }
+  banner(x,y,z,face){ const s = face==='x' ? [0.12,1.8,0.9,0,-0.4,0] : [0.9,1.8,0.12,0,-0.4,0]; this.set(x,y,z,'banner',s); }
+  plinth(x,y,z,shard){ this.set(x,y,z,'plinth'); this.set(x,y+1,z,'polish',[0.7,0.5,0.7,0,-0.25,0]); if (shard) this.set(x,y+2,z,'tet',[0.35,0.9,0.35,0,-0.05,0]); }
+  mural(x,y,z,face){ const s = face==='x' ? [0.15,1,1,0,0,0] : [1,1,0.15,0,0,0]; for (let a=0; a<2; a++) for (let b=0; b<2; b++){ const px = face==='x' ? x : x+a, pz = face==='x' ? z+a : z; this.set(px,y+b,pz,(a+b)%2 ? 'glyph' : 'mural', s); } }
+  vein(x0,y0,z0,x1,y1,z1,n){ for (let i=0; i<n; i++){ const x = x0+Math.floor(this.r()*(x1-x0+1)), y = y0+Math.floor(this.r()*(y1-y0+1)), z = z0+Math.floor(this.r()*(z1-z0+1)); const t = this.get(x,y,z); if (t && t!=='glyph') this.set(x,y,z,this.r()<0.8 ? 'tet' : 'ill'); } }
+  totem(x,y,z,h,lying,axis){ /* an unfinished totem: drums of polished stone, carved part chiselled, a shard vein inside */
+    for (let i=0; i<h; i++){ const t = i < h*0.45 ? 'chis' : (i%3===0 ? 'cracked' : 'polish');
+      for (let a=-1; a<=1; a++) for (let b=-1; b<=1; b++){ if (Math.abs(a)+Math.abs(b)===2 && i%2) continue;
+        if (lying){ if (axis==='x') this.set(x+i,y+1+a,z+b,t); else this.set(x+a,y+1+b,z+i,t); } else this.set(x+a,y+i,z+b,t); } }
+    if (!lying) this.set(x,y+Math.floor(h*0.3),z,'ill');
+  }
+  anchor(text,x,y,z,cls){ this.anchors.push({text,x,y,z,cls:cls||''}); }
+}
+
+
+/* ======================= KITS: dressed rooms, corridor styles, redstone secrets ======================= */
+Object.assign(K, { books:['#6b4a2b'], lectern:['#8a6a3e'], table:['#6f5232'], web:['#e8eef2'], skull:['#ece6d2'], sarc:['#9b9a92'],
+  carpet:['#7d2a2a'], moss:['#5d8a3a'], root:['#6b4b2b'], barrel:['#5e4426'], pot:['#9c5a3c'], slab:['#8c8b84'],
+  piston:['#8f8a7c'], phead:['#b89a62'], redstone:['#ff2a1a',1], lev:['#c4c7cc'], trapdoor:['#5a4128'], ladder:['#8a6a3e'],
+  plate:['#a7a59c'], string:['#f2f2f2'], dispenser:['#6f6f70'], hook:['#9a8a6a'] });
+const BP = Builder.prototype;
+BP.isAir = function(x,y,z){ return this.air.has(this.key(x,y,z)); };
+BP.has = function(x,y,z){ return this.v.has(this.key(x,y,z)); };
+/* walls and floors only go where nothing has been built or carved, so a corridor that meets a room opens into it */
+BP.solid = function(x,y,z,t){ const k = this.key(x,y,z); if (!this.v.has(k) && !this.air.has(k)) this.set(x,y,z,t); };
+/* a prop goes only into air, and never into the head room of a guard or the boss (the block over its spot), so a stacked prop
+   whose foot a guard or the boss already took (a bust on a plinth, a cloth on a table) is left out with it */
+BP.put = function(x,y,z,t,s){ const u = this.get(x,y-1,z); if (this.isAir(x,y,z) && u !== 'guard' && u !== 'boss') this.set(x,y,z,t,s); };
+BP.note = function(kind,name){ const s = this.st || (this.st = {rooms:0, cor:{}, sec:[]}); if (kind==='room') s.rooms++; else if (kind==='cor') s.cor[name] = (s.cor[name]||0)+1; else s.sec.push(name); };
+/* a record for the exporter (tools/export_dungeon.js listens here; the page draws nothing for it): what only a kit knows, such as a trap
+   block's cell and the way it faces, a Sealing Room's parts, the altar's front, a puzzle's spots in its rule's order, the vault and the entrance.
+   d.at is the cell a record names; d.role what the cell is (a cell named 'drawn' is drawn on the page only and takes no block of its own) */
+BP.rec = function(type, d){};
+/* a room: walls, floor and ceiling where free, air inside, then dressed by kind */
+BP.hall = function(x0,y0,z0,x1,y1,z1,kind,wall,floor){
+  wall = wall||'brick'; floor = floor||'deeptile';
+  for (let x=x0;x<=x1;x++) for (let z=z0;z<=z1;z++) for (let y=y0;y<=y1;y++){
+    const edge = x===x0||x===x1||z===z0||z===z1;
+    if (y===y0) this.solid(x,y,z,floor); else if (y===y1) this.solid(x,y,z,'deep'); else if (edge) this.solid(x,y,z,wall); else this.del(x,y,z);
+  }
+  this.mix(x0,y0,z0,x1,y1,z1,wall,'mossy',0.16); this.mix(x0,y0,z0,x1,y1,z1,wall,'cracked',0.1);
+  if (kind) this.decor(x0,y0,z0,x1,y1,z1,kind);
+  this.note('room');
+};
+BP.opening = function(x,y,z,axis,w){ for (let i=0;i<(w||3);i++) for (let h=1;h<=3;h++) axis==='x' ? this.del(x+i-((w||3)>>1),y+h,z) : this.del(x,y+h,z+i-((w||3)>>1)); };
+BP.statue = function(x,y,z){ this.put(x,y,z,'chis'); this.put(x,y+1,z,'chis',[0.8,1,0.8,0,0,0]); this.put(x,y+2,z,'polish',[0.6,0.6,0.6,0,-0.2,0]); };
+BP.decor = function(x0,y0,z0,x1,y1,z1,kind){
+  const r = this.r, xa=x0+1, xb=x1-1, za=z0+1, zb=z1-1, f=y0+1, top=y1-1, H=y1-y0-1, cx=(xa+xb)>>1, cz=(za+zb)>>1;
+  const wallCells = [];
+  for (let x=xa;x<=xb;x++) for (let z=za;z<=zb;z++){ const nx = x===xa?-1:x===xb?1:0, nz = z===za?-1:z===zb?1:0; if (!nx&&!nz) continue;
+    const ok = this.isAir(x,f,z) && (!nx || (this.has(x+nx,f,z)&&this.has(x+nx,f+1,z))) && (!nz || (this.has(x,f,z+nz)&&this.has(x,f+1,z+nz)));
+    if (ok) wallCells.push([x,z,nx,nz]); }
+  const thin = (nx) => nx ? [0.25,1,0.9,0,0,0] : [0.9,1,0.25,0,0,0];
+  switch (kind){
+    case 'library': wallCells.forEach(([x,z],i) => { if (i%6===5){ this.put(x,f,z,'candle',[0.2,0.45,0.2,0,-0.27,0]); return; } for (let h=0;h<Math.min(3,H-2);h++) if (r()<0.9) this.put(x,f+h,z,'books'); });
+      this.put(cx,f,cz,'lectern',[0.7,0.9,0.7,0,-0.05,0]); for (const d of [-3,3]){ this.put(cx+d,f,cz,'table',[0.9,0.6,0.9,0,-0.2,0]); this.put(cx+d,f+1,cz,'candle',[0.2,0.4,0.2,0,-0.3,0]); } break;
+    case 'scriptorium': for (let x=xa+2;x<=xb-2;x+=3) for (let z=za+2;z<=zb-2;z+=3){ this.put(x,f,z,'table',[0.9,0.6,0.9,0,-0.2,0]); if (r()<0.6) this.put(x,f+1,z,'candle',[0.2,0.4,0.2,0,-0.3,0]); }
+      wallCells.forEach(([x,z]) => { if (r()<0.5) this.put(x,f,z,'books'); }); this.put(xa+1,f,za+1,'lectern',[0.7,0.9,0.7,0,-0.05,0]); break;
+    case 'ossuary': wallCells.forEach(([x,z],i) => { this.put(x,f,z,'bone',[0.8,0.35,0.8,0,-0.32,0]); if (i%2) this.put(x,f+1,z,'skull',[0.45,0.45,0.45,0,-0.27,0]); else this.put(x,f+1,z,'bone',[0.6,0.6,0.6,0,0,0]); if (H>4 && r()<0.5) this.put(x,f+2,z,'skull',[0.45,0.45,0.45,0,-0.27,0]); });
+      for (let i=0;i<8;i++) this.put(xa+1+Math.floor(r()*(xb-xa-1)),f,za+1+Math.floor(r()*(zb-za-1)),'bone',[0.7,0.25,0.5,0,-0.38,0]); break;
+    case 'crypt': for (let z=za+2;z<=zb-2;z+=3) for (let x=xa+1;x+2<=xb-1;x+=4){ for (let k=0;k<3;k++) this.put(x+k,f,z,'sarc',[1,0.8,0.9,0,-0.1,0]); this.put(x-1>xa?x-1:x,f,z,'candle',[0.2,0.45,0.2,0,-0.27,0]); } break;
+    case 'shrine': { const alongX = (xb-xa) >= (zb-za); for (let i=1;;i+=2){ const x = alongX ? xa+i : cx, z = alongX ? cz : za+i; if (x>xb-1||z>zb-1) break; if (this.isAir(x,f,z)) this.plinth(x,f,z,r()<0.5); }
+      wallCells.forEach(([x,z,nx],i) => { if (i%4===2) this.put(x,f+1,z,'banner',thin(nx).map((v,j)=>j===1?1.8:v)); }); break; }
+    case 'statues': wallCells.forEach(([x,z],i) => { if (i%3===0) this.statue(x,f,z); }); for (let x=xa+1;x<=xb-1;x++) this.put(x,f,cz,'carpet',[1,0.08,1,0,-0.46,0]); break;
+    case 'garden': for (let x=xa;x<=xb;x++) for (let z=za;z<=zb;z++) if (r()<0.55) this.put(x,f,z,'moss',[1,0.1,1,0,-0.45,0]);
+      for (let i=0;i<14;i++){ const x = xa+Math.floor(r()*(xb-xa+1)), z = za+Math.floor(r()*(zb-za+1)), n = 1+Math.floor(r()*3); for (let k=0;k<n;k++) this.put(x,top-k,z,'root',[0.15,1,0.15,0,0,0]); }
+      for (let a=-1;a<=1;a++) for (let b=-1;b<=1;b++) this.set(cx+a,y0,cz+b,'water'); for (let i=0;i<6;i++) this.put(xa+Math.floor(r()*(xb-xa+1)),f,za+Math.floor(r()*(zb-za+1)),'leaf',[0.8,0.6,0.8,0,-0.2,0]); break;
+    case 'storeroom': for (let i=0;i<16;i++){ const c = wallCells[Math.floor(r()*wallCells.length)]; if (!c) break; const t = r(); this.put(c[0],f,c[1], t<0.45?'barrel':t<0.75?'pot':'wood', t<0.45?[0.85,1,0.85,0,0,0]:t<0.75?[0.6,0.7,0.6,0,-0.15,0]:null); } break;
+    case 'barracks': wallCells.forEach(([x,z,nx],i) => { if (i%3===0) this.put(x,f,z,'slab',[1,0.5,1,0,-0.25,0]); else if (i%7===1) { this.put(x,f,z,'iron',[0.15,1,0.15,0,0,0]); this.put(x,f+1,z,'iron',[0.15,0.6,0.15,0,-0.2,0]); } }); break;
+    case 'treasury': for (let i=0;i<14;i++) this.put(xa+1+Math.floor(r()*(xb-xa-1)),f,za+1+Math.floor(r()*(zb-za-1)),'gold',[0.8,0.25+r()*0.5,0.8,0,-0.3,0]); this.plinth(cx,f,cz,true); break;
+    case 'murals': wallCells.forEach(([x,z,nx],i) => { if (i%2===0) this.put(x,f+1,z,i%4?'glyph':'mural',thin(nx)); }); for (let a=-1;a<=1;a++) for (let b=-1;b<=1;b++) this.put(cx+a*2,f,cz+b*2,'tile',[0.9,0.15,0.9,0,-0.43,0]); break;
+  }
+  if (H>=5){ this.put(cx,top,cz,'chain',[0.18,1,0.18,0,0,0]); this.put(cx,top-1,cz,'lantern',[0.45,0.5,0.45,0,0.1,0]); }
+  if ((xb-xa)>=12) for (const dx of [-5,5]){ this.put(cx+dx,top,cz,'chain',[0.18,1,0.18,0,0,0]); this.put(cx+dx,top-1,cz,'lantern',[0.45,0.5,0.45,0,0.1,0]); }
+  for (const [x,z] of [[xa,za],[xb,za],[xa,zb],[xb,zb]]) if (r()<0.7) this.put(x,top,z,'web',[0.9,0.9,0.9,0,0,0]);
+};
+/* a straight corridor from (x0,z0) to (x1,z1) on one axis, floor at y, in a style */
+const CSTYLE = { vault:[3,5,'brick'], collapsed:[3,5,'cracked'], colonnade:[5,6,'brick'], narrow:[1,3,'deeptile'], ossuary:[3,4,'deep'], flooded:[3,4,'brick'], bridge:[7,7,'brick'] };
+BP.seg = function(x0,z0,x1,z1,y,style){
+  const [w,h,wall] = CSTYLE[style], alongX = z0===z1, lo = -(w>>1), hi = w>>1, r = this.r;
+  const a0 = alongX ? Math.min(x0,x1) : Math.min(z0,z1), a1 = alongX ? Math.max(x0,x1) : Math.max(z0,z1);
+  const P = (t,k) => alongX ? [t, z0+k] : [x0+k, t];
+  for (let t=a0;t<=a1;t++){
+    const i = t-a0;
+    for (let k=lo-1;k<=hi+1;k++) for (let yy=y;yy<=y+h+1;yy++){ const [x,z] = P(t,k);
+      if (yy===y || yy===y+h+1 || k<lo || k>hi) this.solid(x,yy,z, yy===y ? 'deeptile' : wall); else this.del(x,yy,z); }
+    const edgeL = P(t,lo-1), edgeR = P(t,hi+1), mid = P(t,0);
+    if ((style==='vault'||style==='collapsed'||style==='bridge') && w>=3){ const [ax,az] = P(t,lo), [bx,bz] = P(t,hi); if (this.isAir(ax,y+h,az)) this.set(ax,y+h,az,wall); if (this.isAir(bx,y+h,bz)) this.set(bx,y+h,bz,wall);
+      if (i%4===0){ for (let yy=y+1;yy<=y+h;yy++){ if (this.has(edgeL[0],yy,edgeL[1])) this.set(edgeL[0],yy,edgeL[1],'chis'); if (this.has(edgeR[0],yy,edgeR[1])) this.set(edgeR[0],yy,edgeR[1],'chis'); }
+        for (let k=lo;k<=hi;k++){ const [x,z] = P(t,k); if (this.has(x,y+h+1,z)) this.set(x,y+h+1,z,'chis'); } }
+      if (i%8===4){ this.put(mid[0],y+h-1,mid[1],'chain',[0.18,1,0.18,0,0,0]); this.put(mid[0],y+h-2,mid[1],'lantern',[0.45,0.5,0.45,0,0.1,0]); } }
+    if (style==='collapsed'){ for (let k=lo;k<=hi;k++){ const [x,z] = P(t,k); if (r()<0.28) this.put(x,y+1,z,r()<0.5?'gravel':'cracked'); if (r()<0.08) this.put(x,y+2,z,'gravel'); }
+      if (r()<0.12){ this.del(mid[0],y+h+1,mid[1]); this.put(mid[0],y+1,mid[1],'gravel'); this.put(mid[0],y+2,mid[1],'gravel',[0.8,0.6,0.8,0,-0.2,0]); }
+      if (r()<0.1) this.put(edgeL[0]+(alongX?0:1),y+h-1,edgeL[1]+(alongX?1:0),'web',[0.9,0.9,0.9,0,0,0]); }
+    if (style==='colonnade' && i%3===0) for (const k of [lo,hi]){ const [x,z] = P(t,k); for (let yy=y+1;yy<=y+h;yy++) this.put(x,yy,z,'chis'); }
+    if (style==='colonnade' && i%9===4){ this.put(mid[0],y+h,mid[1],'chain',[0.18,1,0.18,0,0,0]); this.put(mid[0],y+h-1,mid[1],'lantern',[0.45,0.5,0.45,0,0.1,0]); }
+    if (style==='narrow' && r()<0.15) this.put(mid[0],y+2,mid[1],'web',[0.9,0.9,0.9,0,0,0]);
+    if (style==='ossuary' && i%2===0) for (const k of [lo,hi]){ const [x,z] = P(t,k); this.put(x,y+2,z,'bone',[0.6,0.5,0.6,0,0,0]); if (r()<0.5) this.put(x,y+1,z,'skull',[0.45,0.45,0.45,0,-0.27,0]); }
+    if (style==='flooded'){ for (let k=lo;k<=hi;k++){ const [x,z] = P(t,k); this.set(x,y,z,'water'); } if (i%2===0) this.set(mid[0],y,mid[1],'polish'); }
+    if (style==='bridge'){ for (let k=lo;k<=hi;k++){ if (Math.abs(k)<=1) continue; const [x,z] = P(t,k); for (let d=0;d<=10;d++) this.del(x,y-d,z); this.set(x,y-11,z,'gravel'); if (r()<0.12) this.set(x,y-10,z,'bone',[0.7,0.25,0.5,0,-0.38,0]); }
+      for (let k=-1;k<=1;k++){ const [x,z] = P(t,k); this.set(x,y,z,'polish'); } if (i%2===0) for (const k of [-2,2]){ const [x,z] = P(t,k); this.set(x,y+1,z,'chain',[0.15,1,0.15,0,0,0]); } }
+  }
+  this.note('cor', style);
+};
+/* a narrow passage on any line, for diagonals */
+BP.line = function(x0,z0,x1,z1,y,h){ const n = Math.max(Math.abs(x1-x0),Math.abs(z1-z0)); for (let i=0;i<=n;i++){ const x = Math.round(x0+(x1-x0)*i/n), z = Math.round(z0+(z1-z0)*i/n);
+  for (let dx=-1;dx<=1;dx++) for (let dz=-1;dz<=1;dz++) for (let yy=y;yy<=y+(h||3)+1;yy++){ if (!dx&&!dz&&yy>y&&yy<=y+(h||3)) this.del(x,yy,z); else this.solid(x+dx,yy,z+dz,'deeptile'); }
+  this.solid(x,y,z,'deeptile'); } this.note('cor','narrow'); };
+/* a ring corridor between two radii */
+BP.ringHall = function(cx,cz,r0,r1,y,h,wall,deco){ for (let x=cx-r1-1;x<=cx+r1+1;x++) for (let z=cz-r1-1;z<=cz+r1+1;z++){ const d = Math.hypot(x-cx,z-cz); if (d<r0-0.5||d>r1+0.5) continue;
+  this.solid(x,y,z,'deeptile'); this.solid(x,y+h+1,z,'deep'); for (let yy=y+1;yy<=y+h;yy++){ if (d<r0+0.5||d>r1-0.5) this.solid(x,yy,z,wall); else this.del(x,yy,z); } }
+  if (deco==='ossuary') for (let a=0;a<Math.PI*2;a+=0.12){ const x = Math.round(cx+Math.cos(a)*(r1-1)), z = Math.round(cz+Math.sin(a)*(r1-1)); this.put(x,y+1,z,'bone',[0.7,0.4,0.7,0,-0.3,0]); this.put(x,y+2,z,'skull',[0.45,0.45,0.45,0,-0.27,0]); }
+  for (let a=0;a<Math.PI*2;a+=0.35){ const rr = (r0+r1)/2, x = Math.round(cx+Math.cos(a)*rr), z = Math.round(cz+Math.sin(a)*rr); this.put(x,y+h,z,'chain',[0.18,1,0.18,0,0,0]); this.put(x,y+h-1,z,'lantern',[0.45,0.5,0.45,0,0.1,0]); }
+  this.note('cor', deco==='ossuary' ? 'ossuary ring' : 'ring'); };
+
+/* ---- secrets: drawn closed, or open when the viewer's OPEN SECRETS is on ---- */
+/* a 2 by 2 sticky piston door in a wall plane: i runs along the wall, d across it; vis is the side the players stand on */
+BP.pistonDoor = function(x,y,z,axis,wall,vis,name){
+  const at = (i,yy,d) => axis==='x' ? [x+i,yy,z+d] : [x+d,yy,z+i];
+  for (let d=-2;d<=2;d++) for (const yy of [y+1,y+2]) if (d) { this.del(...at(0,yy,d)); this.del(...at(1,yy,d)); }
+  for (const yy of [y+1,y+2]){
+    this.set(...at(-2,yy,0),'piston'); this.set(...at(3,yy,0),'piston');
+    const hs = axis==='x' ? [1,0.9,0.9,0,0,0] : [0.9,0.9,1,0,0,0];
+    if (this.open){ this.set(...at(-1,yy,0),wall); this.set(...at(2,yy,0),wall); this.del(...at(0,yy,0)); this.del(...at(1,yy,0)); }
+    else { this.set(...at(-1,yy,0),'phead',hs); this.set(...at(0,yy,0),wall); this.set(...at(1,yy,0),wall); this.set(...at(2,yy,0),'phead',hs); }
+  }
+  for (let i=-2;i<=4;i++) this.set(...at(i,y-1,0),'redstone',[1,0.12,1,0,0.44,0]);
+  this.set(...at(2,y+2,vis),'lev',[0.3,0.5,0.3,0,0,0]);
+  this.note('sec', name||'Piston door'); const a = at(0.5,y+4,0); this.anchor('Hidden: '+(name||'piston door').toLowerCase(), a[0],a[1],a[2],'s');
+};
+/* a trapdoor in a floor over a ladder shaft */
+BP.hatch = function(x,y,z,depth,name){
+  for (let d=0;d<=depth;d++) this.del(x,y-d,z);
+  /* the ladder leans on the rock south of the shaft; where it hangs down through a room, a timber post stands behind it (D376) */
+  for (let d=1;d<=depth;d++){ this.set(x,y-d,z,'ladder',[0.9,1,0.12,0,0,0.44]); if (this.isAir(x,y-d,z+1)) this.set(x,y-d,z+1,'dwood'); }
+  if (this.open) this.set(x,y+1,z,'trapdoor',[0.9,0.9,0.15,0,0,-0.42]); else this.set(x,y,z,'trapdoor',[1,0.18,1,0,0.41,0]);
+  this.note('sec', name||'Trapdoor hatch'); this.anchor('Hidden: '+(name||'trapdoor hatch').toLowerCase(),x,y+3,z,'s');
+};
+/* the first steps of a stair hidden under floor blocks that pistons pull down */
+BP.pistonStair = function(x,y,z,dx,dz,n,name){
+  for (let i=1;i<=n;i++) for (const w of [-1,0]){ const px = x+dx*i+(dz?w:0), pz = z+dz*i+(dx?w:0);
+    if (!this.open) this.set(px,y,pz,'deeptile'); this.set(px,y-1-i,pz,'piston',[0.9,0.9,0.9,0,0,0]); }
+  for (let i=-1;i<=n;i++) this.set(x+dx*i+(dz?-2:0),y-1,z+dz*i+(dx?-2:0),'redstone',[1,0.12,1,0,0.44,0]);
+  this.set(x-dx-(dz?2:0),y+1,z-dz-(dx?2:0),'plate',[0.8,0.08,0.8,0,-0.46,0]);
+  this.note('sec', name||'Hidden stair'); this.anchor('Hidden: '+(name||'hidden stair').toLowerCase(),x,y+3,z,'s');
+};
+/* a pit under trapdoors, opened by pressure plates before it */
+BP.trapPit = function(x0,z0,x1,z1,y,depth,plateDir){
+  for (let x=x0;x<=x1;x++) for (let z=z0;z<=z1;z++){ for (let d=0;d<=depth;d++) this.del(x,y-d,z); this.set(x,y-depth-1,z,'gravel'); if (this.r()<0.35) this.set(x,y-depth,z,this.r()<0.5?'skull':'bone',[0.5,0.4,0.5,0,-0.3,0]);
+    if (this.open) this.set(x,y-1,z,'trapdoor',[0.15,0.9,0.9,0.42,0,0]); else this.set(x,y,z,'trapdoor',[1,0.18,1,0,0.41,0]); }
+  const [px,pz] = plateDir==='x' ? [x0-2,(z0+z1)>>1] : [(x0+x1)>>1, z0-2]; this.set(px,y+1,pz,'plate',[0.8,0.08,0.8,0,-0.46,0]);
+  for (let x=Math.min(px,x0);x<=x1;x++) this.set(x,y-1,(z0+z1)>>1,'redstone',[1,0.12,1,0,0.44,0]);
+  this.note('sec','Trap pit'); this.anchor('Trap: pit',(x0+x1)/2,y+3,(z0+z1)/2,'s');
+};
+/* tripwire across a corridor with dispensers in both walls; a tripwire hook in each wall at the string's ends (the wall block there, hung on the rock
+   behind it), and redstone in a channel sealed in the rock behind each wall: the hook powers the block it hangs on, the redstone on that block carries it
+   along, lying on the block behind each dispenser (one higher behind a raised one, the cell over its neighbours left open for it to climb), so the
+   dispensers fire when the string is touched (D480) */
+BP.arrowTrap = function(x,y,z,axis,len,kw){ kw = kw||2;
+  const at = (t,k) => axis==='x' ? [x+t,z+k] : [x+k,z+t], face = k => axis==='x' ? (k<0?'south':'north') : (k<0?'east':'west');
+  for (let k=1-kw;k<=kw-1;k++){ const [a,b] = at(0,k); this.set(a,y+1,b,'string',axis==='x'?[0.12,0.05,1,0,-0.3,0]:[1,0.05,0.12,0,-0.3,0]); }
+  for (let t=1;t<=len;t+=2) for (const k of [-kw,kw]){ const [a,b] = at(t,k); this.set(a,y+1+(t%4===1?0:1),b,'dispenser');
+    this.rec('cell', {at:[a,y+1+(t%4===1?0:1),b], role:'dispenser', facing: face(k)}); }
+  const up = t => t%2===1 && t%4!==1 ? 3 : 2;   // the redstone's height over the floor at t: over the block behind a raised dispenser, one higher
+  for (const k of [-kw,kw]){ const [hx,hz] = at(0,k), s = Math.sign(k);
+    this.set(hx,y+1,hz,'hook',axis==='x'?[0.3,0.5,0.15,0,0,-s*0.42]:[0.15,0.5,0.3,-s*0.42,0,0]); this.rec('cell', {at:[hx,y+1,hz], role:'tripwire hook', facing: face(k)});
+    for (let t=0;t<=len;t++){ const [cx,cz] = at(t,k+s), h = up(t);
+      this.set(cx,y+h,cz,'redstone',[1,0.12,1,0,-0.44,0]);
+      if (h===2 && ((t>0 && up(t-1)===3) || (t<len && up(t+1)===3))) this.del(cx,y+3,cz); } }
+  this.note('sec','Arrow trap'); const [a,b] = at(len>>1,0); this.anchor('Trap: arrows',a,y+4,b,'s');
+};
+/* a stone circle */
+BP.henge = function(cx,cz,r,n,hmin,hmax,lintel){ for (let i=0;i<n;i++){ const a = i/n*Math.PI*2, x = Math.round(cx+Math.cos(a)*r), z = Math.round(cz+Math.sin(a)*r), h = hmin+Math.floor(this.r()*(hmax-hmin+1));
+  if (this.r()<0.15){ this.fill(x,1,z,x+2,1,z,'calc'); continue; }
+  this.fill(x,0,z,x,h,z,'calc'); this.set(x+(i%2),0,z,'calc'); if (lintel && h>=hmax-1 && i%2===0){ const a2 = (i+1)/n*Math.PI*2; this.fill(x,h+1,z,Math.round(cx+Math.cos(a2)*r),h+1,Math.round(cz+Math.sin(a2)*r),'chis'); } } };
+
+/* ======================= KITS (DBL-2a3): levels, shafts, surface ruins ======================= */
+/* the four levels: floor block, standing level and the usual ceiling block */
+const FL = [0,-12,-26,-42,-58], ST = [0,-11,-25,-41,-57], CL = [0,-4,-19,-35,-48];
+const DIR = {E:[1,0], W:[-1,0], S:[0,1], N:[0,-1]}, FACE = {E:'east', W:'west', S:'south', N:'north'};
+/* shorthands for one builder, by level: halls, doorways, corridors, trap spots, chests and guards */
+function lv(b){ return {
+  H:(l,x0,z0,x1,z1,k,w,top) => b.hall(x0,FL[l],z0,x1,top==null?CL[l]:top,z1,k,w),
+  D:(l,x,z,ax,w) => b.opening(x,FL[l],z,ax,w||3),
+  C:(l,x0,z0,x1,z1,s) => b.seg(x0,z0,x1,z1,FL[l],s),
+  T:(l,x,z,ax,w,o) => b.trapSpot(x,FL[l],z,ax,l,w,o),
+  ch:(l,x,z,t) => b.chest(x,ST[l],z,t),
+  g:(l,x,z) => b.guard(x,ST[l],z) }; }
+/* a spiral shaft from level lt down to level lb, with doorways out of the ring (dt, db: any of N S E W); radius 3 or more */
+BP.shaft = function(cx,cz,lt,lb,dt,db,r){ r = Math.max(3, r||3);   /* radius 3 at least: at 2 the step cells touch only at their corners and cannot be climbed */ this.spiral(cx,cz,r,ST[lt],ST[lb],'deep','deeptile');
+  for (let x=cx-r;x<=cx+r;x++) for (let z=cz-r;z<=cz+r;z++) if (Math.hypot(x-cx,z-cz)<=r+0.5) this.solid(x,FL[lb],z,'deeptile');
+  for (const [l,ds] of [[lt,dt],[lb,db]]) for (const d of (ds||'')){ const [dx,dz] = DIR[d];
+    for (let s=r;s<=r+1;s++) for (let k=-1;k<=1;k++) for (let h=0;h<3;h++) this.del(cx+dx*s+(dz?k:0), ST[l]+h, cz+dz*s+(dx?k:0)); }
+  this.note('cor','spiral'); };
+/* a round room that counts as a room */
+BP.rotunda = function(cx,l,cz,r,h,wall){ this.round(cx,FL[l],cz,r,h,wall||'brick','deeptile',true); this.note('room'); };
+/* surface pieces: keeper statues, obelisks, dead trees, graves, ruined walls, cairns, bell towers */
+BP.keeper = function(x,y,z,fallen){ this.fill(x-1,y,z-1,x+1,y,z+1,'chis'); this.set(x,y+1,z,'chis',[0.9,1,0.9,0,0,0]);
+  if (fallen){ this.set(x,y+2,z,'polish',[0.8,0.5,0.8,0,-0.25,0]); for (let i=2;i<=4;i++) this.set(x+i,y,z,'polish',[1,0.75,0.8,0,-0.12,0]); this.set(x+5,y,z,'polish',[0.7,0.7,0.7,0,-0.15,0]); return; }
+  for (let h=2;h<=4;h++) this.set(x,y+h,z,'polish',[0.8,1,0.6,0,0,0]); this.set(x-1,y+4,z,'polish',[1,0.4,0.4,0.3,0.2,0]); this.set(x+1,y+4,z,'polish',[1,0.4,0.4,-0.3,0.2,0]);
+  this.set(x,y+5,z,'polish',[0.6,0.7,0.6,0,-0.1,0]); this.set(x,y+6,z,'tet',[0.3,0.5,0.3,0,-0.2,0]); };
+BP.obelisk = function(x,z,h){ this.fill(x-1,0,z-1,x+1,1,z+1,'brick'); this.pillar(x,z,2,h,'chis'); this.set(x,h+1,z,'gold',[0.6,0.6,0.6,0,-0.2,0]); for (let y=4;y<h;y+=3) this.set(x,y,z,'glyph',[1.06,0.3,1.06,0,0,0]); };
+BP.deadTree = function(x,z,h){ this.pillar(x,z,0,h,'dwood'); const arms = [[1,0],[-1,0],[0,1],[0,-1]]; for (let i=0;i<3;i++){ const [dx,dz] = arms[Math.floor(this.r()*4)], y = Math.floor(h*0.45)+i*2; if (y>=h) break; for (let k=1;k<=2;k++) this.set(x+dx*k,y+k-1,z+dz*k,'dwood',[0.45,0.45,0.45,0,0,0]); } };
+BP.grave = function(x,z){ const t = this.r(); this.set(x,0,z,'chis',[0.9,1,0.3,0,0,0]); if (t<0.6) this.set(x,1,z,'chis',[0.9,0.5,0.3,0,-0.25,0]); if (t<0.3) this.set(x,-1,z+1,'soil'); };
+BP.ruinWall = function(x0,z0,x1,z1,hmax){ const n = Math.max(Math.abs(x1-x0),Math.abs(z1-z0)); for (let i=0;i<=n;i++){ const x = Math.round(x0+(x1-x0)*i/n), z = Math.round(z0+(z1-z0)*i/n); if (this.r()<0.14) continue; const h = Math.floor(this.r()*(hmax+1)); for (let y=0;y<=h;y++) this.set(x,y,z,this.r()<0.3?'mossy':'brick'); } };
+BP.cairn = function(cx,cz,r){ for (let x=-r;x<=r;x++) for (let z=-r;z<=r;z++){ const d = Math.hypot(x,z); if (d>r+0.5) continue; for (let y=0;y<=Math.round((r-d)*0.8);y++) this.set(cx+x,y,cz+z,this.r()<0.4?'mossy':'stone'); } };
+BP.belfry = function(x0,z0,h){ /* a hollow bell tower nine wide, louvred near the top, a bell on a beam */
+  for (let y=0;y<=h;y++) for (let a=0;a<9;a++) for (let c=0;c<9;c++){ const x = x0+a, z = z0+c, edge = a===0||a===8||c===0||c===8;
+    if (!edge){ if (y===0) this.set(x,y,z,'deeptile'); else this.del(x,y,z); continue; }
+    if (y>=h-5 && y<=h-3 && (a===4||c===4)) this.del(x,y,z); else this.set(x,y,z,(a===0||a===8)&&(c===0||c===8) ? 'chis' : 'brick'); }
+  const cx = x0+4, cz = z0+4; this.fill(x0+1,h-1,cz,x0+7,h-1,cz,'dwood'); this.chain(cx,h-3,h-2,cz);
+  this.set(cx,h-4,cz,'bell',[1.4,1,1.4,0,0,0]); this.set(cx,h-5,cz,'bell',[1.9,0.7,1.9,0,0.1,0]);
+  this.mix(x0,0,z0,x0+8,h,z0+8,'brick','mossy',0.3); this.crumble(x0,h,z0,x0+8,h,z0+8,0.5); };
+
+/* ======================= KITS (DBL-2a3): trap spots by band, and stand-ins for the seven trap blocks ======================= */
+const TRAPS = { mild:['shallow pit','arrows','crumbling tiles','watcher statue'],
+  mid:['deep pit','slowing arrows','flame vents','recall rune','mirror shade'],
+  deadly:['lava pit','poison arrows','spike pit','pendulum blade','sealing room'] };
+/* trap rolls use their own random stream (salted per version), so ROLL TRAPS changes the traps and never the rooms */
+BP.tRand = function(){ if (!this.tr) this.tr = rng(7919 + (this.tSalt||0)*7 + (this.trapSeed||0)*104729); return this.tr(); };
+/* run a kit without its own label and count */
+BP.quiet = function(fn){ const a = this.anchors.length, s = this.st ? this.st.sec.length : 0; fn(); this.anchors.length = a; if (this.st) this.st.sec.length = s; };
+/* a pit under the floor at y over a box, dug down to y-depth; it stops where it breaks into a space below (returns true then) */
+BP.pitBox = function(x0,z0,x1,z1,y,depth,bottom){ let broke = false;
+  for (let x=Math.min(x0,x1);x<=Math.max(x0,x1);x++) for (let z=Math.min(z0,z1);z<=Math.max(z0,z1);z++){ let d = 0;
+    for (; d<=depth; d++){ if (d>0 && this.isAir(x,y-d,z)){ broke = true; break; } this.del(x,y-d,z); }
+    if (d>depth) this.set(x,y-depth-1,z,bottom||'gravel');
+    /* the lid carries no loose fill (rubble over it would rest on its trapdoors and fall when they open, D438) */
+    for (let yy=y+1; ['gravel','sand'].includes(this.get(x,yy,z)); yy++) this.del(x,yy,z); }
+  return broke; };
+BP.lavaPit = function(x0,z0,x1,z1,y,depth){ depth = depth||4; this.pitBox(x0,z0,x1,z1,y,depth,'lava');
+  for (let x=Math.min(x0,x1);x<=Math.max(x0,x1);x++) for (let z=Math.min(z0,z1);z<=Math.max(z0,z1);z++) if (this.get(x,y-depth-1,z)==='lava') this.set(x,y-depth,z,'lava'); };
+BP.spikePit = function(x0,z0,x1,z1,y,depth){ depth = depth||6; this.pitBox(x0,z0,x1,z1,y,depth,'gravel');
+  for (let x=Math.min(x0,x1);x<=Math.max(x0,x1);x++) for (let z=Math.min(z0,z1);z<=Math.max(z0,z1);z++) if (this.get(x,y-depth-1,z)==='gravel') this.set(x,y-depth,z,'drip',[0.35,0.9,0.35,0,-0.05,0]); };
+/* an arrow trap whose dispensers hold tipped arrows: tint dispPoison (poison) or dispSlow (slowness) */
+BP.poisonArrows = function(x,y,z,axis,len,kw,tint){ kw = kw||2; this.quiet(() => this.arrowTrap(x,y,z,axis,len,kw));
+  const at = (t,k) => axis==='x' ? [x+t,z+k] : [x+k,z+t];
+  for (let t=1;t<=len;t+=2) for (const k of [-kw,kw]){ const [a,c] = at(t,k); this.set(a,y+1+(t%4===1?0:1),c,tint||'dispPoison');
+    this.rec('cell', {at:[a,y+1+(t%4===1?0:1),c], role:'dispenser', arrows: tint==='dispSlow' ? 'slowness' : 'poison', facing: axis==='x' ? (k<0?'south':'north') : (k<0?'east':'west')}); } };
+/* Recall Rune: a floor rune at y; Memory Stone: the marker in a wall that it sends players back to */
+BP.recallRune = function(x,y,z){ this.set(x,y,z,'rune'); this.rec('cell', {at:[x,y,z], role:'recall rune'}); };
+BP.memoryStone = function(x,y,z,face){ this.set(x,y,z,'memst',[0.7,1,0.7,0,0,0]); this.set(x,y+1,z,'memst',[0.5,0.5,0.5,0,-0.2,0]); this.anchor('Memory stone',x,y+3,z,'s');
+  this.rec('cell', {at:[x,y,z], role:'memory stone', facing:FACE[face||'S']}); this.rec('cell', {at:[x,y+1,z], role:'drawn'}); };
+/* Watcher Statue in a wall cell at standing level y, its glowing eye looking toward face (N S E W) */
+BP.watcher = function(x,y,z,face){ const [fx,fz] = DIR[face]; this.set(x,y,z,'watch',[0.9,1,0.9,0,0,0]); this.set(x,y+1,z,'watch',[0.8,1,0.7,0,0,0]); this.set(x,y+2,z,'watch',[0.6,0.6,0.6,0,-0.2,0]);
+  this.put(x+fx,y+2,z+fz,'eye',[fz?0.3:0.1,0.2,fx?0.3:0.1,-fx*0.42,-0.2,-fz*0.42]);
+  this.rec('cell', {at:[x,y,z], role:'watcher statue', facing:FACE[face]}); this.rec('cell', {at:[x,y+1,z], role:'watcher statue top', facing:FACE[face]});
+  this.rec('cell', {at:[x,y+2,z], role:'drawn'}); this.rec('cell', {at:[x+fx,y+2,z+fz], role:'drawn'}); };
+/* Crumbling Tiles over a three-block drop; sprung, they lie broken at the bottom */
+BP.crumbleTiles = function(x0,z0,x1,z1,y){ this.pitBox(x0,z0,x1,z1,y,3);
+  for (let x=Math.min(x0,x1);x<=Math.max(x0,x1);x++) for (let z=Math.min(z0,z1);z<=Math.max(z0,z1);z++){ if (this.open) this.put(x,y-3,z,'crumb',[0.8,0.3,0.8,0.1*((x+z)%3-1),-0.35,0]); else this.set(x,y,z,'crumb');
+    if (!this.open) this.rec('cell', {at:[x,y,z], role:'crumbling tiles'}); } };
+/* Pendulum Blade hung from the ceiling over (x,z), swinging along a corridor that runs on axis; the blade spans the corridor */
+BP.pendulum = function(x,y,z,axis,hw){ hw = hw==null ? 1 : hw; let c = y+3; while (c<y+10 && !this.has(x,c,z)) c++;
+  this.set(x,c,z,'iron',axis==='x'?[0.6,0.6,1,0,0,0]:[1,0.6,0.6,0,0,0]); for (let yy=c-1; yy>=y+3; yy--) this.set(x,yy,z,'chain',[0.15,1,0.15,0,0,0]);
+  for (let k=-hw;k<=hw;k++){ const [bx,bz] = axis==='x' ? [x,z+k] : [x+k,z]; this.set(bx,y+2,bz,'blade',axis==='x'?[0.1,0.7,1,0,-0.1,0]:[1,0.7,0.1,0,-0.1,0]); this.rec('cell', {at:[bx,y+2,bz], role:'drawn'}); }
+  this.rec('cell', {at:[x,c,z], role:'pendulum blade', axis}); for (let yy=c-1; yy>=y+3; yy--) this.rec('cell', {at:[x,yy,z], role:'drawn'}); };
+/* Mirror Shade in a wall cell at standing level y, its glass toward face */
+BP.mirrorShade = function(x,y,z,face){ const [fx,fz] = DIR[face], s = fx ? [0.15,1,0.9,fx*0.42,0,0] : [0.9,1,0.15,0,0,fz*0.42];
+  this.set(x,y,z,'mshade',s); this.set(x,y+1,z,'mshade',s); this.set(x,y+2,z,'gold',fx ? [0.2,0.25,1,fx*0.4,-0.37,0] : [1,0.25,0.2,0,-0.37,fz*0.4]);
+  this.rec('cell', {at:[x,y,z], role:'mirror shade', facing:FACE[face]}); this.rec('cell', {at:[x,y+1,z], role:'mirror shade top', facing:FACE[face]}); this.rec('cell', {at:[x,y+2,z], role:'drawn'}); };
+/* Sealing Room over a stretch of corridor: door blocks waiting in the ceiling at both ends, sand vents between, a plate in the middle, a hidden lever in the wall */
+BP.sealingRoom = function(x0,z0,x1,z1,y,lx,lz){ const xa = Math.min(x0,x1), xb = Math.max(x0,x1), za = Math.min(z0,z1), zb = Math.max(z0,z1), ax = (xb-xa) >= (zb-za) ? 'x' : 'z';
+  /* the room's ceiling is levelled to its lowest block (an arched corridor's notch is filled), so every spout sits in one ceiling and the doors fill
+     the doorway under it, as the server's Sealing Room reads them (trap/SealingRooms.check) */
+  const hang = t => ['chain','lantern','web','candle','banner','root','leaf'].includes(t);
+  const ceil = (x,z) => { let c = y+3; while (c<y+9 && (!this.has(x,c,z) || hang(this.get(x,c,z)))) c++; return c; };
+  let top = y+9; for (let x=xa;x<=xb;x++) for (let z=za;z<=zb;z++) top = Math.min(top, ceil(x,z));
+  /* its floor laid whole (a flooded corridor's water, a hole), so its sand cannot run out under it */
+  for (let x=xa-1;x<=xb+1;x++) for (let z=za-1;z<=zb+1;z++){ const t = this.get(x,y,z); if (!t || t==='water') this.set(x,y,z,'deeptile'); }
+  /* the room is cleared of rubble and hanging lamps below its ceiling */
+  for (let x=xa;x<=xb;x++) for (let z=za;z<=zb;z++) for (let yy=y+1; yy<top; yy++) if (this.has(x,yy,z)) this.del(x,yy,z);
+  for (let x=xa;x<=xb;x++) for (let z=za;z<=zb;z++){ const end = ax==='x' ? (x===xa||x===xb) : (z===za||z===zb), c = ceil(x,z);
+    if (top<y+9){ for (let yy=top+1; yy<c; yy++) this.set(x,yy,z,'brick'); this.set(x,top,z, end ? 'sealdoor' : 'sandtrap'); this.rec('cell', {at:[x,top,z], role: end ? 'wall' : 'sand spout'}); }
+    /* sprung (OPEN SECRETS) it is drawn after its lever was pulled: the doors back in the ceiling, the sand on the floor */
+    if (end){ for (let h=1;h<top-y;h++) this.rec('cell', {at:[x,y+h,z], role:'sealing door', axis:ax, top: h===top-y-1}); }
+    else if (this.open) this.put(x,y+1,z,'sandtrap',[1,0.5,1,0,-0.25,0]); }
+  const mx = Math.round((xa+xb)/2), mz = Math.round((za+zb)/2);
+  this.set(mx,y+1,mz,'plate',[0.8,0.08,0.8,0,-0.46,0]); this.rec('cell', {at:[mx,y,mz], role:'sealing plate'}); this.rec('cell', {at:[mx,y+1,mz], role:'drawn', as:'air'});   // the cell over the plate written open (cleared of rubble above)
+  /* the lever: in a side wall, the third block up (above the two blocks of sand), facing into the room */
+  this.set(lx,y+3,lz,'lev',[0.3,0.5,0.3,0,0,0]);
+  this.rec('cell', {at:[lx,y+3,lz], role:'sealing lever', facing: ax==='x' ? (lz<za?'south':'north') : (lx<xa?'east':'west')});
+  this.rec('sealing room', {inner: ax==='x' ? [xa+1,y+1,za,xb-1,top-1,zb] : [xa,y+1,za+1,xb,top-1,zb-1]}); };
+/* Flame Vents across a stretch of floor; one staggered burst is shown */
+BP.flameVents = function(x0,z0,x1,z1,y){ for (let x=Math.min(x0,x1);x<=Math.max(x0,x1);x++) for (let z=Math.min(z0,z1);z<=Math.max(z0,z1);z++){ this.set(x,y,z,'vent'); this.rec('cell', {at:[x,y,z], role:'flame vents'});
+  if ((((x+z)%3)+3)%3===0){ this.put(x,y+1,z,'flame',[0.5,0.9,0.5,0,0,0]); this.put(x,y+2,z,'flame',[0.25,0.6,0.25,0,-0.2,0]); this.rec('cell', {at:[x,y+1,z], role:'drawn', as:'air'}); this.rec('cell', {at:[x,y+2,z], role:'drawn', as:'air'}); } } };   // the flames' cells written open (D465)
+/* a trap spot in a corridor running on axis (x or z), w wide, floor at y, on level l: rolls a band, then a trap of that band */
+BP.trapSpot = function(x,y,z,axis,level,w,o){
+  w = w||3; const hw = w>>1, F = this.trapForce;
+  /* the exporter builds each spot once per kind and depth (trapForce); the page rolls them */
+  let band, kind; if (F){ kind = F.kind; band = Object.keys(TRAPS).find(k => TRAPS[k].includes(kind)); }
+  else { const r = this.tRand(), p = level>=3 ? [0.35,0.40] : [0.5,0.35]; band = r<p[0] ? 'mild' : r<p[0]+p[1] ? 'mid' : 'deadly'; const list = TRAPS[band]; kind = list[Math.floor(this.tRand()*list.length)]; }
+  const depth = (lo,n) => F && F.depth != null ? F.depth : lo+Math.floor(this.tRand()*n);
+  const A = (t,k) => axis==='x' ? [x+t,z+k] : [x+k,z+t], back = axis==='x' ? 'N' : 'W';
+  const [ax0,az0] = A(-1,-hw), [ax1,az1] = A(1,hw);
+  /* a wall cell beside the corridor at t (side k, standing level y+h): it and the cell beyond it solid (not a room's air, not a crossing) */
+  const rock = (cx,yy,cz) => this.has(cx,yy,cz) ? this.get(cx,yy,cz)!=='door' : !this.isAir(cx,yy,cz);
+  const wallAt = (t,k,h) => { const [cx,cz] = A(t,k), [ox,oz] = A(t,k+Math.sign(k)); return rock(cx,y+h,cz) && rock(ox,y+h,oz); };
+  /* an arrow run: five long from two back, or further back along the corridor, so its tripwire and every dispenser stand between the corridor's
+     own side walls (never in a room); three long where the corridor is shorter */
+  /* its hooks' and its redstone's rock (D480): behind each wall a block two deep and four high from one before the hook to one past the last
+     dispenser, and the wall itself up to the corridor's top, all solid, so the channel cut in it opens into nothing */
+  const stone = (cx,yy,cz) => { const t = this.get(cx,yy,cz); return t ? !['door','string','plate','trapdoor','ladder','redstone','lantern','chain','web','water','lava','rail','candle','banner','bone','skull','root','leaf','moss','carpet','hook'].includes(t) : (yy<0 && !this.isAir(cx,yy,cz)); };
+  const sealed = (s0,len) => { for (const k of [-(hw+1),hw+1]) for (let t=-1;t<=len+1;t++){ const s = Math.sign(k);
+      for (const [kk,h0] of [[k,1],[k+s,1],[k+2*s,1]]) for (let h=h0;h<=4;h++){ const [cx,cz] = A(s0+t,kk); if (!stone(cx,y+h,cz)) return false; } } return true; };
+  const fits = (s,len) => { let ok = wallAt(s,-(hw+1),1) && wallAt(s,hw+1,1) && sealed(s,len);
+    for (let t=1;t<=len;t+=2) for (const k of [-(hw+1),hw+1]) if (!wallAt(s+t,k,1+(t%4===1?0:1))) ok = false; return ok; };
+  /* back along the corridor first, then on past the spot (D480: where the rock behind its walls lies only that way) */
+  const runAt = () => { if (o && o.run != null) for (const len of [5,3]) if (fits(o.run,len)) return [o.run,len];   // a place the page names (clear of a neighbour's Memory Stone)
+    for (const [len,s0] of [[5,-2],[3,-1]]) for (let s=s0; s>=s0-4; s--) if (fits(s,len)) return [s,len];
+    for (const len of [5,3]) for (let s=2; s<=6; s++) if (fits(s,len)) return [s,len]; return [-2,5]; };
+  /* the Memory Stone stands in the side wall nine back, or nearer where that is no wall of the corridor (a room) */
+  const stoneAt = () => { for (let t=-9; t<=-2; t++) if (wallAt(t,hw+1,1) && wallAt(t,hw+1,2)) return t; return -9; };
+  const lid = () => { for (let t=-1;t<=1;t++) for (let k=-hw;k<=hw;k++){ const [cx,cz] = A(t,k);
+      if (this.open) this.put(cx,y-1,cz,'trapdoor',axis==='x'?[0.9,0.9,0.15,0,0,0.42]:[0.15,0.9,0.9,0.42,0,0]); else this.set(cx,y,cz,'trapdoor',[1,0.18,1,0,0.41,0]); }
+    const [px,pz] = A(-3,0); this.set(px,y+1,pz,'plate',[0.8,0.08,0.8,0,-0.46,0]);
+    /* a plate stands on a whole block (a flooded corridor's water under it laid as floor, D479) */
+    if (!this.has(px,y,pz) || ['water','gravel','sand'].includes(this.get(px,y,pz))) this.set(px,y,pz,'deeptile');
+    /* the plate and its lid, for the server's rule that opens the lid while the plate is pressed (D479: no redstone could open its middle) */
+    const shut = []; for (let t=-1;t<=1;t++) for (let k=-hw;k<=hw;k++){ const [cx,cz] = A(t,k); shut.push([cx,y,cz]); }
+    this.rec('pit', {plate:[px,y+1,pz], lid:shut}); };
+  /* a floor trap (its tiles, vents, rune or a pit's lid) is cleared of the corridor's rubble over its cells, so nothing stands on it (D465) */
+  const reach = {'crumbling tiles':2, 'flame vents':2, 'shallow pit':1, 'deep pit':1, 'spike pit':1, 'lava pit':1, 'recall rune':0}[kind];
+  if (reach != null) for (let t=-reach;t<=reach;t++) for (let k=(reach?-hw:0);k<=(reach?hw:0);k++){ const [cx,cz] = A(t,k);
+    if (['cracked','gravel','sand'].includes(this.get(cx,y+1,cz))) this.del(cx,y+1,cz); if (['gravel','sand'].includes(this.get(cx,y+2,cz))) this.del(cx,y+2,cz); }
+  switch (kind){
+    case 'shallow pit': this.pitBox(ax0,az0,ax1,az1,y,depth(3,3)); lid(); break;
+    case 'deep pit': { /* cut short so its bottom stays two blocks above the ceiling of any space below it (D437) */
+      let d = depth(8,5); for (let cx=Math.min(ax0,ax1);cx<=Math.max(ax0,ax1);cx++) for (let cz=Math.min(az0,az1);cz<=Math.max(az0,az1);cz++)
+        for (let a=y-1; a>=y-d-4; a--) if (this.isAir(cx,a,cz)){ d = Math.min(d, y-a-4); break; }
+      this.trapDepth = d; this.pitBox(ax0,az0,ax1,az1,y,d); lid(); break; }
+    case 'spike pit': this.spikePit(ax0,az0,ax1,az1,y,6); lid(); break;
+    case 'lava pit': this.lavaPit(ax0,az0,ax1,az1,y,4); lid(); break;
+    case 'arrows': { const [rs,rl] = runAt(), [sx,sz] = A(rs,0); this.quiet(() => this.arrowTrap(sx,y,sz,axis,rl,hw+1)); break; }
+    case 'slowing arrows': case 'poison arrows': { const [rs,rl] = runAt(), [sx,sz] = A(rs,0); this.poisonArrows(sx,y,sz,axis,rl,hw+1,kind==='poison arrows'?'dispPoison':'dispSlow'); break; }
+    case 'crumbling tiles': { const [c0x,c0z] = A(-2,-hw), [c1x,c1z] = A(2,hw); this.crumbleTiles(c0x,c0z,c1x,c1z,y); break; }
+    case 'flame vents': { const [c0x,c0z] = A(-2,-hw), [c1x,c1z] = A(2,hw); this.flameVents(c0x,c0z,c1x,c1z,y); break; }
+    case 'watcher statue': { const [sx,sz] = A(2,hw+1); this.watcher(sx,y+1,sz,back); break; }
+    case 'mirror shade': { const [sx,sz] = A(0,hw+1); this.mirrorShade(sx,y+1,sz,back); break; }
+    case 'recall rune': { const [rx,rz] = A(0,0), [mx,mz] = A(stoneAt(),hw+1); this.recallRune(rx,y,rz); this.memoryStone(mx,y+1,mz,back); break; }
+    case 'pendulum blade': this.pendulum(x,y,z,axis,hw); break;
+    case 'sealing room': { const [s0x,s0z] = A(-3,-hw), [s1x,s1z] = A(3,hw), [lx,lz] = A(2,-hw-1); this.sealingRoom(s0x,s0z,s1x,s1z,y,lx,lz); break; }
+  }
+  /* no loose fill is left resting on what the trap laid or opened (a tripwire, a lid, a hole): it would fall when touched (D438) */
+  for (let t=-10;t<=10;t++) for (let k=-hw-1;k<=hw+1;k++){ const [cx,cz] = A(t,k);
+    for (let yy=y+1; yy<=y+6; yy++){ const g = this.get(cx,yy,cz); if (g!=='gravel' && g!=='sand') continue;
+      const u = this.v.get(this.key(cx,yy-1,cz)); if (!u || u.s || ['string','trapdoor','plate','redstone','water','lava','flame','sandtrap'].includes(u.t)) this.del(cx,yy,cz); } }
+  const s = this.st || (this.st = {rooms:0, cor:{}, sec:[]}); (s.traps || (s.traps = [])).push({band, kind, level});
+  this.anchor('Trap ('+band+'): '+kind, x, y+5, z, 's');
+};
+/* ======================= KITS (DBL-2a4): stone circles, earthworks, the spiral gallery, round rooms, the mirror floor, real ore ======================= */
+/* a point at angle a and radius r round the origin, rounded to blocks */
+const polar = (a,r,cx,cz) => [Math.round((cx||0)+Math.cos(a)*r), Math.round((cz||0)+Math.sin(a)*r)];
+/* a standing stone h high, two blocks thick at the foot along ax, a glyph band on the tall ones */
+BP.menhir = function(x,z,h,ax){ const [dx,dz] = ax==='x' ? [1,0] : [0,1];
+  for (let y=0;y<=h;y++){ this.set(x,y,z, y===h ? 'chis' : 'calc', y===h ? [0.85,0.7,0.85,0,-0.15,0] : null); if (y<=h-2) this.set(x+dx,y,z+dz,'calc'); }
+  if (h>=6) this.set(x,Math.floor(h*0.6),z,'glyph',[1.06,0.3,1.06,0,0,0]);
+  this.mix(x,0,z,x+dx,h,z+dz,'calc','mossy',0.2); };
+/* a trilithon: two uprights four apart along ax, two thick, and a lintel over them (one in five lies fallen in front) */
+BP.trilithon = function(x,z,ax,h){ const [dx,dz] = ax==='x' ? [1,0] : [0,1];
+  for (const s of [-2,2]) for (let y=0;y<=h;y++){ this.set(x+dx*s,y,z+dz*s,'calc'); this.set(x+dx*s+dz,y,z+dz*s+dx,'calc'); }
+  if (this.r()<0.8) for (let s=-3;s<=3;s++){ this.set(x+dx*s,h+1,z+dz*s,'chis'); this.set(x+dx*s+dz,h+1,z+dz*s+dx,'chis'); }
+  else for (let s=-2;s<=2;s++) this.set(x+dx*s-dz*2,0,z+dz*s-dx*2,'chis');
+  this.mix(x-3,0,z-3,x+3,h+1,z+3,'calc','mossy',0.15); };
+/* a henge's ditch (carved two deep from rd0 to rd1, pools in its bottom) and its bank heaped outside it to rb1; open wherever gap(dx,dz) */
+BP.earthwork = function(cx,cz,rd0,rd1,rb1,gap){
+  for (let x=Math.ceil(cx-rb1);x<=Math.floor(cx+rb1);x++) for (let z=Math.ceil(cz-rb1);z<=Math.floor(cz+rb1);z++){ const d = Math.hypot(x-cx,z-cz); if (gap(x-cx,z-cz)) continue;
+    if (d>=rd0 && d<=rd1){ this.del(x,-1,z); this.del(x,-2,z); this.set(x,-3,z, this.r()<0.25 ? 'water' : 'soil'); }
+    else if (d>rd1 && d<=rb1){ const h = Math.round(2.2 - Math.abs(d-(rd1+rb1)/2)*0.8); for (let y=0;y<=h;y++) this.set(x,y,z, y===h ? 'moss' : this.r()<0.3 ? 'mossy' : 'soil'); } } };
+/* a long barrow: an earthen mound rx by rz round (cx,cz), h high, turfed; it fills only uncarved cells, so a passage carved first stays open */
+BP.barrow = function(cx,cz,rx,rz,h){ for (let x=cx-rx;x<=cx+rx;x++) for (let z=cz-rz;z<=cz+rz;z++){ const e = ((x-cx)/rx)**2 + ((z-cz)/rz)**2; if (e>1) continue;
+  const top = Math.round(h*Math.sqrt(1-e)); for (let y=0;y<=top;y++) this.solid(x,y,z, y===top ? 'moss' : 'soil'); } };
+/* a ruined watch tower, w wide and h high, hollow, with slit windows and a broken top */
+BP.tower = function(x0,z0,w,h){ for (let y=0;y<=h;y++) for (let a=0;a<w;a++) for (let c=0;c<w;c++){ const x = x0+a, z = z0+c, edge = a===0||a===w-1||c===0||c===w-1;
+    if (!edge){ if (y===0) this.set(x,y,z,'deeptile'); else this.del(x,y,z); continue; }
+    if (y%5===3 && (a===(w>>1)||c===(w>>1))) this.del(x,y,z); else this.set(x,y,z,(a===0||a===w-1)&&(c===0||c===w-1) ? 'chis' : 'brick'); }
+  this.mix(x0,0,z0,x0+w-1,h,z0+w-1,'brick','mossy',0.35); this.crumble(x0,h-4,z0,x0+w-1,h,z0+w-1,0.5); };
+/* a gravel path w wide on the grass (y -1) from one point to another */
+BP.path = function(x0,z0,x1,z1,w){ const n = Math.max(1,Math.abs(x1-x0),Math.abs(z1-z0)); for (let i=0;i<=n;i++){ const x = Math.round(x0+(x1-x0)*i/n), z = Math.round(z0+(z1-z0)*i/n);
+  for (let k=-(w>>1);k<=(w>>1);k++) for (const [px,pz] of [[x+k,z],[x,z+k]]) if (!this.has(px,-1,pz) && !this.isAir(px,-1,pz) && this.r()<0.8) this.set(px,-1,pz,'gravel'); } };
+/* a spiral of standing stones on a low drystone wall, winding in from radius r1 to r0 over the given turns, its outer end at angle aOut; a gravel path runs between the arms */
+BP.stoneSpiral = function(r0,r1,turns,aOut){ const S = turns*Math.PI*2, k = (r1-r0)/S, gapW = (r1-r0)/turns; let L = 0, last = -99;
+  const hash = (x,z) => (((x*73856093) ^ (z*19349663)) >>> 0) % 100;
+  for (let s=0; s<=S; s+=0.004){ const r = r0+k*s, a = aOut-(S-s), [x,z] = polar(a,r); L += r*0.004;
+    if (L-last >= 7){ this.menhir(x,z,3+Math.round(8*(1-s/S)),Math.abs(Math.sin(a))>Math.abs(Math.cos(a))?'z':'x'); last = L; }
+    else if (!this.has(x,0,z) && hash(x,z)>=10){ this.set(x,0,z,hash(x,z)<35?'mossy':'brick'); if (hash(x,z)>60) this.set(x,1,z,'brick',[1,0.6,1,0,-0.2,0]); }
+    if (s < S-Math.PI*2){ const [px,pz] = polar(a,r+gapW/2); if (!this.has(px,-1,pz) && !this.isAir(px,-1,pz) && hash(px,pz)<70) this.set(px,-1,pz,'gravel'); } } };
+/* plinths with shards round a ring of radius r at standing level y (only where the floor is clear) */
+BP.ringPlinths = function(cx,cz,r,y,n,off){ const free = (x,yy,z) => yy>=0 ? !this.has(x,yy,z) : this.isAir(x,yy,z);
+  for (let i=0;i<n;i++){ const [x,z] = polar((i+(off||0))/n*Math.PI*2,r,cx,cz); if (free(x,y,z) && free(x,y+1,z)) this.plinth(x,y,z,i%2===0); } };
+/* a stone circle (replaces the template's: a fallen stone lies on the ground, not a block above it, and a lintel follows the line from stone to stone instead of filling the box between them) */
+BP.henge = function(cx,cz,r,n,hmin,hmax,lintel){ for (let i=0;i<n;i++){ const a = i/n*Math.PI*2, x = Math.round(cx+Math.cos(a)*r), z = Math.round(cz+Math.sin(a)*r), h = hmin+Math.floor(this.r()*(hmax-hmin+1));
+  if (this.r()<0.15){ this.fill(x,0,z,x+2,0,z,'calc'); continue; }
+  this.fill(x,0,z,x,h,z,'calc'); this.set(x+(i%2),0,z,'calc');
+  if (lintel && h>=hmax-1 && i%2===0){ const a2 = (i+1)/n*Math.PI*2, x2 = Math.round(cx+Math.cos(a2)*r), z2 = Math.round(cz+Math.sin(a2)*r), m = Math.max(1,Math.abs(x2-x),Math.abs(z2-z));
+    for (let k=0;k<=m;k++) this.set(Math.round(x+(x2-x)*k/m),h+1,Math.round(z+(z2-z)*k/m),'chis'); } }
+  this.mix(cx-r-2,0,cz-r-2,cx+r+2,hmax+1,cz+r+2,'calc','mossy',0.12); };
+/* the first floor block below y in a column */
+BP.floorAt = function(x,z,y){ for (let yy=y; yy>y-30; yy--) if (this.has(x,yy,z)) return yy; return y; };
+/* a round room's dressing: props round its wall at radius r-1, kept clear of doorways (the wall behind must be solid) */
+BP.roundDecor = function(cx,y,cz,r,kind){ const f = y+1, n = Math.max(8,Math.round(r*2.2));
+  for (let i=0;i<n;i++){ const a = i/n*Math.PI*2, [x,z] = polar(a,r-1,cx,cz), [wx,wz] = polar(a,r+0.2,cx,cz);
+    if (!this.isAir(x,f,z) || !this.has(wx,f,wz) || !this.has(wx,f+1,wz)) continue;
+    switch (kind){
+      case 'library': this.put(x,f,z,'books'); if (i%2) this.put(x,f+1,z,'books'); break;
+      case 'ossuary': this.put(x,f,z,'bone',[0.8,0.35,0.8,0,-0.32,0]); this.put(x,f+1,z,i%2?'skull':'bone',[0.45,0.45,0.45,0,-0.27,0]); break;
+      case 'shrine': if (i%2===0) this.plinth(x,f,z,this.r()<0.5); else this.put(x,f,z,'candle',[0.2,0.45,0.2,0,-0.27,0]); break;
+      case 'statues': if (i%3===0) this.statue(x,f,z); break;
+      case 'storeroom': if (this.r()<0.6) this.put(x,f,z,this.r()<0.5?'barrel':'pot',this.r()<0.5?[0.85,1,0.85,0,0,0]:[0.6,0.7,0.6,0,-0.15,0]); break;
+      case 'crypt': if (i%3===0) this.put(x,f,z,'sarc',[1,0.8,1,0,-0.1,0]); else if (i%3===1) this.put(x,f,z,'candle',[0.2,0.45,0.2,0,-0.27,0]); break;
+      case 'murals': if (i%2===0) this.put(x,f+1,z,i%4?'glyph':'mural'); break;
+    } } };
+/* a spiral gallery: a ramp w wide on radius rc round (cx,cz), turning from angle a0 through the given turns, its floor falling from y0 to y1, h high inside; lanterns hang along it */
+BP.helix = function(cx,cz,rc,w,a0,turns,y0,y1,h){ const hw = w/2, L = turns*Math.PI*2, n = Math.ceil(rc*L*3); let lastLamp = 0;
+  for (let i=0;i<=n;i++){ const t = i/n, a = a0+t*L, y = Math.round(y0+(y1-y0)*t);
+    for (let rr=rc-hw-1; rr<=rc+hw+1; rr+=0.5){ const x = Math.round(cx+Math.cos(a)*rr), z = Math.round(cz+Math.sin(a)*rr), wall = rr<rc-hw || rr>rc+hw;
+      for (let yy=y; yy<=y+h+1; yy++){ if (yy===y || yy===y+h+1 || wall) this.solid(x,yy,z, yy===y ? 'deeptile' : 'brick'); else this.del(x,yy,z); } }
+    if (t*L*rc - lastLamp >= 11){ lastLamp = t*L*rc; const x = Math.round(cx+Math.cos(a)*rc), z = Math.round(cz+Math.sin(a)*rc); this.put(x,y+h,z,'chain',[0.18,1,0.18,0,0,0]); this.put(x,y+h-1,z,'lantern',[0.45,0.5,0.45,0,0.1,0]); } }
+  this.mix(cx-rc-hw-2,Math.min(y0,y1),cz-rc-hw-2,cx+rc+hw+2,Math.max(y0,y1)+h+1,cz+rc+hw+2,'brick','mossy',0.12);
+  this.note('cor','spiral gallery'); };
+/* the light-of-the-shard floor: a 6 by 6 grid of plinths, mirrors on some of them (one sample roll), the shard that throws the beam on the west and the lens to the east; y is standing level */
+BP.mirrorFloor = function(cx,y,cz){ const R = rng(31+Math.abs(cx)*7+Math.abs(cz)*13);
+  for (let r=0;r<6;r++) for (let c=0;c<6;c++){ const x = cx-5+c*2, z = cz-5+r*2; this.put(x,y,z,'plinth',[0.8,1,0.8,0,0,0]);
+    if (R()<0.45) this.put(x,y+1,z,'mirror',(r+c)%2 ? [0.9,0.9,0.12,0,-0.05,0] : [0.12,0.9,0.9,0,-0.05,0]); }
+  const sz = cz-5+2*Math.floor(R()*6); this.put(cx-8,y,sz,'plinth'); this.put(cx-8,y+1,sz,'tet',[0.35,0.9,0.35,0,-0.05,0]);
+  this.put(cx+8,y,cz+5,'plinth'); this.put(cx+8,y+1,cz+5,'glyph',[0.3,0.9,0.7,0,-0.05,0]);
+  this.anchor('Puzzle: light of the shard',cx,y+5,cz,'p'); };
+/* real BSP-Core ore (D77, D82, D83): small veins of Tetrium and Illyrium ore in the walls, n blocks a copy, most on levels 3 and 4,
+   the deepslate ores below level 2. Never inside the boxes in keep (the vault's walls, the boss crypt's shell) and never within
+   three blocks of a sealed door. Arena forms get none. The veins roll per copy, like the traps */
+const OREWALL = new Set(['brick','mossy','cracked','deep','deeptile','stone','chis']);
+const lvOf = y => y >= -13 ? 1 : y >= -27 ? 2 : y >= -43 ? 3 : 4;
+BP.ores = function(n, keep){ const R = rng(4241 + (this.tSalt||0)*13 + (this.trapSeed||0)*7907), D6 = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+  const doors = [...this.v.values()].filter(e => e.t==='door');
+  const banned = (x,y,z) => keep.some(([x0,y0,z0,x1,y1,z1]) => x>=x0-1&&x<=x1+1&&y>=y0-1&&y<=y1+1&&z>=z0-1&&z<=z1+1) || doors.some(d => Math.abs(d.x-x)<=3&&Math.abs(d.y-y)<=3&&Math.abs(d.z-z)<=3);
+  const ok = e => !!e && !e.s && OREWALL.has(e.t) && e.y < -2 && !banned(e.x,e.y,e.z);
+  const pools = {1:[],2:[],3:[],4:[]};
+  for (const e of this.v.values()) if (ok(e) && D6.some(([a,b,c]) => this.isAir(e.x+a,e.y+b,e.z+c))) pools[lvOf(e.y)].push(e);
+  // shares by level: about a tenth on level 1, a seventh on level 2, the rest on levels 3 and 4; two veins in five are Illyrium
+  const quota = [Math.round(n*0.1), Math.round(n*0.15), 0, Math.round(n*0.35)]; quota[2] = n-quota[0]-quota[1]-quota[3];
+  const out = {n:0, t:0, i:0, by:[0,0,0,0]}; let vein = Math.floor(R()*5);
+  for (let l=1;l<=4;l++){ const pool = pools[l]; let tries = 0;
+    while (out.by[l-1] < quota[l-1] && pool.length && tries++ < 300){ const seed = pool[Math.floor(R()*pool.length)]; if (!ok(seed)) continue;
+      const ill = vein%5===1 || vein%5===3, t = ill ? (l>=3?'oreID':'oreI') : (l>=3?'oreTD':'oreT'), size = Math.min(quota[l-1]-out.by[l-1], 3+Math.floor(R()*4)), cells = [seed]; vein++;
+      for (let k=0; cells.length<size && k<40; k++){ const c = cells[Math.floor(R()*cells.length)], d = D6[Math.floor(R()*6)], e = this.v.get(this.key(c.x+d[0],c.y+d[1],c.z+d[2]));
+        if (ok(e) && lvOf(e.y)===l && !cells.includes(e)) cells.push(e); }
+      for (const e of cells){ e.t = t; out.n++; out[ill?'i':'t']++; out.by[l-1]++; } } }
+  const s = this.st || (this.st = {rooms:0, cor:{}, sec:[]}); s.ore = out; this.oreKeep = keep; };
+/* a narrow passage on any line (replaces the template's: on a diagonal it now steps sideways at every corner, so it can be walked;
+   the template's cells touched only at their corners, which no one can pass) */
+BP.line = function(x0,z0,x1,z1,y,h){ h = h||3; const n = Math.max(1,Math.abs(x1-x0),Math.abs(z1-z0)), cells = []; let px = null, pz = null;
+  for (let i=0;i<=n;i++){ const x = Math.round(x0+(x1-x0)*i/n), z = Math.round(z0+(z1-z0)*i/n); if (px!==null && x!==px && z!==pz) cells.push([x,pz]); cells.push([x,z]); px = x; pz = z; }
+  for (const [x,z] of cells) for (let yy=y+1;yy<=y+h;yy++) this.del(x,yy,z);
+  for (const [x,z] of cells) for (let dx=-1;dx<=1;dx++) for (let dz=-1;dz<=1;dz++) for (let yy=y;yy<=y+h+1;yy++) this.solid(x+dx,yy,z+dz,'deeptile');
+  this.note('cor','narrow'); };
+/* ======================= KITS (DBL-2a5): pyramids, pylons, mastabas, colossi, the open pit's skin, sarcophagi, the keepers' statues ======================= */
+/* a stepped pyramid round (cx,cz) from ground y0: n solid tiers, the first r0 from the middle, each stepping in by step and rise high; polished and plain courses */
+BP.pyramid = function(cx,cz,r0,n,step,rise,y0){ y0 = y0||0;
+  for (let t=0;t<n;t++){ const r = Math.round(r0-t*step), y = y0+t*rise; this.fill(cx-r,y,cz-r,cx+r,y+rise-1,cz+r, t%2 ? 'brick' : 'polish'); }
+  this.mix(cx-r0,y0,cz-r0,cx+r0,y0+n*rise,cz+r0,'polish','cracked',0.18); this.mix(cx-r0,y0,cz-r0,cx+r0,y0+n*rise,cz+r0,'brick','mossy',0.3); };
+/* a ramp up one face of a pyramid: w wide, from radius rOut on the ground to radius rIn at height top; it climbs at most one block a step */
+BP.ramp = function(cx,cz,dx,dz,rOut,rIn,top,w){ const n = rOut-rIn, hw = (w||5)>>1;
+  for (let d=0; d<=n; d++){ const rr = rOut-d, y = Math.min(top, Math.floor(d*(top+1)/n));
+    for (let k=-hw;k<=hw;k++){ const x = cx+(dx ? dx*rr : k), z = cz+(dz ? dz*rr : k); this.fill(x,0,z,x,y,z,'polish'); } } };
+/* a gate pylon: two tapering towers either side of a passage that runs along ax through (cx,cz), a lintel and glyph band over it */
+BP.pylon = function(cx,cz,ax,h){ const P = (u,v) => ax==='z' ? [cx+u,cz+v] : [cx+v,cz+u];
+  for (let y=0;y<=h;y++){ const ins = Math.floor(y/4), dv = ins>>1;
+    for (let u=3;u<=11-ins;u++) for (let v=-3+dv;v<=3-dv;v++) for (const s of [-1,1]){ const [x,z] = P(s*u,v); this.set(x,y,z,(u===3||u===11-ins) ? 'chis' : 'brick'); } }
+  for (let u=-2;u<=2;u++) for (let v=-3;v<=3;v++){ const [x,z] = P(u,v); for (let y=0;y<=6;y++) this.del(x,y,z); if (Math.abs(v)<=2){ this.set(x,7,z,'chis'); this.set(x,8,z,'brick'); } }
+  for (const s of [-1,1]) for (let u=5;u<=8;u++) for (const v of [-4,4]){ const [x,z] = P(s*u,v), [ix,iz] = P(s*u, v>0?3:-3); if (this.has(ix,6,iz)) this.set(x,6,z,'glyph', ax==='z' ? [1,0.3,0.12,0,0,v>0?-0.44:0.44] : [0.12,0.3,1,v>0?-0.44:0.44,0,0]); }
+  const [ax0,az0] = P(-12,-4), [ax1,az1] = P(12,4);
+  this.mix(Math.min(ax0,ax1),0,Math.min(az0,az1),Math.max(ax0,ax1),h,Math.max(az0,az1),'brick','mossy',0.3);
+  this.crumble(Math.min(ax0,ax1),h-3,Math.min(az0,az1),Math.max(ax0,ax1),h,Math.max(az0,az1),0.45); };
+/* a mastaba: a low flat-topped tomb hx by hz round (cx,cz), h high, its walls battered in one block every two; a false door cut in the face toward face */
+BP.mastaba = function(cx,cz,hx,hz,h,face){
+  for (let y=0;y<=h;y++){ const ins = y>>1; this.fill(cx-hx+ins,y,cz-hz+ins,cx+hx-ins,y,cz+hz-ins, y===h ? 'polish' : 'brick'); }
+  const [fx,fz] = DIR[face||'E'], ex = fx ? cx+fx*(hx+1) : cx, ez = fz ? cz+fz*(hz+1) : cz;
+  this.mural(fx ? ex-fx : ex, 0, fz ? ez-fz : ez, fx ? 'x' : 'z'); this.set(ex,0,ez,'plinth',[0.8,0.5,0.8,0,-0.25,0]); this.set(ex,1,ez,'candle',[0.2,0.45,0.2,0,-0.27,0]);
+  this.mix(cx-hx,0,cz-hz,cx+hx,h,cz+hz,'brick','mossy',0.25); this.mix(cx-hx,0,cz-hz,cx+hx,h,cz+hz,'polish','cracked',0.3); };
+/* a seated keeper colossus facing face (N S E W): a throne, legs, lap, torso, arms on the knees, a shard held on the lap, a head with a headdress and a glowing eye band */
+BP.colossus = function(cx,cz,face){ const [fx,fz] = DIR[face], P = (u,v) => [cx+u*fz+v*fx, cz+u*fx+v*fz];
+  const S = (u,v,y,t,s) => { const [x,z] = P(u,v); this.set(x,y,z,t,s||null); };
+  for (let u=-2;u<=2;u++) for (let v=-2;v<=2;v++) for (let y=0;y<=1;y++) S(u,v,y,'chis');
+  for (let u=-2;u<=2;u++){ for (let y=2;y<=8;y++) S(u,-2,y,'chis'); S(u,-2,9,'calc',[1,0.6,1,0,-0.2,0]); }
+  for (let u=-2;u<=2;u++) for (let v=-1;v<=1;v++) S(u,v,2,'polish');
+  for (const u of [-1,1]){ S(u,2,2,'polish',[0.8,1,0.8,0,0,0]); S(u,2,3,'polish',[0.8,1,0.8,0,0,0]); for (let v=0;v<=2;v++) S(u,v,4,'polish'); S(u,2,1,'polish',[0.9,0.4,1.1,0,0.3,0.1]); }
+  for (let u=-1;u<=1;u++) for (let v=-1;v<=0;v++) for (let y=4;y<=7;y++) S(u,v,y,'polish');
+  for (const u of [-2,2]){ S(u,-1,6,'polish',[0.8,1,0.8,0,0,0]); S(u,-1,5,'polish',[0.8,1,0.8,0,0,0]); S(u,0,5,'polish',[0.8,0.7,1,0,-0.15,0]); S(u,1,5,'polish',[0.8,0.6,1,0,-0.2,0]); }
+  S(0,1,5,'tet',[0.5,0.9,0.5,0,0,0]); S(0,1,6,'ill',[0.25,0.4,0.25,0,-0.2,0]);
+  S(0,-1,8,'polish'); S(0,-1,9,'polish'); S(0,0,8,'polish',[0.9,1,0.5,0,0,-0.25*0]);
+  for (const u of [-1,1]){ S(u,-1,8,'calc',[0.4,1,0.9,0,0,0]); S(u,-1,9,'calc',[0.4,1,0.9,0,0,0]); }
+  S(0,-1,10,'gold',[0.7,0.5,0.7,0,-0.25,0]); const [ex,ez] = P(0,0); this.set(ex,9,ez,'glyph',[fz?0.8:0.2,0.18,fx?0.8:0.2,0,0.1,0]);
+  this.mix(cx-3,0,cz-3,cx+3,10,cz+3,'chis','mossy',0.15); };
+/* a pool sunk in the ground from (x0,z0) to (x1,z1): a polished rim, water two deep, a small island with a plinth */
+BP.pool = function(x0,z0,x1,z1){ for (let x=x0;x<=x1;x++) for (let z=z0;z<=z1;z++){ const rim = x===x0||x===x1||z===z0||z===z1;
+    if (rim){ this.set(x,-1,z,this.r()<0.3?'cracked':'polish'); continue; } this.set(x,-1,z,'water'); this.set(x,-2,z,'water'); this.set(x,-3,z,'soil'); }
+  const cx = (x0+x1)>>1, cz = (z0+z1)>>1; this.fill(cx-1,-1,cz-1,cx+1,-1,cz+1,'polish'); this.plinth(cx,0,cz,true); };
+/* faces for an open cut: every uncarved, unbuilt cell next to a carved one in the box gets a block (below the grass), so a pit open to the sky shows its walls */
+BP.skin = function(x0,y0,z0,x1,y1,z1,t){ const D6 = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+  for (let x=x0;x<=x1;x++) for (let z=z0;z<=z1;z++) for (let y=y0;y<=y1;y++){ if (!this.isAir(x,y,z)) continue;
+    for (const [a,c,d] of D6){ const X = x+a, Y = y+c, Z = z+d; if (Y > -2) continue; if (!this.has(X,Y,Z) && !this.isAir(X,Y,Z)) this.set(X,Y,Z, this.r()<0.22 ? 'mossy' : this.r()<0.15 ? 'cracked' : t); } } };
+/* a sarcophagus lying at standing level y along ax, its lid on top or pushed aside (open) */
+BP.sarcophagus = function(x,y,z,ax,open){ const [dx,dz] = ax==='x' ? [1,0] : [0,1], free = (X,Y,Z) => !this.has(X,Y,Z) && (Y >= 0 || this.isAir(X,Y,Z));
+  for (let i=-1;i<=1;i++) if (free(x+dx*i,y,z+dz*i)) this.set(x+dx*i,y,z+dz*i,'sarc',[ax==='x'?1:0.85,0.75,ax==='x'?0.85:1,0,-0.12,0]);
+  const lid = ax==='x' ? [1,0.18,0.95,0,0.3,0] : [0.95,0.18,1,0,0.3,0];
+  if (!open){ for (let i=-1;i<=1;i++) this.set(x+dx*i,y,z+dz*i,'sarc',[ax==='x'?1:0.95,0.95,ax==='x'?0.95:1,0,-0.02,0]); this.set(x,y,z,'gold',[0.3,0.1,0.3,0,0.47,0]); }
+  else { const ox = dz, oz = dx; if (free(x+ox,y,z+oz)) this.set(x+ox,y,z+oz,'polish',ax==='x' ? [1,0.18,0.9,0,-0.41,0.1] : [0.9,0.18,1,0.1,-0.41,0]); this.set(x-dx,y,z-dz,'sarc',lid); } };
+/* the keepers' statues (the puzzle): five keepers on turning bases round the empty plinth, each looking a sampled way; y is standing level */
+BP.statueRing = function(cx,y,cz,r){ this.put(cx,y,cz,'plinth'); this.set(cx,y-1,cz,'tile');
+  const faces = ['N','E','S','W'];
+  for (let i=0;i<5;i++){ const a = i/5*Math.PI*2-Math.PI/2, [x,z] = polar(a,r,cx,cz); this.set(x,y-1,z,'tile'); this.statue(x,y,z);
+    const [fx,fz] = DIR[faces[(i*3+1)%4]]; this.put(x+fx,y+2,z+fz,'eye',[fz?0.3:0.1,0.2,fx?0.3:0.1,-fx*0.42,-0.2,-fz*0.42]); }
+  this.anchor('Puzzle: the keepers’ statues',cx,y+5,cz,'p'); };
+/* the pieces of the two other puzzles, drawn beside the statues in the same antechamber: the founder's lid (a 3 by 3 of sliding stones on a wall) and three libation basins */
+BP.lidWall = function(x,y,z,face){ const [fx,fz] = DIR[face]; for (let a=-1;a<=1;a++) for (let h=0;h<3;h++){ if (a===1 && h===0) continue; this.set(fz ? x+a : x, y+h, fx ? z+a : z, (a+h)%2 ? 'mural' : 'chis', fx ? [0.15,0.95,0.95,-fx*0.42,0,0] : [0.95,0.95,0.15,0,0,-fz*0.42]); } };
+BP.basins = function(x,y,z,ax){ [3,2,1].forEach((n,i) => { const bx = ax==='x' ? x+i*3 : x, bz = ax==='x' ? z : z+i*3; this.put(bx,y,bz,'plinth',[0.9,0.5,0.9,0,-0.25,0]); this.put(bx,y+1,bz,'water',[0.3+n*0.2,0.3,0.3+n*0.2,0,-0.35,0]); }); };
+/* ======================= KITS (DBL-2a6): the quarry's surface, the carvers' rooms, the rough colossus, the puzzles' pieces, Magnatite ore ======================= */
+Object.assign(K, { rail:['#8f8a84'], cart:['#5d4b3b'], plever:['#c4c7cc'], plank:['#9c7a4c'], spoil:['#7a7366'], cloth:['#c7b58a'], anvil:['#3e4047'] });
+/* a cell a prop may take: open air above the ground, or carved air below it */
+BP.free = function(x,y,z){ return y >= 0 ? !this.has(x,y,z) : this.isAir(x,y,z); };
+BP.putF = function(x,y,z,t,s){ if (this.free(x,y,z)) this.set(x,y,z,t,s); };
+/* rails at standing level y from (x0,z0) to (x1,z1) on one axis, drawn flat on the floor; only into free cells */
+BP.rails = function(x0,z0,x1,z1,y){ const ax = z0===z1 ? 'x' : 'z', n = Math.max(Math.abs(x1-x0),Math.abs(z1-z0)), sx = Math.sign(x1-x0), sz = Math.sign(z1-z0);
+  for (let i=0;i<=n;i++) this.putF(x0+sx*i, y, z0+sz*i, 'rail', ax==='x' ? [1,0.1,0.8,0,-0.45,0] : [0.8,0.1,1,0,-0.45,0]); };
+/* a mine cart at standing level y on rails along ax, its load heaped in it (cut stone, spoil or ore); tipped, it lies on its side with its load spilled beside it.
+   A cart of ore is drawn on the page only, so a copy's ore is only its rolled veins (D460): the export writes the rail it stands on (or the air) */
+BP.cart = function(x,y,z,ax,load,tipped){ const L = ax==='x', ore = /^ore/.test(load||''), rail = this.get(x,y,z)==='rail';
+  if (tipped){ this.set(x,y,z,'cart',L ? [0.95,0.75,0.6,0,-0.12,0.14] : [0.6,0.75,0.95,0.14,-0.12,0]); if (load) this.putF(x+(L?0:1),y,z+(L?1:0),load,[0.8,0.25,0.8,0,-0.38,0]); }
+  else { this.set(x,y,z,'cart',L ? [0.95,0.62,0.75,0,-0.15,0] : [0.75,0.62,0.95,0,-0.15,0]);
+    if (load && this.free(x,y+1,z)) this.set(x,y+1,z,load,L ? [0.8,0.32,0.6,0,-0.72,0] : [0.6,0.32,0.8,0,-0.72,0]); }
+  if (!ore) return;
+  this.rec('cell', rail ? {at:[x,y,z], role:'drawn', as:'rail', s: L ? [1,0.1,0.8,0,-0.45,0] : [0.8,0.1,1,0,-0.45,0]} : {at:[x,y,z], role:'drawn'});
+  const [lx,ly,lz] = tipped ? [x+(L?0:1),y,z+(L?1:0)] : [x,y+1,z]; if (this.get(lx,ly,lz)===load) this.rec('cell', {at:[lx,ly,lz], role:'drawn'}); };
+/* a line of thin rope or timber from one point to another (stays, struts), only into free cells */
+BP.strut = function(x0,y0,z0,x1,y1,z1,t,w){ const n = Math.max(1,Math.abs(x1-x0),Math.abs(y1-y0),Math.abs(z1-z0)), s = w||0.2;
+  for (let i=0;i<=n;i++) this.putF(Math.round(x0+(x1-x0)*i/n), Math.round(y0+(y1-y0)*i/n), Math.round(z0+(z1-z0)*i/n), t, [s,s,s,0,0,0]); };
+/* a timber headframe over a shaft or incline mouth at (x,z): legs leaning in from six apart to two apart at its head h high, cross-braced every four,
+   a deck, a sheave wheel turning on ax, two back struts down toward the winding house on the -ax side, and the cable down to ybot */
+BP.headframe = function(x,z,h,ax,ybot){ const post = [0.4,1,0.4,0,0,0];
+  for (let y=0;y<=h;y++){ const k = y < h*0.45 ? 3 : y < h*0.8 ? 2 : 1;
+    for (const sx of [-1,1]) for (const sz of [-1,1]) this.set(x+sx*k,y,z+sz*k,'dwood',post);
+    if (y%4===3) for (let i=-k+1;i<=k-1;i++) for (const s of [-1,1]){ this.set(x+i,y,z+s*k,'dwood',[1,0.3,0.3,0,0,0]); this.set(x+s*k,y,z+i,'dwood',[0.3,0.3,1,0,0,0]); } }
+  this.fill(x-1,h+1,z-1,x+1,h+1,z+1,'plank');
+  for (let t=0;t<16;t++){ const a = t/16*Math.PI*2, u = Math.round(Math.cos(a)*1.6), v = Math.round(Math.sin(a)*1.6), px = ax==='x' ? x+u : x, pz = ax==='z' ? z+u : z;
+    this.set(px,h+3+v,pz,'iron', ax==='x' ? [1,1,0.25,0,0,0] : [0.25,1,1,0,0,0]); }
+  this.set(x,h+3,z,'iron',[0.5,0.5,0.5,0,0,0]); this.set(x,h+2,z,'dwood',[0.3,1,0.3,0,0,0]);
+  const [dx,dz] = ax==='x' ? [-1,0] : [0,-1], L = Math.round(h*0.6);
+  for (const s of [-1,1]) this.strut(x+(ax==='z'?s:0),h,z+(ax==='x'?s:0), x+dx*L+(ax==='z'?s:0),0,z+dz*L+(ax==='x'?s:0),'dwood',0.35);
+  for (let y=h; y>ybot; y--) if (y!==h+3) this.putF(x,y,z,'chain',[0.15,1,0.15,0,0,0]);
+  this.anchor('Headframe',x,h+5,z,''); };
+/* a treadwheel crane: a mast h high at (x,y0,z), a jib len long from near its top toward (dx,dz), a stay from the mast's head to the jib's end,
+   a treadwheel beside its foot; chains hang from the jib's end down to y, with a cut block on the hook */
+BP.crane = function(x,y0,z,h,dx,dz,len,y){ const T = y0+h;
+  for (let yy=y0; yy<=T+2; yy++) this.set(x,yy,z,'dwood',[0.55,1,0.55,0,0,0]);
+  for (const [a,c] of [[1,0],[-1,0],[0,1],[0,-1]]){ this.putF(x+a,y0,z+c,'dwood',[1,0.35,1,0,-0.32,0]); this.putF(x+a,y0+1,z+c,'dwood',[0.3,1,0.3,-a*0.3,0,-c*0.3]); }
+  let ey = T;
+  for (let i=1;i<=len;i++){ ey = T+Math.floor(i/6); this.set(x+dx*i,ey,z+dz*i,'dwood', dx ? [1,0.4,0.4,0,0,0] : [0.4,0.4,1,0,0,0]); }
+  const ex = x+dx*len, ez = z+dz*len;
+  this.strut(x,T+2,z,ex,ey+1,ez,'rope',0.15);
+  for (let yy=ey-1; yy>y; yy--) this.set(ex,yy,ez,'chain',[0.15,1,0.15,0,0,0]);
+  this.set(ex,y,ez,'cutst',[0.95,0.9,0.95,0,0,0]);
+  const [px,pz] = dx ? [0,2] : [2,0];
+  for (let t=0;t<20;t++){ const a = t/20*Math.PI*2, u = Math.round(Math.cos(a)*2.5), v = Math.round(Math.sin(a)*2.5);
+    this.putF(x+px+dx*u, y0+3+v, z+pz+dz*u, 'dwood', dx ? [1,1,0.3,0,0,0] : [0.3,1,1,0,0,0]); }
+  for (let u=-1;u<=1;u++) this.putF(x+px+dx*u, y0+3, z+pz+dz*u, 'dwood', dx ? [1,0.25,0.25,0,0,0] : [0.25,0.25,1,0,0,0]);
+  this.putF(x+px,y0+2,z+pz,'dwood',[0.25,1,0.25,0,0,0]); this.putF(x+px,y0+4,z+pz,'dwood',[0.25,1,0.25,0,0,0]); };
+/* a spoil heap: a rough cone of rubble r round and h high on the ground at y0; it fills only cells nothing has taken */
+BP.spoil = function(cx,cz,r,h,y0){ y0 = y0||0; for (let x=-r;x<=r;x++) for (let z=-r;z<=r;z++){ const d = Math.hypot(x,z*1.15); if (d>r+0.5) continue;
+  const top = Math.round((1-d/(r+0.5))*h + (this.r()-0.5)*0.9); for (let y=y0;y<=y0+top;y++) this.solid(cx+x,y,cz+z, y===y0+top ? (this.r()<0.55?'spoil':'gravel') : this.r()<0.5?'spoil':'stone'); } };
+/* a workers' hut, w by d from (x0,z0) on the ground: a stone footing, plank walls between timber corner posts, a doorway toward face, a pitched roof along
+   its long side; ruined, half its roof and the tops of its walls are gone. A bunk and a table inside */
+BP.hut = function(x0,z0,w,d,face,ruined){ const x1 = x0+w-1, z1 = z0+d-1, alongX = w>=d, [fx,fz] = DIR[face];
+  const dx = fx ? (fx>0?x1:x0) : (x0+x1)>>1, dz = fz ? (fz>0?z1:z0) : (z0+z1)>>1;
+  for (let x=x0;x<=x1;x++) for (let z=z0;z<=z1;z++){ const edge = x===x0||x===x1||z===z0||z===z1, corner = (x===x0||x===x1)&&(z===z0||z===z1);
+    if (!this.isAir(x,-1,z)) this.set(x,-1,z, edge ? 'stone' : 'plank');
+    if (!edge) continue;
+    for (let y=0;y<=3;y++){ if (x===dx && z===dz && y<=1) continue; if (ruined && !corner && y>=2 && this.r()<0.55) continue; this.set(x,y,z, corner ? 'dwood' : y===0 ? 'stone' : 'wood'); } }
+  for (let i=0;;i++){ const a0 = alongX ? z0+i : x0+i, a1 = alongX ? z1-i : x1-i; if (a0>a1) break;
+    for (let t=(alongX?x0-1:z0-1); t<=(alongX?x1+1:z1+1); t++){ if (ruined && this.r()<0.4) continue; for (const a of (a0===a1?[a0]:[a0,a1])) alongX ? this.set(t,4+i,a,'dwood') : this.set(a,4+i,t,'dwood'); } }
+  const [bx,bz] = [x0+1, z0+1], [tx,tz] = [x1-1, z1-1];
+  this.putF(bx,0,bz,'slab',[1,0.45,1,0,-0.27,0]); this.putF(bx+(alongX?1:0),0,bz+(alongX?0:1),'cloth',[1,0.5,1,0,-0.25,0]);
+  this.putF(tx,0,tz,'table',[0.9,0.6,0.9,0,-0.2,0]); this.putF(tx,1,tz,'candle',[0.2,0.4,0.2,0,-0.3,0]); };
+/* stacks of cut stone at ground level y from (x,z), n by m, up to h high and lower at the edges, each block a little apart */
+BP.stack = function(x,z,n,m,h,y){ y = y||0; for (let i=0;i<n;i++) for (let j=0;j<m;j++){ const edge = (i===0||i===n-1?1:0)+(j===0||j===m-1?1:0), hh = Math.max(1, h-edge-(this.r()<0.3?1:0));
+  for (let k=0;k<hh;k++) this.putF(x+i,y+k,z+j,'cutst',[0.9,0.92,0.9,0,-0.04,0]); } };
+/* a block half cut from the rock at standing level y: two blocks along ax freed by a channel round them (drawn a little smaller), the third still part of
+   the rock; iron wedges in the groove beside them and a chalk line along the top */
+BP.halfCut = function(x,y,z,ax){ const [dx,dz] = ax==='x' ? [1,0] : [0,1], [px,pz] = [dz,dx];
+  for (let i=0;i<3;i++) for (let h=0;h<2;h++){ const X = x+dx*i, Z = z+dz*i; if (!this.free(X,y+h,Z)) continue;
+    this.set(X,y+h,Z, i===2 ? 'stone' : 'cutst', i===2 ? null : [ax==='x'?0.98:0.84, 0.92, ax==='x'?0.84:0.98, 0, -0.04, 0]); }
+  for (const i of [0,1]) for (const s of [-1,1]) this.putF(x+dx*i+px*s, y, z+dz*i+pz*s, 'iron', [px?0.16:0.12, 0.35, pz?0.16:0.12, -px*s*0.42, -0.3, -pz*s*0.42]);
+  this.putF(x, y+2, z, 'calc', [ax==='x'?1:0.1, 0.06, ax==='x'?0.1:1, 0, -0.47, 0]); };
+/* scaffolding: poles every three along a run len long from (x,z) on ax, from y0 up h, plank decks every three up between them, a ladder at the start; only into free cells */
+BP.scaffold = function(x,z,y0,ax,len,h){ const [dx,dz] = ax==='x' ? [1,0] : [0,1];
+  for (let i=0;i<=len;i++){ const X = x+dx*i, Z = z+dz*i;
+    /* the first post is a whole timber, so the ladder up it has a wall to hang on (D376) */
+    if (i%3===0){ for (let y=y0;y<=y0+h;y++) this.putF(X,y,Z,'dwood',i ? [0.25,1,0.25,0,0,0] : null); continue; }
+    for (let y=y0+2;y<=y0+h;y+=3) this.putF(X,y,Z,'plank',[1,0.14,1,0,-0.43,0]);
+    if (i%6===4) this.putF(X,y0+1,Z,'dwood',[ax==='x'?1:0.2,0.2,ax==='x'?0.2:1,0,0,0]); }
+  for (let y=y0;y<=y0+h;y++) this.putF(x-dx,y,z-dz,'ladder',ax==='x' ? [0.12,1,0.9,0.44,0,0] : [0.9,1,0.12,0,0,0.44]); };
+/* a tool rack against a wall at standing level y, two wide, facing face: a timber frame with picks, mallets and chisels hung on it */
+BP.toolRack = function(x,y,z,face){ const [fx,fz] = DIR[face], [ax,az] = fx ? [0,1] : [1,0];
+  for (let k=0;k<2;k++){ const X = x+ax*k, Z = z+az*k; if (!this.free(X,y,Z)) continue;
+    this.set(X,y,Z,'dwood', fx ? [0.15,1,0.95,-fx*0.4,0,0] : [0.95,1,0.15,0,0,-fz*0.4]);
+    this.putF(X,y+1,Z,'iron', fx ? [0.12,0.5,0.6,-fx*0.32,-0.22,0] : [0.6,0.5,0.12,0,-0.22,-fz*0.32]); } };
+/* a stone saw: a block on the bed, a timber frame over it and the blade half through it, along ax, at standing level y */
+BP.sawFrame = function(x,y,z,ax){ const [dx,dz] = ax==='x' ? [1,0] : [0,1];
+  for (let i=0;i<2;i++) this.putF(x+dx*i,y,z+dz*i,'cutst',[0.95,0.8,0.95,0,-0.1,0]);
+  for (const i of [-1,2]) for (let h=0;h<2;h++) this.putF(x+dx*i,y+h,z+dz*i,'dwood',[0.25,1,0.25,0,0,0]);
+  for (let i=0;i<2;i++) this.putF(x+dx*i,y+1,z+dz*i,'iron',[ax==='x'?1:0.06, 0.7, ax==='x'?0.06:1, 0,-0.35,0]); };
+/* run a kit on a scratch builder and copy its blocks here, moved by (ox,oy,oz); map turns each block into a kind, or null to leave it out */
+BP.stamp = function(fn,ox,oy,oz,map){ const t = new Builder(1); t.r = this.r; fn(t);
+  for (const e of t.v.values()){ const k = map ? map(e) : e.t; if (k) this.set(e.x+ox, e.y+oy, e.z+oz, k, k===e.t ? e.s : null); } };
+/* the unfinished colossus: the DBL-2a5 seated keeper at standing level y facing face, finished below the height cut and still rough rock above it,
+   chisel marks in a grid on the rough part */
+BP.roughColossus = function(cx,y,cz,face,cut){ this.stamp(t => t.colossus(0,0,face), cx, y, cz, e => e.y < cut ? e.t : ((e.x+e.y+e.z)%3===0 ? 'chis' : 'stone'));
+  this.anchor('The unfinished colossus',cx,y+12,cz,''); };
+/* a grand stair w wide from standing level yTop down n steps along (dx,dz), each step filled solid beneath it down to the floor below */
+BP.flight = function(x,z,yTop,dx,dz,n,w,t){ this.stairs(x,z,yTop,dx,dz,n,w,t||'polish',4);
+  for (let i=0;i<n;i++){ const sx = x+dx*i, sz = z+dz*i, y = yTop-i;
+    for (let k=-(w>>1);k<=((w-1)>>1);k++){ const px = dz ? sx+k : sx, pz = dx ? sz+k : sz;
+      for (let yy=y-2; yy>y-40 && this.isAir(px,yy,pz); yy--) this.set(px,yy,pz,'brick'); } }
+  this.note('cor','grand stair'); };
+/* room kinds the carvers used, added to the template's ten: workshop, cutting (a chamber where blocks were cut), smithy (where tools were made), office (the overseers') */
+const decorBase = BP.decor;
+BP.decor = function(x0,y0,z0,x1,y1,z1,kind){
+  if (!['workshop','cutting','smithy','office'].includes(kind)) return decorBase.call(this,x0,y0,z0,x1,y1,z1,kind);
+  const r = this.r, xa=x0+1, xb=x1-1, za=z0+1, zb=z1-1, f=y0+1, top=y1-1, H=y1-y0-1, cx=(xa+xb)>>1, cz=(za+zb)>>1;
+  const wallCells = [];
+  for (let x=xa;x<=xb;x++) for (let z=za;z<=zb;z++){ const nx = x===xa?-1:x===xb?1:0, nz = z===za?-1:z===zb?1:0; if (!nx&&!nz) continue;
+    const ok = this.isAir(x,f,z) && (!nx || (this.has(x+nx,f,z)&&this.has(x+nx,f+1,z))) && (!nz || (this.has(x,f,z+nz)&&this.has(x,f+1,z+nz)));
+    if (ok) wallCells.push([x,z,nx,nz]); }
+  const away = (nx,nz) => nx<0 ? 'E' : nx>0 ? 'W' : nz<0 ? 'S' : 'N';
+  const chips = n => { for (let i=0;i<n;i++) this.put(xa+1+Math.floor(r()*(xb-xa-1)),f,za+1+Math.floor(r()*(zb-za-1)),'spoil',[0.7,0.12,0.6,0,-0.44,0]); };
+  switch (kind){
+    case 'workshop': wallCells.forEach(([x,z,nx,nz],i) => { if (i%5===0) this.toolRack(x,f,z,away(nx,nz)); else if (i%5===2) { this.put(x,f,z,'table',[0.9,0.6,0.9,0,-0.2,0]); this.put(x,f+1,z,'cutst',[0.5,0.4,0.5,0,-0.3,0]); } });
+      for (let x=xa+2;x<=xb-2;x+=4) for (let z=za+2;z<=zb-2;z+=4) if (this.isAir(x,f,z)) { this.put(x,f,z,'cutst',[0.95,0.8,0.95,0,-0.1,0]); this.put(x,f+1,z,'iron',[0.12,0.4,0.12,0,-0.3,0]); }
+      chips(10); break;
+    case 'cutting': wallCells.forEach(([x,z,nx,nz],i) => { if (i%3===0){ this.put(x,f,z,'cutst',[0.9,0.92,0.9,0,-0.04,0]); this.put(x,f+1,z,'stone'); this.put(x-nx*0+(nz?1:0),f,z+(nx?1:0),'iron',[0.15,0.3,0.15,0,-0.35,0]); } });
+      this.put(cx,f,cz,'cutst',[0.95,0.85,0.95,0,-0.08,0]); this.put(cx+1,f,cz,'cutst',[0.95,0.85,0.95,0,-0.08,0]); this.put(cx,f+1,cz,'calc',[1,0.06,0.1,0,-0.47,0]);
+      chips(14); break;
+    case 'smithy': this.put(cx,f,cz,'anvil',[0.7,0.6,0.5,0,-0.2,0]);
+      { const c = wallCells[0]; if (c){ this.put(c[0],f,c[1],'brick'); this.put(c[0],f+1,c[1],'ember',[0.8,0.3,0.8,0,-0.35,0]); } }
+      wallCells.forEach(([x,z,nx,nz],i) => { if (i%4===2) this.toolRack(x,f,z,away(nx,nz)); else if (i%7===5) this.put(x,f,z,'barrel',[0.85,1,0.85,0,0,0]); });
+      this.put(cx+2,f,cz,'water',[0.9,0.5,0.9,0,-0.25,0]); this.put(cx+2,f,cz+1,'water',[0.9,0.5,0.9,0,-0.25,0]); break;
+    case 'office': for (let x=xa+2;x<=xb-2;x+=3) for (let z=za+2;z<=zb-2;z+=4){ this.put(x,f,z,'table',[0.9,0.6,0.9,0,-0.2,0]); this.put(x,f+1,z,'cloth',[0.8,0.04,0.7,0,-0.48,0]); }
+      wallCells.forEach(([x,z],i) => { if (i%3===0) this.put(x,f,z,'books'); else if (i%9===4) this.put(x,f,z,'candle',[0.2,0.45,0.2,0,-0.27,0]); });
+      this.put(xa+1,f,za+1,'lectern',[0.7,0.9,0.7,0,-0.05,0]); this.put(xb-1,f,zb-1,'plinth',[0.8,0.6,0.8,0,-0.2,0]); this.put(xb-1,f+1,zb-1,'polish',[0.4,0.8,0.4,0,-0.1,0]); break;
+  }
+  if (H>=5){ this.put(cx,top,cz,'chain',[0.18,1,0.18,0,0,0]); this.put(cx,top-1,cz,'lantern',[0.45,0.5,0.45,0,0.1,0]); }
+  if ((xb-xa)>=12) for (const dx of [-5,5]){ this.put(cx+dx,top,cz,'chain',[0.18,1,0.18,0,0,0]); this.put(cx+dx,top-1,cz,'lantern',[0.45,0.5,0.45,0,0.1,0]); }
+  for (const [x,z] of [[xa,za],[xb,za],[xa,zb],[xb,zb]]) if (r()<0.6) this.put(x,top,z,'web',[0.9,0.9,0.9,0,0,0]);
+};
+/* the puzzles of the pool, each laid in the antechamber before the boss as its rule reads it (DBL-2d7, DBL-2f5, DBL-2f6, DBL-8a2); y is standing level */
+/* the rail yard (carPD) as its rule reads it (puzzle/RailYard, D413, D435, D452): the rule's tested yard of seven switches and eight bays (the dev room's,
+   gametest/RailYards), its start at (x,z) on the floor, the cart running toward dir (N S E W) and the yard nine long that way and fifteen across. Each switch
+   stands on a floor tile; the floor under every other rail is a spot too (never dug out); the four two-way levers stand on the floor in the start's row on
+   the cart's left, lever 1 outermost, facing back toward the way in; the gate's eight tiles are set into the wall nine beyond the start, the second block up,
+   each behind its bay, bay 1 the cart's leftmost. The cart is drawn on its start on the page only: the rule keeps a minecart there */
+const RY_BAYS = [7,5,3,1,-1,-3,-5,-7];
+/* the yard in its own frame: [across (the cart's left +), along (forward +), shape (two of n s e w: back, forward, left, right), switch] */
+function ryRails(){ const out = [[0,0,'ns',false],[0,1,'ns',false]];
+  const tree = (sx,sz,depth,half) => { out.push([sx,sz,'ne',true]);
+    for (const side of [1,-1]){ const cx = sx+side*(depth>1?half:1), cz = sz+2;
+      for (let x=sx+side; x!==cx; x+=side) out.push([x,sz,'ew',false]);
+      out.push([cx,sz, side>0 ? 'sw' : 'se', false]);
+      for (let z=sz+1; z<cz; z++) out.push([cx,z,'ns',false]);
+      if (depth>1) tree(cx,cz,depth-1,half/2); else out.push([cx,cz,'ns',false]); } };
+  tree(0,2,3,4); return out; }
+const DNAME = v => v[0]>0 ? 'east' : v[0]<0 ? 'west' : v[1]>0 ? 'south' : 'north';
+BP.railYard = function(x,y,z,dir){ const F = DIR[dir], Lf = [F[1],-F[0]], at = (a,f) => [x+Lf[0]*a+F[0]*f, z+Lf[1]*a+F[1]*f];
+  const way = {n:[-F[0],-F[1]], s:F, e:Lf, w:[-Lf[0],-Lf[1]]};
+  const shapeOf = s => { const n = [DNAME(way[s[0]]), DNAME(way[s[1]])]; if (n.includes('north') && n.includes('south')) return 'north_south';
+    if (n.includes('east') && n.includes('west')) return 'east_west'; return (n.includes('north') ? 'north' : 'south') + '_' + (n.includes('east') ? 'east' : 'west'); };
+  const rails = [], tiles = [], floors = [], levers = [], gate = [], flat = F[0] ? [1,0.1,0.8,0,-0.45,0] : [0.8,0.1,1,0,-0.45,0];
+  for (const [a,f,s,sw] of ryRails()){ const [X,Z] = at(a,f); this.set(X,y,Z,'rail',flat); this.rec('cell', {at:[X,y,Z], role:'yard rail', shape:shapeOf(s)}); rails.push({at:[X,y,Z], role:'rail'});
+    if (sw){ this.set(X,y-1,Z,'tile'); this.rec('cell', {at:[X,y-1,Z], role:'marked tile', facing:'up'}); tiles.push({at:[X,y-1,Z], role:'switch tile', facing:'up'}); }
+    else floors.push({at:[X,y-1,Z], role:'rail floor'}); }
+  { const [X,Z] = at(0,0); this.set(X,y,Z,'cart',F[0] ? [0.95,0.62,0.75,0,-0.15,0] : [0.75,0.62,0.95,0,-0.15,0]); }
+  for (let k=0;k<4;k++){ const [X,Z] = at(6-k,0); this.set(X,y,Z,'plever',[0.25,0.5,0.25,0,-0.25,0]); this.rec('cell', {at:[X,y,Z], role:'puzzle lever', facing:DNAME(way.n), face:'floor', ways:'two'});
+    levers.push({at:[X,y,Z], role:'lever'}); }
+  for (const a of RY_BAYS){ const [X,Z] = at(a,9); this.set(X,y+1,Z,'tile'); this.rec('cell', {at:[X,y+1,Z], role:'marked tile', facing:DNAME(way.n)}); gate.push({at:[X,y+1,Z], role:'gate', facing:DNAME(way.n)}); }
+  this.rec('puzzle', {id:'rail_yard', spots:[...rails, ...tiles, ...floors, ...levers, ...gate]});
+  const [ax,az] = at(0,4); this.anchor('Puzzle: the rail yard',ax,y+4,az,'p'); };
+/* the fitting stones (carPE) as their rule reads them (puzzle/FittingStones, D427, D429, D436, D453): the socket's sixteen tiles set into the wall cells from
+   the floor up, four wide from (x,z) (its top left as one faces it) along the wall, their glyphs toward face, row by row from the top left as one faces them,
+   with the open spot in front of each; the cut stones on the floor at the sill spots, a list of [x,z] with the free spot last, no spot beside another */
+BP.fittingStones = function(x,y,z,face,sill){ const F = DIR[face], R = [F[1],-F[0]], tiles = [], fronts = [], stones = [], free = [];
+  for (let i=0;i<16;i++){ const X = x+R[0]*(i%4), Z = z+R[1]*(i%4), Y = y+3-Math.floor(i/4);
+    this.set(X,Y,Z,'tile',F[0] ? [0.3,1,1,F[0]*0.35,0,0] : [1,1,0.3,0,0,F[1]*0.35]); this.rec('cell', {at:[X,Y,Z], role:'marked tile', facing:FACE[face]});
+    tiles.push({at:[X,Y,Z], role:'socket', facing:FACE[face]}); fronts.push({at:[X+F[0],Y,Z+F[1]], role:'front'}); }
+  sill.forEach(([X,Z],i) => { if (i < sill.length-1){ this.set(X,y,Z,'cutst',[0.7,0.45,0.7,0,-0.27,0]); this.rec('cell', {at:[X,y,Z], role:'puzzle piece', piece:'cut'}); stones.push({at:[X,y,Z], role:'stone'}); }
+    else free.push({at:[X,y,Z], role:'sill'}); });
+  this.rec('puzzle', {id:'fitting_stones', spots:[...stones, ...free, ...tiles, ...fronts]});
+  this.anchor('Puzzle: the fitting stones',x+R[0]*1.5,y+5,z+R[1]*1.5,'p'); };
+/* the counterweights (carPB) laid as its rule reads them (puzzle/Counterweights, D310): the crane rig (a timber post at (x,y,z), its beam along ax,
+   the gate's weight hung at the -ax end and the pan's chain at the +ax end), the pan of four floor tiles under that chain, a sill of six spots from
+   (sx,sz) along (sdx,sdz) holding the stones of 1, 2, 3, 5 and 8 and one free spot, and the gate's seventeen tiles set into a wall from (gx,gy,gz) along
+   (gdx,gdz), their glyphs toward gf, counted from the left as one faces them. y is standing level */
+const CW_WEIGHTS = [1,2,3,5,8];
+BP.counterweights = function(x,y,z,ax,sx,sz,sdx,sdz,gx,gy,gz,gdx,gdz,gf){ const [dx,dz] = ax==='x' ? [1,0] : [0,1], [px,pz] = [dz,dx];
+  for (let h=0;h<5;h++) this.put(x,y+h,z,'dwood',[0.45,1,0.45,0,0,0]);
+  for (let i=-2;i<=2;i++) this.put(x+dx*i,y+5,z+dz*i,'dwood',dx ? [1,0.4,0.4,0,0,0] : [0.4,0.4,1,0,0,0]);
+  for (const s of [-2,2]) for (let h=2;h<=4;h++) this.put(x+dx*s,y+h,z+dz*s,'chain',[0.15,1,0.15,0,0,0]);
+  this.put(x-2*dx,y+1,z-2*dz,'door',[0.8,0.8,0.8,0,0,0]); this.rec('cell', {at:[x-2*dx,y+1,z-2*dz], role:'rig weight'});
+  const stones = [], free = [], pan = [], panTiles = [], gate = [];
+  for (let i=0;i<6;i++){ const X = sx+sdx*i, Z = sz+sdz*i;
+    if (i < CW_WEIGHTS.length){ const s = 0.3+i*0.12; this.put(X,y,Z,'cutst',[s,s,s,0,-0.5+s/2,0]); this.rec('cell', {at:[X,y,Z], role:'puzzle piece', piece:'weight', weight:CW_WEIGHTS[i]}); stones.push({at:[X,y,Z], role:'stone', weight:CW_WEIGHTS[i]}); }
+    else free.push({at:[X,y,Z], role:'sill'}); }
+  const e0 = [x+2*dx, z+2*dz];
+  for (const [a,b] of [[0,0],[0,-1],[1,0],[1,-1]]){ const X = e0[0]+dx*a+px*b, Z = e0[1]+dz*a+pz*b;
+    this.set(X,y-1,Z,'tile'); this.rec('cell', {at:[X,y-1,Z], role:'marked tile', facing:'up'}); pan.push({at:[X,y,Z], role:'pan'}); panTiles.push({at:[X,y-1,Z], role:'pan tile', facing:'up'}); }
+  for (let k=0;k<17;k++){ const X = gx+gdx*k, Z = gz+gdz*k; this.set(X,gy,Z,'tile'); this.rec('cell', {at:[X,gy,Z], role:'marked tile', facing:FACE[gf]}); gate.push({at:[X,gy,Z], role:'gate', facing:FACE[gf]}); }
+  this.rec('puzzle', {id:'counterweights', spots:[...stones, ...free, ...pan, ...panTiles, ...gate]});
+  this.anchor('Puzzle: counterweights',x,y+7,z,'p'); };
+/* the puzzle antechamber (D352, D360): each puzzle of the dungeon's pool is its own overlay, laid in the empty room by itself. pool is a list of
+   [code, rule id ('' while the puzzle has no rule), fn(builder)]; the page draws one of them, the sample ROLL TRAPS steps through */
+BP.puzzlePool = function(pool){ pool[(this.trapSeed||0) % pool.length][2](this); };
+/* the Boss Altar (D203, D208): three wide and two deep at standing level y, its front middle at (x,z) and its front toward face, the ember over the
+   front middle, and the Legendary chest on the step in front of it */
+BP.bossAltar = function(x,y,z,face){ const [fx,fz] = DIR[face], [rx,rz] = [-fz,fx];
+  for (let row=0;row<2;row++) for (let col=-1;col<=1;col++) this.set(x+rx*col-fx*row,y,z+rz*col-fz*row,'altar');
+  this.set(x,y+1,z,'ember',[0.8,0.3,0.8,0,-0.35,0]); this.rec('cell', {at:[x,y+1,z], role:'drawn'});
+  this.rec('altar', {at:[x,y,z], facing:FACE[face]});
+  this.chest(x+fx,y,z+fz,'L'); };
+/* real BSP-Core Magnatite ore for the Carvers' Deep (D77, D82, D83): the ores kit's veins and rules (3 to 6 blocks in walls next to air, never in the
+   keep boxes or within three blocks of a sealed door), with Magnatite in place of Tetrium and Illyrium, deepslate Magnatite on levels 3 and 4, and
+   the shares spread over the levels this copy has: a little on level 1 and most on the lowest two. Small copies get none (D82) */
+BP.magnatite = function(n, keep, levels){ const R = rng(4241 + (this.tSalt||0)*13 + (this.trapSeed||0)*7907), D6 = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+  const doors = [...this.v.values()].filter(e => e.t==='door');
+  const banned = (x,y,z) => keep.some(([x0,y0,z0,x1,y1,z1]) => x>=x0-1&&x<=x1+1&&y>=y0-1&&y<=y1+1&&z>=z0-1&&z<=z1+1) || doors.some(d => Math.abs(d.x-x)<=3&&Math.abs(d.y-y)<=3&&Math.abs(d.z-z)<=3);
+  const ok = e => !!e && !e.s && OREWALL.has(e.t) && e.y < -2 && !banned(e.x,e.y,e.z);
+  const pools = {1:[],2:[],3:[],4:[]};
+  for (const e of this.v.values()) if (ok(e) && D6.some(([a,b,c]) => this.isAir(e.x+a,e.y+b,e.z+c))) pools[lvOf(e.y)].push(e);
+  const share = levels>=4 ? [0.1,0.15,0.4,0.35] : [0.12,0.38,0.5], quota = share.map(s => Math.round(n*s)); quota[quota.length-1] = n - quota.slice(0,-1).reduce((p,v)=>p+v,0);
+  const out = {n:0, m:0, md:0, by:[0,0,0,0]};
+  for (let l=1;l<=quota.length;l++){ const pool = pools[l]; let tries = 0;
+    while (out.by[l-1] < quota[l-1] && pool.length && tries++ < 300){ const seed = pool[Math.floor(R()*pool.length)]; if (!ok(seed)) continue;
+      const t = l>=3 ? 'oreMD' : 'oreM', size = Math.min(quota[l-1]-out.by[l-1], 3+Math.floor(R()*4)), cells = [seed];
+      for (let k=0; cells.length<size && k<40; k++){ const c = cells[Math.floor(R()*cells.length)], d = D6[Math.floor(R()*6)], e = this.v.get(this.key(c.x+d[0],c.y+d[1],c.z+d[2]));
+        if (ok(e) && lvOf(e.y)===l && !cells.includes(e)) cells.push(e); }
+      for (const e of cells){ e.t = t; out.n++; out[l>=3?'md':'m']++; out.by[l-1]++; } } }
+  out.by = out.by.slice(0, quota.length);
+  const s = this.st || (this.st = {rooms:0, cor:{}, sec:[]}); s.ore = out; this.oreKeep = keep; };
+
+/* ======================= THE CARVERS' DEEP: three designs, each at three sizes ======================= */
+/* sizes: half width E and number of levels n. S is the arena form (32 to 40 across, no ore), M about 48 across with three levels, L about 64 with four */
+const CDZ = { S:{E:18, n:2, word:'small'}, M:{E:24, n:3, word:'middle'}, L:{E:32, n:4, word:'large'} };
+
+function cdPit(b, sz){ /* 1: Open Pit. Set 1a's carA grown: a square quarry stepping down in benches, galleries cut into its faces, a treadwheel crane over it;
+                          below, the carvers' workings and the cavern of the unfinished colossus */
+  const {H,D,C,T,ch,g} = lv(b), S = sz==='S', M = sz==='M', L = sz==='L', {E,n} = CDZ[sz];
+  b.tSalt = 8100 + n*10;
+  /* ---- the pit: benches by distance from the middle (the larger of |x| and |z|), the rock faces skinned ---- */
+  const P = S ? 12 : M ? 17 : 23;
+  const BEN = S ? [[7,-6],[0,-12]] : M ? [[12,-6],[0,-12]] : [[19,-6],[14,-12],[9,-19],[0,-26]];
+  const bench = m => BEN.find(([m0]) => m >= m0)[1], PF = BEN[BEN.length-1][1];
+  const faceM = i => i===0 ? P+1 : BEN[i-1][0], roofY = i => i===0 ? -2 : BEN[i-1][1];
+  for (let x=-P;x<=P;x++) for (let z=-P;z<=P;z++){ const m = Math.max(Math.abs(x),Math.abs(z)), f = bench(m), lip = BEN.some(([m0],i) => i<BEN.length-1 && m===m0);
+    for (let y=f+1;y<=-1;y++) b.del(x,y,z); b.set(x,f,z, lip ? 'chis' : b.r()<0.2 ? 'cracked' : 'stone'); }
+  b.skin(-P-1,PF,-P-1,P+1,-1,P+1,'stone');
+  /* ---- galleries cut back from the faces, each behind a timbered adit; i is the bench the gallery opens on; drop lowers the roof (the vault's, so the bench above is not its ceiling) ---- */
+  const gal = (i, side, a0, a1, d, kind, drop) => { const m0 = faceM(i), y = BEN[i][1], top = roofY(i)-(drop||0), s = side==='S'||side==='E' ? 1 : -1, ns = side==='N'||side==='S';
+    const p0 = s*m0, p1 = s*(m0+d), lo = Math.min(p0,p1), hi = Math.max(p0,p1), box = ns ? [a0,lo,a1,hi] : [lo,a0,hi,a1], lc = (a0+a1)>>1;
+    b.hall(box[0],y,box[1],box[2],top,box[3],kind,'stone','deeptile');
+    return {i, side, box, y, top, s, ax: ns ? 'x' : 'z', door: ns ? [lc,p0] : [p0,lc], back: ns ? [lc, s*(m0+d-2)] : [s*(m0+d-2), lc]}; };
+  const adit = (o, sealed) => { const [x,z] = o.door; b.opening(x,o.y,z,o.ax,3);
+    for (const k of [-2,2]){ const [jx,jz] = o.ax==='x' ? [x+k,z] : [x,z+k]; for (let h=1;h<=3;h++) b.set(jx,o.y+h,jz,'dwood',[0.8,1,0.8,0,0,0]); }
+    if (o.y+4 < o.top) for (let k=-2;k<=2;k++){ const [lx,lz] = o.ax==='x' ? [x+k,z] : [x,z+k]; b.set(lx,o.y+4,lz,'dwood'); }
+    if (sealed) for (let k=-1;k<=1;k++){ const [sx,sz2] = o.ax==='x' ? [x+k,z] : [x,z+k]; for (let h=1;h<=3;h++) b.set(sx,o.y+h,sz2,'door'); } };
+  let gw, gv, gn, gs, a1, a2, keep = [], CV;   // CV: the cavern [cx, cz, r]
+
+  if (S){
+    /* level 1 is the pit floor; level 2 holds the antechamber and the cavern */
+    gw = gal(1,'W',-4,4,9,'workshop'); gv = gal(1,'E',-4,4,8,null,2); gn = gal(1,'N',-5,5,9,'cutting');
+    a1 = gal(0,'W',6,11,4,'storeroom'); a2 = gal(0,'N',6,11,4,null);
+    H(2,-10,-26,10,-6,null);                                                     // the antechamber, long enough north of the shaft for the rail yard (D450)
+    CV = [0,9,8]; b.rotunda(0,2,9,8,11,'deep');                                  // the cavern of the colossus
+    C(1,-14,-3,-14,-15,'collapsed'); C(1,-14,-15,-4,-15,'collapsed');          // the workshop to the cutting chamber, under the bench, long enough for a Sealing Room (D454)
+    C(2,0,-7,0,3,'vault');                                                       // the boss corridor
+    b.shaft(0,-12,1,2,'S','S');                                                  // the cutting chamber down to the antechamber
+  }
+  if (M){
+    gw = gal(1,'W',-5,5,10,'workshop'); gv = gal(1,'E',-4,4,8,null,2); gn = gal(1,'N',-6,6,10,'office'); gs = gal(1,'S',6,14,8,'barracks');
+    a1 = gal(0,'W',8,13,5,'storeroom'); a2 = gal(0,'N',8,13,5,null);
+    H(2,-8,-24,8,-10,'workshop');                                                // the carvers' hall under the north gallery
+    H(2,-23,-8,-12,8,'smithy'); H(2,12,-8,23,8,'storeroom'); H(2,-8,10,8,22,'barracks');
+    b.hall(10,FL[2],12,22,CL[2],22,'treasury');                                 // the true reliquary
+    H(3,-31,-9,-10,9,null);                                                      // the antechamber, lengthened west of the shaft for the rail yard (D450)
+    CV = [8,0,10]; b.rotunda(8,3,0,10,11,'deep');
+    C(1,-16,-4,-16,-16,'collapsed'); C(1,-16,-16,-5,-16,'collapsed');
+    C(2,-6,-12,-17,-12,'flooded'); C(2,-17,-12,-17,-7,'flooded');
+    C(2,6,-12,17,-12,'vault'); C(2,17,-12,17,-7,'vault');
+    C(2,-5,-11,-5,11,'collapsed');
+    C(3,-11,0,-1,0,'vault');                                                     // the boss corridor
+    b.shaft(0,-17,1,2,'S','S'); b.shaft(-17,2,2,3,'N','N');
+  }
+  if (L){
+    gw = gal(1,'W',-6,6,12,'workshop'); gn = gal(1,'N',-6,6,11,'barracks'); const ge = gal(1,'E',-6,6,11,'storeroom');
+    const gc = gal(2,'W',-12,-2,10,'cutting'), gx = gal(2,'E',6,14,10,'smithy');
+    gv = gal(3,'E',-5,5,10,null,2); gs = gal(3,'W',-5,5,10,'office'); const gn2 = gal(3,'N',-6,6,11,'workshop');
+    a1 = gal(0,'W',10,15,6,'storeroom'); a2 = gal(0,'N',10,15,6,null);
+    b.extra = [ge, gc, gx, gn2];
+    H(3,-14,-24,8,-8,'workshop');                                                // the lower hall
+    H(3,-30,-8,-16,8,'cutting'); H(3,16,-8,30,8,'office'); H(3,-8,16,8,30,'barracks');
+    b.hall(-28,FL[3],10,-18,CL[3],20,'treasury');                               // the true reliquary
+    H(4,-14,-24,8,-8,null);                                                      // the antechamber
+    CV = [0,10,12]; b.rotunda(0,4,10,12,12,'deep');
+    C(1,-24,-5,-24,-24,'collapsed'); C(1,-24,-24,-5,-24,'collapsed');
+    C(1,5,-24,24,-24,'vault'); C(1,24,-24,24,-5,'vault');
+    C(2,-14,-4,-14,-14,'vault'); C(2,-14,-14,-5,-14,'vault');
+    C(3,-12,-12,-23,-12,'vault'); C(3,-23,-12,-23,-6,'vault');                  // two north of the cutting chamber's wall, rock behind both walls (D480)
+    C(3,6,-10,23,-10,'collapsed'); C(3,23,-10,23,-6,'collapsed');
+    C(3,0,-9,0,17,'vault');
+    C(4,0,-9,0,-1,'vault');                                                      // the boss corridor
+    b.shaft(0,-15,2,3,'S','S'); b.shaft(-9,-16,3,4,'E','E');
+    b.stairs(-27,-4,ST[1],1,0,8,2,'deeptile',3);                                // the hidden stair from the workshop down to the cutting chamber
+    for (const o of [ge, gc, gx, gn2]) adit(o);
+  }
+  /* ---- the haul road: the main way down, a stair cut down the south side from the rim to the pit floor, built up solid where it crosses a bench ---- */
+  b.flight(0,P+1,0,0,-1,-PF,3,'polish');
+  for (const o of [gw, gn, gs, a1, a2]) if (o) adit(o);
+  adit(gv, true);
+  const [vx0,vz0,vx1,vz1] = gv.box; keep.push([vx0,gv.y,vz0,vx1,gv.top,vz1]);
+  /* the vault: its sealed door (three by three, the middle block at the doorway's middle, facing from the pit into the vault) and its inner space */
+  b.rec('vault', {door:[gv.door[0], gv.y+2, gv.door[1]], facing: gv.ax==='x' ? (gv.s>0?'south':'north') : (gv.s>0?'east':'west'), inner:[vx0+1,gv.y+1,vz0+1,vx1-1,gv.top-1,vz1-1]});
+  b.anchor('Vault',(vx0+vx1)/2,gv.top+1,(vz0+vz1)/2,'v');
+
+  /* ---- secrets ---- */
+  if (S) b.hatch(-15,-1,-2,10,'Hatch in the hut');
+  if (M){ b.hatch(-21,-1,-2,10,'Hatch in the hut'); b.pistonDoor(9,FL[2],16,'z','stone',-1,'Piston door to the true reliquary'); }
+  if (L){ b.hatch(-30,-1,-1,10,'Hatch in the hut'); b.pistonStair(-27,FL[1],-4,1,0,3,'Hidden stair to the cutting chamber'); b.pistonDoor(-24,FL[3],9,'x','stone',-1,'Piston door to the true reliquary'); }
+
+  /* ---- the surface: the crane over the pit, spoil heaps, huts, rails and carts, the ruined workshop, stacks, scaffolds, half-cut blocks ---- */
+  const R0 = P+2;     // the first ring of ground round the rim
+  b.crane(0,0,-(P+4),S?10:M?13:16,0,1,S?10:M?14:19,S?-8:M?-7:-14);
+  b.anchor('Crane',0,S?13:M?16:19,-(P+4),'');
+  { const sr = S?3:4, sc = E-sr-1; b.spoil(-sc,-sc,sr,S?3:5); b.spoil(sc,-sc,sr,S?3:4); if (L) b.spoil(-20,28,4,3); }
+  if (S){ b.hut(-18,-4,5,5,'E',true); b.toolRack(-13,0,0,'E'); }
+  if (M){ b.hut(-24,-4,5,5,'E',true); b.hut(-24,-12,5,5,'E',false); b.toolRack(-19,0,-6,'E'); }
+  if (L){ b.hut(-32,-3,5,5,'E',true); b.hut(-32,-12,5,5,'E',false); b.hut(-32,18,6,5,'N',true); b.toolRack(-27,0,-6,'E'); b.toolRack(-27,0,4,'E'); }
+  // rails along the east rim, carts on them, one tipped by the spoil heap
+  const rx = P+(S?3:4); b.rails(rx,-(P-2),rx,P-2,0); b.cart(rx,0,-3,'z','cutst'); b.cart(rx,0,5,'z','spoil'); b.cart(rx+1,0,-(P+1),'z','spoil',true);
+  // the ruined workshop in the south-east corner
+  { const w0 = P+2, w1 = E-1; b.ruinWall(w0,w0,w1,w0,2); b.ruinWall(w0,w0,w0,w1,2); b.ruinWall(w1,w0,w1,w1,1);
+    b.sawFrame(w0+2,0,w0+2,'x'); if (!S) { b.halfCut(w0+2,0,w1-2,'x'); b.toolRack(w1-1,0,w0+2,'W'); } b.stack(w0+5>w1-2?w0+1:w0+5,w1-1,2,1,2); b.anchor('Ruined workshop',(w0+w1)/2,4,(w0+w1)/2,''); }
+  b.stack(3,P+2,3,2,S?2:3); b.stack(-6,P+3,2,2,2);
+  // scaffolds against the east faces, half-cut blocks and unfinished totems on the benches
+  b.scaffold(P-1,-(P-4),BEN[0][1]+1,'z',S?7:9,5);
+  if (L) b.scaffold(18,-11,-11,'z',8,5);
+  b.halfCut(-(BEN[0][0]+2),BEN[0][1]+1,-6,'z'); b.halfCut(4,BEN[0][1]+1,-(BEN[0][0]+1),'x');
+  if (L){ b.halfCut(5,-11,-16,'x'); b.halfCut(-11,-18,6,'z'); b.totem(-16,-11,8,6,true,'z'); }
+  b.totem(S?-3:-6,PF+1,S?-5:-6,S?5:6,true,S?'x':'z');
+  if (!S){ b.crane(6,PF+1,-6,6,-1,0,4,PF+3); b.cart(2,PF+1,-6,'x','cutst'); b.rails(2,0,2,-5,PF+1); }
+  if (L){ b.rails(8,0,3,0,PF+1); b.cart(5,PF+1,0,'x','oreM'); }
+  b.deadTree(-(E-2),E-4,4); b.deadTree(E-5,-(E-8),5);
+  b.anchor('Entrance: the haul road',0,4,P+1,'e'); b.rec('entrance', {at:[0,0,P+1]});
+
+  /* ---- the boss level: the antechamber, the cavern of the colossus ---- */
+  const BL = n, [cx,cz,cr] = CV;
+  /* the antechamber holds one puzzle of the pool, each laid by itself (the counterweights as its rule reads them); the altar with the Legendary chest on its step */
+  if (S){ b.puzzlePool([['carPB','counterweights',t => t.counterweights(-7,ST[2],-21,'z',-9,-25,0,1,-8,ST[2]+2,-26,1,0,'S')],
+      ['carPD','rail_yard',t => t.railYard(0,ST[2],-17,'N')], ['carPE','fitting_stones',t => t.fittingStones(-2,ST[2],-26,'S',[[-4,-23],[-2,-23],[2,-23],[0,-23]])]]);
+    b.roughColossus(0,ST[2],13,'N',5); b.bossAltar(0,ST[2],9,'N'); }
+  if (M){ b.puzzlePool([['carPB','counterweights',t => t.counterweights(-27,ST[3],-6,'x',-30,-8,1,0,-31,ST[3]+2,8,0,-1,'E')],
+      ['carPD','rail_yard',t => t.railYard(-22,ST[3],0,'W')], ['carPE','fitting_stones',t => t.fittingStones(-31,ST[3],2,'E',[[-28,-4],[-28,-2],[-28,2],[-28,4],[-28,0]])]]);
+    b.roughColossus(14,ST[3],0,'W',5); b.bossAltar(9,ST[3],0,'W'); }
+  if (L){ b.puzzlePool([['carPB','counterweights',t => t.counterweights(2,ST[4],-19,'x',0,-23,1,0,-8,ST[4]+2,-24,1,0,'S')],
+      ['carPD','rail_yard',t => t.railYard(-1,ST[4],-16,'E')], ['carPE','fitting_stones',t => t.fittingStones(1,ST[4],-24,'S',[[-1,-21],[1,-21],[5,-21],[7,-21],[3,-21]])]]);
+    b.roughColossus(0,ST[4],17,'N',5); b.bossAltar(0,ST[4],12,'N'); }
+  for (let i=0;i<6;i++){ const [x,z] = polar(i/6*Math.PI*2+0.3, cr-2, cx, cz); if (b.isAir(x,ST[BL],z)) b.bones(x,ST[BL],z); }
+  if (S) b.scaffold(-3,11,ST[2],'z',4,8); if (M) b.scaffold(12,-3,ST[3],'x',4,8); if (L) b.scaffold(-3,15,ST[4],'z',4,8);
+  b.keep = keep; keep.push([cx-cr-1,FL[BL],cz-cr-1,cx+cr+1,FL[BL]+18,cz+cr+1]);
+  b.anchor('Cavern of the colossus',cx,FL[BL]+14,cz,'b');
+
+  /* ---- traps ---- */
+  if (S){ T(1,-14,-9,'z'); T(1,-9,-15,'x'); b.trapSpot(0,FL[2],-3,'z',4); }
+  if (M){ T(1,-16,-10,'z'); T(2,-12,-12,'x'); T(2,11,-12,'x'); T(2,-5,2,'z'); b.trapSpot(-6,FL[3],0,'x',4); }
+  if (L){ T(1,-24,-14,'z'); T(1,24,-14,'z'); T(2,-14,-9,'z'); T(3,-17,-12,'x'); T(3,15,-10,'x'); T(3,0,-4,'z'); T(4,0,-5,'z'); }
+
+  /* ---- chests and guards ---- */
+  const at = (o,dx,dz,t) => t==='g' ? b.guard(o.back[0]+dx,o.y+1,o.back[1]+dz) : b.chest(o.back[0]+dx,o.y+1,o.back[1]+dz,t);
+  b.chest(-(P+3),0,P,'B'); b.chest(3,0,-(P+3),'B');
+  at(a1,0,1,'B'); at(a2,0,0,'M');
+  at(gv,0,-2,'E'); at(gv,0,2,'E');
+  if (S){ at(gw,0,0,'M'); b.chest(-3,ST[1],-14,'M'); b.chest(-4,ST[1],4,'B'); b.chest(9,-5,10,'B');
+    b.guard(-10,ST[1],-2); b.guard(3,ST[1],-9); b.guard(3,ST[1],-3); b.guard(-9,-5,9); b.guard(-7,ST[2],-9); b.guard(7,ST[2],-9); b.guard(-5,ST[2],6); b.guard(5,ST[2],12);
+    b.boss(4,ST[2],6); }
+  if (M){ at(gw,0,2,'M'); at(gn,-4,0,'M'); at(gs,0,0,'B'); b.chest(-6,ST[1],8,'B');
+    ch(2,-18,-5,'M'); ch(2,18,5,'M'); ch(2,-4,20,'B'); ch(2,14,20,'E'); ch(2,18,20,'M');
+    b.guard(-14,ST[1],-3); b.guard(3,ST[1],-14); b.guard(8,ST[1],4); b.guard(-8,ST[1],5); b.guard(10,ST[1],16); b.guard(-12,-5,10);
+    g(2,4,-20); g(2,-20,-4); g(2,20,-4); g(2,4,18); g(2,0,-12); g(3,-12,-6); g(3,-12,6); g(3,4,6); g(3,12,-6);
+    b.boss(4,ST[3],4); }
+  if (L){ const [ge, gc, gx, gn2] = b.extra;
+    at(gw,0,3,'M'); at(gn,-3,0,'B'); at(ge,0,0,'M'); at(gc,0,0,'M'); at(gx,0,2,'M'); at(gs,0,2,'M'); at(gn2,-4,0,'B');
+    b.chest(-5,ST[2],5,'B'); b.chest(-5,ST[1],18,'B');
+    ch(3,-26,0,'M'); ch(3,26,0,'M'); ch(3,4,26,'B'); ch(3,-24,18,'E'); ch(3,-20,18,'M');
+    b.guard(-22,ST[1],3); b.guard(3,ST[1],-22); b.guard(22,ST[1],-3); b.guard(-20,-18,-7); b.guard(20,-18,10); b.guard(-14,ST[2],2); b.guard(4,ST[2],-4); b.guard(-5,ST[2],-12);
+    b.guard(12,-5,-21); b.guard(-13,ST[1],15);
+    g(3,-4,-20); g(3,-24,-4); g(3,24,4); g(3,-4,24); g(3,0,8); g(4,-3,-12); g(4,5,-12); g(4,-6,6); g(4,6,14);
+    b.boss(5,ST[4],8); }
+
+  /* ---- ore ---- */
+  if (M) b.magnatite(20+Math.floor(b.r()*9), keep, 3);
+  if (L) b.magnatite(28+Math.floor(b.r()*13), keep, 4);
+}
+
+function cdMine(b, sz){ /* 2: Slanted Mine. Set 1a's carB grown: a headframe over an incline that runs down through the rock, chambers and crosscuts off it,
+                           and a grand stair into the carving hall where the colossus is still half in the rock */
+  const {H,D,C,T,ch,g} = lv(b), S = sz==='S', M = sz==='M', L = sz==='L', {E,n} = CDZ[sz];
+  b.tSalt = 8200 + n*10;
+  const keep = [];
+  const X0 = S ? -17 : M ? -22 : -30, LEN = L ? 52 : 24, fy = i => -1-Math.floor(i/2), fx = x => fy(x-X0);
+  /* a chamber off the incline at x, on side s (+1 south, -1 north), dz deep, w wide along x: its floor is the incline's there */
+  const chamber = (x, s, dz, w, kind) => { const f = fx(x), z0 = s>0 ? 4 : -(4+dz), z1 = s>0 ? 4+dz : -4, hw = w>>1;
+    const top = Math.min(f+6,-2); b.hall(x-hw,f,z0,x+hw,top,z1,kind,'stone','deeptile'); return {x, s, f, box:[x-hw,f,z0,x+hw,top,z1]}; };
+  const mouth = o => { for (let x=o.x-1;x<=o.x+1;x++) for (const z of [o.s*3, o.s*4]) for (let y=o.f+1;y<=o.f+3;y++) b.del(x,y,z); };
+  let vault, cv = [];
+
+  /* ---- rooms ---- */
+  if (S){
+    H(1,5,-6,17,6,'storeroom');                                                   // the upper station
+    H(1,6,-19,17,-12,'barracks'); H(1,6,13,17,20,'workshop');   // moved out from the station (two and three), so each crosscut holds a Sealing Room (D455)
+    cv.push(chamber(-5,1,6,7,'storeroom'));
+    vault = chamber(0,-1,8,9,null);
+    H(2,-16,-2,3,9,null);                                                          // the antechamber, lengthened west of the stair's foot for the rail yard (D450)
+    b.hall(-17,FL[2],-18,-1,-14,-9,null,'stone','deeptile');                      // the carving hall
+  }
+  if (M){
+    H(1,0,-7,13,7,'storeroom');
+    H(1,-2,-22,14,-14,'barracks'); H(1,-2,14,14,22,'workshop');
+    cv.push(chamber(-10,1,6,7,'storeroom'));
+    vault = chamber(-6,-1,8,11,null);
+    H(2,0,-8,16,8,'cutting'); H(2,-22,-8,-8,8,'office'); H(2,0,-24,16,-14,'smithy');   // the smithy two north, so the flooded crosscut holds a Sealing Room (D455)
+    b.hall(18,FL[2],-23,24,CL[2],-13,'treasury');                                  // the true reliquary
+    H(3,-31,-2,-12,12,null);                                                        // the antechamber, lengthened west of the stair's foot for the rail yard (D450)
+    b.hall(-23,FL[3],-24,-3,-28,-10,null,'stone','deeptile');                      // the carving hall
+  }
+  if (L){
+    H(1,-16,-28,0,-18,'barracks'); H(1,-16,18,0,28,'workshop'); H(1,6,-28,20,-18,'office');
+    cv.push(chamber(-14,1,7,7,'storeroom')); vault = chamber(0,-1,8,11,null); cv.push(chamber(8,1,9,9,'cutting')); cv.push(chamber(14,-1,9,9,'smithy'));
+    H(2,19,-7,31,7,'storeroom');                                                    // the lower station
+    H(2,16,-31,31,-20,'office'); H(2,16,20,31,30,'barracks');
+    b.hall(4,FL[2],20,14,CL[2],30,'treasury');                                     // the true reliquary
+    H(3,14,-31,31,-17,'cutting'); H(3,-24,-31,-8,-17,'cutting'); H(3,-30,-8,-14,8,null); H(3,8,4,28,16,'storeroom');
+    H(4,6,-22,24,-6,null);                                                          // the antechamber
+    b.hall(-28,FL[4],-28,-2,-44,0,null,'stone','deeptile');                        // the carving hall
+  }
+  { const [x0,y0,z0,x1,y1,z1] = vault.box; keep.push([x0,y0,z0,x1,y1,z1]); }
+
+  /* ---- the incline: five wide, one block down for every two along x; open to the sky at its mouth, timbered every four, rails down its middle ---- */
+  for (let i=0;i<LEN;i++){ const x = X0+i, f = fy(i);
+    for (let z=-3;z<=3;z++) for (let y=f; y<=f+6; y++){ const side = Math.abs(z)===3 || y===f+6;
+      if (!side){ if (y===f){ if (!b.isAir(x,y,z)) b.set(x,y,z,'deeptile'); } else b.del(x,y,z); }
+      else if (y <= -2) b.solid(x,y,z,'stone'); }
+    if (i%4===2){ for (const z of [-2,2]) for (let y=f+1;y<=f+4;y++) b.set(x,y,z,'dwood',[0.4,1,0.4,0,0,0]); for (let z=-2;z<=2;z++) b.set(x,f+5,z,'dwood',[1,0.4,1,0,0,0]); }
+    b.set(x,f+1,0,'rail',[1,0.1,0.8,0,-0.45,0]); }
+  b.mix(X0,-40,-3,X0+LEN,0,3,'stone','cracked',0.12); b.note('cor','incline');
+  for (const o of cv) mouth(o);
+  { const o = vault, [x0,,z0,x1,top] = o.box; for (let x=o.x-1;x<=o.x+1;x++){ for (const z of [-3,-4]) for (let y=o.f+1;y<=o.f+3;y++) b.del(x,y,z); for (let y=o.f+1;y<=o.f+3;y++) b.set(x,y,-4,'door'); }
+    /* the vault: its sealed door (three by three, in the chamber's wall, facing from the incline into the vault) and its inner space */
+    b.rec('vault', {door:[o.x, o.f+2, -4], facing:'north', inner:[x0+1,o.f+1,z0+1,x1-1,top-1,-5]});
+    b.anchor('Vault',o.x,o.f+8,-8,'v'); }
+
+  /* ---- crosscuts, corridors, shafts and stairs ---- */
+  if (S){
+    C(1,11,-5,11,-13,'collapsed'); C(1,15,5,15,14,'vault');
+    b.flight(14,4,ST[1],-1,0,15,5);                                                 // the grand stair from the upper station down to the antechamber
+    C(2,-6,-1,-6,-10,'vault');                                                      // the boss corridor
+  }
+  if (M){
+    C(1,6,-6,6,-15,'vault'); C(1,6,6,6,15,'collapsed');
+    b.shaft(8,0,1,2,'W','E');
+    C(2,1,-4,-9,-4,'vault'); C(2,8,-7,8,-15,'flooded');
+    b.flight(1,4,ST[2],-1,0,17,5);
+    C(3,-17,-1,-17,-11,'vault');
+    b.shaft(3,-18,0,1,'S','E');                                                     // the air shaft
+  }
+  if (L){
+    C(1,-9,-1,-9,-19,'vault'); C(1,-9,1,-9,19,'collapsed'); C(1,-2,-23,7,-23,'vault');
+    C(2,25,-6,25,-21,'vault'); C(2,25,6,25,21,'flooded');
+    b.shaft(23,-25,2,3,'S','S');
+    C(3,24,-18,24,10,'vault'); C(3,15,-24,-9,-24,'collapsed'); C(3,-16,-18,-16,-7,'flooded');
+    b.flight(14,9,ST[3],0,-1,17,5);
+    C(4,7,-14,-3,-14,'vault');
+    b.stairs(14,-23,ST[1],0,1,12,2,'deeptile',3);                                   // the hidden stair from the office down to the smithy chamber
+    b.shaft(-9,-23,0,1,'E','S');                                                    // the air shaft
+    for (let x=-26;x<=-18;x++) for (let z=-4;z<=4;z++) if (b.isAir(x,ST[3],z)) b.set(x,FL[3],z,'water');   // the sump's pool
+  }
+
+  /* ---- secrets ---- */
+  if (S) b.hatch(11,-1,14,10,'Hatch in the hut');
+  if (M){ b.hatch(6,-1,18,10,'Hatch in the hut'); b.pistonDoor(17,FL[2],-18,'z','stone',-1,'Piston door to the true reliquary'); }
+  if (L){ b.hatch(-12,-1,23,10,'Hatch in the hut'); b.pistonDoor(15,FL[2],25,'z','stone',1,'Piston door to the true reliquary'); b.pistonStair(14,FL[1],-23,0,1,4,'Hidden stair to the smithy chamber'); }
+
+  /* ---- the surface: the headframe and winding house, rails to the spoil heap, huts, a crane over the stone yard, a shallow cut, stacks, a ruined workshop ---- */
+  const hx = X0+5, hh = S ? 10 : M ? 12 : 14;
+  b.headframe(hx,0,hh,'x',fy(5));
+  const wh = S ? [-18,5,5,4] : M ? [-24,5,5,5] : [-32,6,6,5];
+  b.hut(wh[0],wh[1],wh[2],wh[3],'N',false); const dx0 = wh[0]+(wh[2]>>1), dz0 = wh[1]+(wh[3]>>1);
+  b.set(dx0,1,dz0,'dwood',[1.6,1.2,1.2,0,0,0]); b.strut(dx0,2,dz0,hx-1,hh+3,0,'rope',0.12); b.anchor('Winding house',dx0,6,dz0,'');
+  const rxx = X0-1; b.rails(rxx,-1,rxx,-(E-6),0); b.cart(rxx,0,-(E>>1),'z','cutst'); b.cart(rxx+1,0,-(E-5),'z','spoil',true);
+  { const sr = S?3:4, c = E-sr-2; b.spoil(-c+2,-c,sr,S?3:5); if (L) b.spoil(-24,26,4,3); }
+  if (S){ b.hut(9,11,5,5,'W',true); b.toolRack(8,0,8,'N'); b.crane(14,0,-14,8,-1,0,5,1); b.cart(9,0,-14,'x','cutst'); b.stack(2,-16,3,2,2); }
+  if (M){ b.hut(4,16,5,5,'N',true); b.toolRack(9,0,17,'E'); b.crane(18,0,-14,9,0,1,5,2); b.cart(18,0,-9,'z','cutst'); b.stack(20,-20,3,2,3); b.headframe(3,-18,7,'z',0);
+    const w0 = 8, w1 = 14; b.ruinWall(w0,-24,w1,-24,2); b.ruinWall(w0,-24,w0,-20,2); b.sawFrame(10,0,-22,'x'); }
+  if (L){ b.hut(-14,21,5,5,'N',true); b.hut(-6,21,5,5,'N',false); b.toolRack(-1,0,22,'E'); b.crane(24,0,-24,11,0,1,7,2); b.cart(24,0,-17,'z','cutst');
+    b.stack(26,-30,3,2,3); b.stack(18,-30,2,2,2); b.headframe(-9,-23,8,'x',0);
+    b.ruinWall(4,-31,14,-31,2); b.ruinWall(4,-31,4,-25,2); b.ruinWall(14,-31,14,-26,1); b.sawFrame(7,0,-28,'x'); b.halfCut(10,0,-29,'x'); b.anchor('Ruined workshop',9,4,-28,''); }
+  // the shallow surface cut, where blocks were taken from the outcrop
+  const SC = S ? [2,13,8,17] : M ? [10,9,20,18] : [12,14,26,24];
+  { const [x0,z0,x1,z1] = SC; b.carve(x0,-3,z0,x1,-1,z1); b.fill(x0,-4,z0,x1,-4,z1,'stone'); b.skin(x0-1,-4,z0-1,x1+1,-1,z1+1,'stone');
+    b.halfCut(x0+1,-3,z0,'x'); if (!S){ b.halfCut(x0+6,-3,z0,'x'); b.scaffold(x1,z0+2,-3,'z',5,3); b.sawFrame(x0+3,-3,z1-2,'x'); b.toolRack(x0,-3,z1-1,'E'); }
+    b.stack(x0+2,z1+2,3,1,2); b.anchor('Surface cut',(x0+x1)/2,2,(z0+z1)/2,''); }
+  b.deadTree(-(E-2),E-3,4); if (!S) b.deadTree(E-3,3,5);
+  b.anchor('Entrance: the incline',X0+2,4,0,'e'); b.rec('entrance', {at:[X0+1,0,0]});
+  if (!S) b.anchor('Way in: the air shaft',M?3:-9,M?10:11,M?-18:-23,'e');
+
+  /* ---- the carving hall: the colossus half in the rock, its scaffold, the altar; the puzzle pieces in the antechamber ---- */
+  if (S){ b.roughColossus(-13,ST[2],-13,'E',4); b.scaffold(-10,-17,ST[2],'z',4,8); b.bossAltar(-8,ST[2],-14,'E');
+    b.puzzlePool([['carPB','counterweights',t => t.counterweights(-5,ST[2],4,'x',-14,7,1,0,1,ST[2]+2,9,-1,0,'N')],
+      ['carPD','rail_yard',t => t.railYard(-8,ST[2],0,'S')], ['carPE','fitting_stones',t => t.fittingStones(-6,ST[2],9,'N',[[-12,6],[-10,6],[-6,6],[-8,6]])]]);
+    keep.push([-17,FL[2],-18,-1,-14,-9]); b.anchor('Carving hall',-9,-12,-13,'b'); }
+  if (M){ b.roughColossus(-20,ST[3],-17,'E',5); b.scaffold(-17,-21,ST[3],'z',5,9); b.bossAltar(-13,ST[3],-17,'E');
+    b.puzzlePool([['carPB','counterweights',t => t.counterweights(-22,ST[3],6,'x',-29,10,1,0,-14,ST[3]+2,12,-1,0,'N')],
+      ['carPD','rail_yard',t => t.railYard(-23,ST[3],3,'S')], ['carPE','fitting_stones',t => t.fittingStones(-21,ST[3],12,'N',[[-27,9],[-25,9],[-21,9],[-19,9],[-23,9]])]]);
+    keep.push([-23,FL[3],-24,-3,-28,-10]); b.anchor('Carving hall',-13,-26,-17,'b'); }
+  if (L){ b.roughColossus(-25,ST[4],-14,'E',5); b.scaffold(-22,-18,ST[4],'z',8,10); b.bossAltar(-16,ST[4],-14,'E');
+    b.puzzlePool([['carPB','counterweights',t => t.counterweights(15,ST[4],-17,'x',8,-20,1,0,7,ST[4]+2,-22,1,0,'S')],
+      ['carPD','rail_yard',t => t.railYard(15,ST[4],-14,'E')], ['carPE','fitting_stones',t => t.fittingStones(24,ST[4],-16,'W',[[21,-18],[21,-16],[21,-12],[21,-10],[21,-14]])]]);
+    keep.push([-28,FL[4],-28,-2,-44,0]); b.anchor('Carving hall',-15,-42,-14,'b');
+    b.totem(-26,ST[3],-2,6,true,'z'); }
+  b.keep = keep;
+
+  /* ---- traps ---- */
+  if (S){ T(1,11,-9,'z'); T(1,15,10,'z'); b.trapSpot(-6,FL[2],-5,'z',4); }
+  if (M){ T(1,6,-10,'z'); T(1,6,10,'z'); T(2,-4,-4,'x'); T(2,8,-11,'z'); b.trapSpot(-17,FL[3],-6,'z',4); }
+  if (L){ T(1,-9,-10,'z'); T(1,-9,10,'z'); T(1,3,-23,'x'); T(2,25,14,'z'); T(3,24,-6,'z',3,{run:-4}); T(3,3,-24,'x'); T(3,24,1,'z'); b.trapSpot(2,FL[4],-14,'x',4); }
+
+  /* ---- chests and guards ---- */
+  const [vx0,,vz0,vx1] = vault.box, vf = vault.f+1;
+  b.chest(vx0+2,vf,-9,'E'); b.chest(vx1-2,vf,-9,'E');
+  { const o = cv[0]; b.chest(o.x,o.f+1,o.s*(4+(S?6:M?6:7)-2),'B'); b.guard(o.x+2,o.f+1,o.s*5); }
+  if (S){ b.chest(-15,0,-8,'B'); b.chest(8,ST[1],-4,'B'); b.chest(12,ST[1],-17,'M'); b.chest(8,ST[1],18,'M'); b.chest(-9,ST[2],0,'M');
+    b.guard(7,ST[1],-3); b.guard(8,ST[1],-15); b.guard(14,ST[1],17); b.guard(-10,fx(-10)+1,1); b.guard(-7,ST[2],-1); b.guard(1,ST[2],1);
+    b.guard(-4,ST[2],-16); b.guard(-12,ST[2],-10); b.boss(-4,ST[2],-13); }
+  if (M){ b.chest(-20,0,12,'B'); b.chest(10,ST[1],-5,'B'); b.chest(10,ST[1],-20,'M'); b.chest(10,ST[1],20,'M'); ch(2,-18,-4,'M'); ch(2,12,-18,'M'); ch(2,12,5,'B');
+    ch(2,21,-20,'E'); ch(2,21,-15,'M');
+    b.guard(11,ST[1],4); b.guard(10,ST[1],-17); b.guard(2,ST[1],18); b.guard(-14,fx(-14)+1,1); g(2,12,-4); g(2,-15,4); g(2,4,-17); g(3,-14,0); g(3,-14,10); g(3,-8,-20); g(3,-6,-13);
+    b.boss(-9,ST[3],-14); }
+  if (L){ b.chest(-28,0,14,'B'); b.chest(-14,ST[1],-20,'B'); b.chest(-12,ST[1],25,'M'); b.chest(16,ST[1],-25,'M');
+    { const o = cv[1]; b.chest(o.x+2,o.f+1,11,'M'); b.guard(o.x-2,o.f+1,7); } { const o = cv[2]; b.chest(o.x+2,o.f+1,-11,'M'); b.guard(o.x-2,o.f+1,-7); }
+    ch(2,28,4,'B'); ch(2,20,-28,'M'); ch(2,28,27,'M'); ch(2,7,27,'E'); ch(2,11,27,'M');
+    ch(3,28,-28,'M'); ch(3,-12,-28,'M'); ch(3,-27,6,'B'); ch(3,24,13,'B');
+    b.guard(-4,ST[1],-21); b.guard(-4,ST[1],21); b.guard(12,ST[1],-21); b.guard(-20,fx(-20)+1,1); b.guard(6,fx(6)+1,-1);
+    g(2,22,-4); g(2,28,-26); g(2,20,26); g(3,18,-20); g(3,-20,-20); g(3,-17,5); g(3,20,12); g(4,20,-10); g(4,12,-12); g(4,-12,-24); g(4,-8,-5);
+    b.boss(-12,ST[4],-8); }
+
+  /* ---- ore ---- */
+  if (M) b.magnatite(20+Math.floor(b.r()*9), keep, 3);
+  if (L) b.magnatite(28+Math.floor(b.r()*13), keep, 4);
+}
+
+function cdTer(b, sz){ /* 3: Workshop Terraces. Set 1a's carC grown: a round well open to the sky through ring floors of workshops, eight to a ring round a walkway;
+                          spiral stairs between the rings; corner stores off the rings; the cistern of the boss below */
+  const {H,D,C,T,ch,g} = lv(b), S = sz==='S', M = sz==='M', L = sz==='L', {E,n} = CDZ[sz];
+  b.tSalt = 8300 + n*10;
+  const keep = [], rw = S ? 5 : M ? 6 : 7, R = S ? 14 : M ? 18 : 25, rs = S ? 10 : M ? 13 : 17, RINGS = S ? [1] : M ? [1,2] : [1,2,3], BL = n, last = RINGS[RINGS.length-1];
+  const ang = k => k*Math.PI/4, faceIn = a => Math.abs(Math.cos(a)) >= Math.abs(Math.sin(a)) ? (Math.cos(a)>0 ? 'W' : 'E') : (Math.sin(a)>0 ? 'N' : 'S');
+  /* ---- the rings: a floor from the well's edge out to R, an outer wall, eight workshops between radial walls, a walkway round the well ---- */
+  const ring = l => { const y0 = FL[l], yc = y0+7;
+    for (let x=-R-1;x<=R+1;x++) for (let z=-R-1;z<=R+1;z++){ const d = Math.hypot(x,z); if (d > R+0.5 || d <= rw+0.5) continue;
+      b.solid(x,y0,z,'deeptile'); b.solid(x,yc,z,'deep'); for (let y=y0+1;y<yc;y++){ if (d > R-0.5) b.solid(x,y,z,'brick'); else b.del(x,y,z); } }
+    for (let k=0;k<8;k++){ const a = ang(k+0.5); for (let r=rw+4; r<=R; r+=0.4){ const [x,z] = polar(a,r); for (let y=y0+1;y<yc;y++) b.set(x,y,z,'brick'); } }
+    b.mix(-R-1,y0,-R-1,R+1,yc,R+1,'brick','mossy',0.15); for (let k=0;k<8;k++) b.note('room'); };
+  RINGS.forEach(ring);
+  /* a workshop sealed off by a front wall with a sealed door: the vault */
+  const seal = (l,k) => { const y0 = FL[l], a = ang(k), [dx,dz] = [Math.round(Math.cos(a)), Math.round(Math.sin(a))];
+    for (let x=-R;x<=R;x++) for (let z=-R;z<=R;z++){ const d = Math.hypot(x,z); if (d <= rw+3.5 || d > rw+4.5) continue;
+      let da = Math.atan2(z,x) - a; da = Math.atan2(Math.sin(da),Math.cos(da)); if (Math.abs(da) > Math.PI/8+0.05) continue; for (let y=y0+1;y<y0+7;y++) b.set(x,y,z,'brick'); }
+    // its two side walls doubled on the vault's side, so no workshop next door shares a single block with it
+    for (let x=-R;x<=R;x++) for (let z=-R;z<=R;z++){ const d = Math.hypot(x,z); if (d <= rw+4 || d > R) continue;
+      let da = Math.atan2(z,x) - a; da = Math.atan2(Math.sin(da),Math.cos(da)); if (Math.abs(da) > Math.PI/8 || Math.abs(da) < Math.PI/8 - 1.3/d) continue; for (let y=y0+1;y<y0+7;y++) b.set(x,y,z,'brick'); }
+    /* the workshop behind the front wall filled, a box room carved behind the door (D451): four to six long, five or seven wide, its shell walled */
+    const h = Math.max(2, Math.floor((rw+4)*Math.tan(Math.PI/8) - 1.4)), u0 = rw+5, u1 = Math.min(R-1, rw+10);
+    for (let x=-R;x<=R;x++) for (let z=-R;z<=R;z++){ const d = Math.hypot(x,z); if (d <= rw+4 || d > R-0.5) continue;
+      let da = Math.atan2(z,x) - a; da = Math.atan2(Math.sin(da),Math.cos(da)); if (Math.abs(da) > Math.PI/8) continue; for (let y=y0+1;y<y0+7;y++) b.set(x,y,z,'brick'); }
+    const P = (u,v) => [dx*u + dz*v, dz*u + dx*v];
+    for (let u=u0-1;u<=u1+1;u++) for (let v=-h-1;v<=h+1;v++) for (let y=y0+1;y<y0+7;y++){ const [x,z] = P(u,v); if (u>=u0 && u<=u1 && Math.abs(v)<=h) b.del(x,y,z); else b.set(x,y,z,'brick'); }
+    for (let t=-1;t<=1;t++) for (let y=y0+1;y<=y0+3;y++) b.set(dx*(rw+4)+(dz?t:0), y, dz*(rw+4)+(dx?t:0), 'door');
+    { const [ax,az] = P(u0,-h), [bx,bz] = P(u1,h);
+      b.rec('vault', {door:[dx*(rw+4), y0+2, dz*(rw+4)], facing: dx>0 ? 'east' : dx<0 ? 'west' : dz>0 ? 'south' : 'north',
+        inner:[Math.min(ax,bx), y0+1, Math.min(az,bz), Math.max(ax,bx), y0+6, Math.max(az,bz)]}); }
+    const w = Math.ceil(R*0.4), n0 = Math.floor((rw+4)*0.9)-1, box = dx ? [dx>0?n0:-R-1, -w, dx>0?R+1:-n0, w] : [-w, dz>0?n0:-R-1, w, dz>0?R+1:-n0];
+    keep.push([box[0],y0,box[1],box[2],y0+7,box[3]]); b.anchor('Vault',dx*(R-4),y0+5,dz*(R-4),'v'); };
+  /* a corner store: a room in a corner beyond the ring, reached by a corridor from the diagonal workshop (sx, sz are the corner's signs): out along x,
+     then along z into the room. Its trap spot stands in the middle of the second leg, which runs seven blocks between the first leg's wall and the
+     room's, so a Sealing Room fits it (D455): the corridor leaves its workshop at b0 = c0+dz-8 */
+  const CR = S ? [13,18,7,15,2] : M ? [17,23,9,20,0] : [21,31,13,26,0];   // the room from c0 to c1 on both axes (dz further out along z), the corridor's start b0 and its turn xt
+  const corner = (l, sx, sz, kind) => { const [c0,c1,b0,xt,dz] = CR, xs = [sx*c0, sx*c1].sort((p,q)=>p-q), zs = [sz*(c0+dz), sz*(c1+dz)].sort((p,q)=>p-q);
+    H(l,xs[0],zs[0],xs[1],zs[1],kind); return {l, sx, sz, seg:() => { C(l,sx*b0,sz*b0,sx*xt,sz*b0,'vault'); C(l,sx*xt,sz*b0,sx*xt,sz*(c0+dz+2),'vault'); },
+      trap:() => T(l,sx*xt,sz*(b0+5),'z'), mid:[sx*((c0+c1)>>1), sz*(((c0+c1)>>1)+dz)]}; };
+  /* the cistern: a round hall with a moat round a dais, a bridge in from the corridor's side (along ax from the -ax side) */
+  const cistern = (cx,cz,r,h,ax) => { b.rotunda(cx,BL,cz,r,h,'deep'); const y = FL[BL], s = ST[BL], m0 = r<10 ? 3.6 : 4.6, m1 = m0+2.2;
+    for (let x=cx-r;x<=cx+r;x++) for (let z=cz-r;z<=cz+r;z++){ const d = Math.hypot(x-cx,z-cz); if (d < m0 || d > m1) continue;
+      if (ax==='z' ? (Math.abs(x-cx)<=1 && z<cz) : (Math.abs(z-cz)<=1 && x<cx)) continue; b.set(x,y,z,'water'); }
+    for (let x=cx-2;x<=cx+2;x++) for (let z=cz-2;z<=cz+2;z++) b.set(x,s,z, Math.abs(x-cx)===2||Math.abs(z-cz)===2 ? 'chis' : 'polish');
+    if (r>=8) for (const [a,c] of [[1,1],[1,-1],[-1,1],[-1,-1]]){ const [px,pz] = [Math.round(cx+a*(r-2)*0.7), Math.round(cz+c*(r-2)*0.7)]; b.pillar(px,pz,s,s+h-2,'chis'); b.bones(px+a*-1,s,pz); }
+    return {cx, cz, r, s}; };
+  let CI, ante;
+
+  /* ---- the boss level ---- */
+  if (S){ ante = H(2,-8,-24,8,-5,null); CI = cistern(0,8,7,8,'z'); }   // the cistern three south, so the corridor from the antechamber holds a Sealing Room (D455)   // the antechamber lengthened north of the shaft for the rail yard (D450)
+  if (M){ ante = H(3,-27,-8,-8,8,null); CI = cistern(6,0,8,8,'x'); }   // lengthened west of the shaft (D450)
+  if (L){ ante = H(4,-8,-30,8,-12,null); CI = cistern(0,5,11,9,'z'); }   // one south, for the same (D455)
+  keep.push([CI.cx-CI.r-1,FL[BL],CI.cz-CI.r-1,CI.cx+CI.r+1,FL[BL]+14,CI.cz+CI.r+1]);
+  /* ---- the vault, the true reliquary and the corner stores ---- */
+  const corners = [];
+  if (S){ seal(1,0); corners.push(corner(1,-1,-1,'storeroom'), corner(1,1,1,'storeroom')); }
+  if (M){ seal(2,2); b.hall(-5,FL[2],-24,5,CL[2],-20,'treasury'); corners.push(corner(1,1,1,'storeroom'), corner(1,-1,-1,'workshop'), corner(2,-1,-1,'cutting')); }
+  if (L){ seal(3,2); b.hall(-5,FL[2],-32,5,CL[2],-27,'treasury'); corners.push(corner(1,1,1,'storeroom'), corner(1,-1,-1,'workshop'), corner(2,-1,1,'cutting'), corner(2,1,-1,'storeroom'), corner(3,1,-1,'office')); b.hall(-24,FL[3],-30,-14,CL[3],-23,'storeroom'); }
+
+  /* ---- the well: open from the sky down to the floor of the lowest ring, walled between the rings ---- */
+  const yb = FL[last];
+  for (let x=-rw-2;x<=rw+2;x++) for (let z=-rw-2;z<=rw+2;z++){ const d = Math.hypot(x,z);
+    if (d <= rw+0.5){ for (let y=yb+1;y<=-1;y++) b.del(x,y,z); b.set(x,yb,z, b.r()<0.25 ? 'cracked' : 'stone'); }
+    else if (d <= rw+1.5) for (let y=yb;y<=-2;y++) b.solid(x,y,z,'brick'); }
+  b.note('cor','well');
+  const DOWNS = S ? [[0,-rs,1,2,'S','S']] : M ? [[rs,0,1,2,'W','W'],[-rs,0,2,3,'E','E']] : [[rs,0,1,2,'W','W'],[-rs,0,2,3,'E','E'],[0,-rs,3,4,'S','S']];
+
+  /* ---- the workshops' dressing: one kind to a workshop, round the ring ---- */
+  const used = {}; const use = (l,k) => used[l+':'+k] = 1;
+  use(1,2); DOWNS.forEach(([x,z,lt,lb]) => { const k = x>0 ? 0 : x<0 ? 4 : z>0 ? 2 : 6; use(lt,k); if (RINGS.includes(lb)) use(lb,k); });
+  if (S) use(1,0); if (M){ use(2,2); use(2,6); } if (L){ use(3,2); use(2,6); }
+  const dress = (l,k,kind) => { const a = ang(k), y = ST[l], [bx,bz] = polar(a,R-2), [mx,mz] = polar(a,(rw+4+R)/2+1), [lx,lz] = polar(a-0.2,R-2), [qx,qz] = polar(a+0.2,R-2);
+    switch (kind){
+      case 'workshop': b.put(lx,y,lz,'table',[0.9,0.6,0.9,0,-0.2,0]); b.put(lx,y+1,lz,'cutst',[0.5,0.4,0.5,0,-0.3,0]); b.toolRack(qx,y,qz,faceIn(a)); b.sawFrame(mx,y,mz,Math.abs(Math.cos(a))>0.5?'z':'x'); break;
+      case 'smithy': b.put(mx,y,mz,'anvil',[0.7,0.6,0.5,0,-0.2,0]); b.put(bx,y,bz,'brick'); b.put(bx,y+1,bz,'ember',[0.8,0.3,0.8,0,-0.35,0]); b.toolRack(qx,y,qz,faceIn(a)); b.put(lx,y,lz,'barrel',[0.85,1,0.85,0,0,0]); break;
+      case 'cutting': b.halfCut(lx,y,lz,Math.abs(Math.cos(a))>0.5?'z':'x'); b.put(mx,y,mz,'cutst',[0.95,0.85,0.95,0,-0.08,0]); for (let i=0;i<5;i++){ const [px,pz] = polar(a+(b.r()-0.5)*0.5,rw+5+b.r()*(R-rw-8)); b.put(px,y,pz,'spoil',[0.7,0.12,0.6,0,-0.44,0]); } break;
+      case 'office': b.put(mx,y,mz,'table',[0.9,0.6,0.9,0,-0.2,0]); b.put(mx,y+1,mz,'cloth',[0.8,0.04,0.7,0,-0.48,0]); b.put(lx,y,lz,'books'); b.put(lx,y+1,lz,'books'); b.put(qx,y,qz,'lectern',[0.7,0.9,0.7,0,-0.05,0]); break;
+      case 'stores': for (const [px,pz] of [[bx,bz],[lx,lz],[qx,qz]]) b.put(px,y,pz,b.r()<0.5?'barrel':'pot',b.r()<0.5?[0.85,1,0.85,0,0,0]:[0.6,0.7,0.6,0,-0.15,0]); break;
+      case 'bunks': b.put(lx,y,lz,'slab',[1,0.45,1,0,-0.27,0]); b.put(qx,y,qz,'slab',[1,0.45,1,0,-0.27,0]); b.put(mx,y,mz,'table',[0.9,0.6,0.9,0,-0.2,0]); break;
+      case 'shrine': b.plinth(bx,y,bz,true); b.put(lx,y,lz,'candle',[0.2,0.45,0.2,0,-0.27,0]); b.put(qx,y,qz,'candle',[0.2,0.45,0.2,0,-0.27,0]); break;
+    } };
+  const KINDS = ['workshop','cutting','smithy','office','stores','bunks','shrine','workshop'];
+  RINGS.forEach((l,i) => { for (let k=0;k<8;k++) if (!used[l+':'+k]) dress(l,k,KINDS[(k+i*3)%8]);
+    for (let t=0;t<24;t++){ if (t%4===1) continue; const [x,z] = polar(t/24*Math.PI*2+0.13,rw+1); b.put(x,ST[l],z,'chain',[0.15,1,0.15,0,0,0]); }
+    for (let k=0;k<8;k++){ const [x,z] = polar(ang(k+0.5),rw+3); b.put(x,ST[l]+4,z,'lantern',[0.45,0.5,0.45,0,0.1,0]); } });
+
+
+  /* ---- corridors, then the stairs: the main stair from the surface, a spiral between each pair of rings in a different workshop, the last down to the antechamber ---- */
+  for (const o of corners) o.seg();
+  if (S) C(2,0,-6,0,3,'vault');
+  if (M) C(3,-9,0,-1,0,'vault');
+  if (L){ C(4,0,-13,0,-5,'vault'); C(3,-16,-16,-19,-16,'narrow'); C(3,-19,-16,-19,-20,'narrow'); }
+  // the stair house over the main stair
+  { const w = L ? 11 : 9, x0 = -(w>>1), z0 = rs-(w>>1); b.tower(x0,z0,w,S?7:L?10:8); b.carve(-1,1,z0,1,3,z0); b.anchor('Entrance: the stair house',0,(S?7:L?10:8)+3,rs,'e'); b.rec('entrance', {at:[0,1,z0]}); }
+  b.shaft(0,rs,0,1,'N','N');
+  for (const [x,z,lt,lb,dt,db] of DOWNS) b.shaft(x,z,lt,lb,dt,db);
+
+  /* ---- secrets ---- */
+  b.hut(-(rs+3),-2,5,5,'E',true); b.hatch(-(rs+1),-1,0,10,'Hatch in the mason’s hut');
+  if (M) b.pistonDoor(-1,FL[2],-19,'x','stone',1,'Piston door to the true reliquary');
+  if (L){ b.pistonDoor(-1,FL[2],-26,'x','stone',1,'Piston door to the true reliquary'); b.pistonDoor(-20,FL[3],-22,'x','stone',1,'Piston door to the carvers’ cache'); }
+
+  /* ---- the surface: the well's parapet, the paved stoneyard, the crane over the well, ruined workshops, rails to the spoil heap, the standing totem ---- */
+  for (let t=0;t<48;t++){ const [x,z] = polar(t/48*Math.PI*2,rw+1); if (b.r()<0.8) b.set(x,0,z,b.r()<0.3?'mossy':'chis'); }
+  for (let x=-(rw+9);x<=rw+9;x++) for (let z=-(rw+9);z<=rw+9;z++){ const d = Math.hypot(x,z); if (d <= rw+1.5 || d > rw+9) continue; if (!b.has(x,-1,z) && !b.isAir(x,-1,z)) b.set(x,-1,z, b.r()<0.2 ? 'cracked' : b.r()<0.2 ? 'gravel' : 'polish'); }
+  for (let t=0;t<64;t++){ const [x,z] = polar(t/64*Math.PI*2,rw+10); if (t%8<6 && !b.has(x,0,z)) b.set(x,0,z,b.r()<0.4?'mossy':'brick'); }
+  const chainTo = S ? -9 : M ? -21 : -36;
+  b.crane(rw+3,0,0,S?10:M?12:15,-1,0,rw+3,chainTo); b.anchor('Crane over the well',rw+3,S?13:M?15:18,0,'');
+  b.anchor('The well',0,3,0,'');
+  const W = E-1;
+  // ruined workshops in two corners: low walls, a stone saw, a bench, a rack, stacks, a half-cut block
+  for (const [sx,sz] of S ? [[1,1]] : [[1,1],[-1,-1]]){ const a0 = S ? 12 : rw+11, a1 = W; const xs = [sx*a0, sx*a1].sort((p,q)=>p-q), zs = [sz*a0, sz*a1].sort((p,q)=>p-q);
+    b.ruinWall(xs[0],zs[0],xs[1],zs[0],2); b.ruinWall(xs[0],zs[1],xs[1],zs[1],2); b.ruinWall(xs[0],zs[0],xs[0],zs[1],1);
+    const cx = (xs[0]+xs[1])>>1, cz = (zs[0]+zs[1])>>1; b.sawFrame(cx-1,0,cz,'x'); if (!S){ b.halfCut(cx-1,0,cz+sz*-2,'x'); b.toolRack(xs[1]-1,0,cz-1,'W'); } b.stack(cx+1,cz+sz*2,2,1,2); b.anchor('Ruined workshop',cx,4,cz,''); }
+  // rails from the well's mouth east to the spoil heap, carts
+  b.rails(rw+3,-3,W-3,-3,0); b.cart(rw+6,0,-3,'x','cutst'); b.cart(W-3,0,-4,'x','spoil',true);
+  { const sr = S?3:4; b.spoil(W-sr,sz==='S'?-(W-3):-(W-4),sr,S?3:4); }
+  // the unfinished totem standing in its scaffold, south-west
+  { const tx = -(rw+(S?6:9)), tz = rw+(S?7:9), h = S?6:L?10:8; b.totem(tx,0,tz,h,false); b.scaffold(tx-2,tz-2,0,'z',4,h-1); b.scaffold(tx+2,tz-2,0,'z',4,h-2); b.anchor('Unfinished totem',tx,h+2,tz,''); }
+  b.stack(rw+4,rw+5,3,2,S?2:3); b.toolRack(-(rs+3),0,4,'W'); b.deadTree(-(W-1),-(W-1),4); if (!S) b.deadTree(W-2,W-6,5);
+  if (L) b.hut(-31,-14,6,5,'E',false);
+
+  /* ---- the boss level: the puzzle pieces in the antechamber, the totem and the altar in the cistern ---- */
+  const s = ST[BL];
+  if (S) b.puzzlePool([['carPB','counterweights',t => t.counterweights(-3,s,-19,'z',-7,-23,0,1,-8,s+2,-7,0,-1,'E')],
+    ['carPD','rail_yard',t => t.railYard(0,s,-15,'N')], ['carPE','fitting_stones',t => t.fittingStones(-2,s,-24,'S',[[-4,-21],[-2,-21],[2,-21],[0,-21]])]]);
+  if (M) b.puzzlePool([['carPB','counterweights',t => t.counterweights(-22,s,-3,'x',-26,-7,1,0,-26,s+2,-8,1,0,'S')],
+    ['carPD','rail_yard',t => t.railYard(-18,s,0,'W')], ['carPE','fitting_stones',t => t.fittingStones(-27,s,1,'E',[[-24,-4],[-24,-2],[-24,2],[-24,4],[-24,0]])]]);
+  if (L) b.puzzlePool([['carPB','counterweights',t => t.counterweights(-4,s,-24,'z',-7,-29,0,1,-8,s+2,-13,0,-1,'E')],
+    ['carPD','rail_yard',t => t.railYard(0,s,-21,'N')], ['carPE','fitting_stones',t => t.fittingStones(-2,s,-30,'S',[[-4,-27],[-2,-27],[2,-27],[4,-27],[0,-27]])]]);
+  /* the Boss Altar on the dais, facing the bridge, with the Legendary chest on its step */
+  if (S) b.bossAltar(CI.cx,s+1,CI.cz,'N'); if (M) b.bossAltar(CI.cx,s+1,CI.cz,'W'); if (L) b.bossAltar(CI.cx,s+1,CI.cz,'N');
+  if (!S){ const [tx,tz] = M ? [CI.cx+6,CI.cz] : [CI.cx,CI.cz+8]; b.totem(tx,s,tz,M?7:8,false); }
+  b.chain(CI.cx,FL[BL]+6,FL[BL]+8,CI.cz); b.anchor('Cistern',CI.cx,FL[BL]+12,CI.cz,'b');
+  b.keep = keep;
+
+  /* ---- traps ---- */
+  corners.forEach(o => o.trap());
+  if (S) b.trapSpot(0,FL[2],-2,'z',4);
+  if (M) b.trapSpot(-5,FL[3],0,'x',4);
+  if (L) b.trapSpot(0,FL[4],-9,'z',4);
+
+  /* ---- chests and guards ---- */
+  const rC = Math.round((rw+4+R)/2)-1, rG = rw+5;
+  const sch = (l,k,t) => { const [x,z] = polar(ang(k),rC); b.chest(x,ST[l],z,t); }, sg = (l,k,r) => { const [x,z] = polar(ang(k),r||rG); b.guard(x,ST[l],z); };
+  const vch = (l,k) => { const [x,z] = polar(ang(k),Math.min(R-3,rw+9)), [px,pz] = [Math.round(-Math.sin(ang(k))), Math.round(Math.cos(ang(k)))]; b.chest(x+px*2,ST[l],z+pz*2,'E'); b.chest(x-px*2,ST[l],z-pz*2,'E'); };
+  b.chest(rw+5,0,rw+2,'B'); b.chest(-(rs+1),0,-6,'B');
+  corners.forEach((o,i) => { const [c0,c1,,,dz] = CR; b.chest(o.sx*(c1-2),ST[o.l],o.sz*(c1-2+dz),i%2 ? 'M' : 'B'); const [x,z] = o.mid; b.guard(x,ST[o.l],z); });
+  if (S){ vch(1,0); sch(1,4,'M'); sch(1,7,'M'); sch(1,3,'B');
+    sg(1,1); sg(1,5); sg(1,6,rw+2); sg(1,3,rw+2); b.guard(-6,s,-8); b.guard(6,s,-11); b.guard(-6,s,8); b.guard(6,s,8);
+    b.boss(-1,s+1,CI.cz-1); }
+  if (M){ vch(2,2); b.chest(-2,ST[2],-22,'E'); b.chest(2,ST[2],-22,'M');
+    sch(1,6,'M'); sch(1,3,'M'); sch(2,5,'B'); sch(2,7,'M');
+    sg(1,1); sg(1,4); sg(1,6); sg(2,1); sg(2,3); sg(2,7); sg(2,6,rw+2);
+    b.guard(-12,s,-5); b.guard(-12,s,4); b.guard(2,s,5); b.guard(10,s,-5);
+    b.boss(CI.cx-1,s+1,CI.cz-1); }
+  if (L){ vch(3,2); b.chest(-2,ST[2],-30,'E'); b.chest(2,ST[2],-30,'M');
+    sch(1,6,'M'); sch(1,3,'M'); sch(2,2,'M'); sch(2,7,'B'); sch(3,0,'M'); sch(3,5,'M'); b.chest(-19,ST[3],-27,'M');
+    sg(1,1); sg(1,4); sg(1,6); sg(2,1); sg(2,3); sg(2,6,rw+2); sg(3,0); sg(3,3); sg(3,5); sg(3,2,rw+2);
+    b.guard(-6,s,-16); b.guard(6,s,-16); b.guard(-7,s,9); b.guard(7,s,9);
+    b.boss(CI.cx-1,s+1,CI.cz-1); }
+
+  /* ---- ore ---- */
+  if (M) b.magnatite(20+Math.floor(b.r()*9), keep, 3);
+  if (L) b.magnatite(28+Math.floor(b.r()*13), keep, 4);
+}
+
+/* ---------- the designs, each at three sizes; every copy is one concept, so the dry run builds all nine ---------- */
+const DESIGNS = [
+  {d:'1', name:'Open Pit', fn:cdPit, seed:601, axis:'x',
+    floors:{S:'2: the pit floor and its galleries, the cavern', M:'3: the pit floor and its galleries, the carvers\' workings and the reliquary, the cavern', L:'4: galleries off four benches, the pit floor, the deep workings and the reliquary, the cavern'},
+    text:'Set 1a\'s Open Pit grown. A square quarry open to the sky, stepping down in benches to its floor, each rock face cut back into galleries behind timbered adits. A treadwheel crane on the north rim swings its jib over the pit with a cut block hanging from its chains; a haul road (the main way in) runs down the south side, built up solid where it crosses a bench. On the rim: spoil heaps, workers\' huts (a hatch in one is the second way in), tool racks, rails along the east side with carts of cut stone and spoil and one tipped over, a ruined workshop with a stone saw, stacks of cut stone. In the pit: scaffolds against the faces, half-cut blocks and unfinished totems lying on the benches, a small crane on the floor lowering a block onto a cart. The vault is a gallery off the pit floor behind a sealed door. Below the floor lie the carvers\' workings and, deepest, the cavern of the unfinished colossus: a seated keeper finished to the waist and still rough rock above, its scaffold left standing.',
+    sizes:{S:'Small (arena form): two benches, a workshop, a cutting chamber and the vault off the pit floor; a shaft down to the antechamber and the cavern. No ore and no hidden room.',
+      M:'Middle: two benches; four galleries off the floor and two adits off the upper bench; below, the carvers\' hall, the smithy, the stores and the bunks round the pit\'s foot, the true reliquary behind a piston door; the cavern a level lower.',
+      L:'Large: four benches, galleries off each; the pit floor is on level 2. A hidden stair joins the workshop to the cutting chamber on the bench below. Level 3 holds the lower hall, the cutting chamber, the office, the bunks and the true reliquary behind a piston door; the cavern is on level 4.'}},
+  {d:'2', name:'Slanted Mine', fn:cdMine, seed:613, axis:'z',
+    floors:{S:'2: the incline and the upper station, the carving hall', M:'3: the incline and the upper station, the lower workings, the carving hall', L:'4: the incline with two stations, the drawing office and the forge, the deep cuttings, the carving hall'},
+    text:'Set 1a\'s Slanted Mine grown. A timber headframe stands over the mouth of an incline that runs down through the rock one block for every two along, timbered every four, rails down its middle. Its mouth is an open cutting; a winding house holds the drum. Chambers open off the incline as it goes, one of them the vault behind a sealed door; at the levels it reaches, crosscuts run out to the bunks, the workshops and the overseers\' office. Below, a grand stair leads down into the carving hall, where the colossus is still half in the rock wall. On the surface: the headframe, the winding house, rails out of the mouth to a spoil heap and a loading tip, carts, workers\' huts (a hatch in one), a crane over the stone yard, a shallow surface cut with half-cut blocks and scaffolds, stacks of cut stone, tool racks and a ruined workshop.',
+    sizes:{S:'Small (arena form): the incline to the upper station, the bunks, the workshop and the vault; a grand stair down to the antechamber and the carving hall. No ore and no hidden room.',
+      M:'Middle: the incline to the upper station on level 1, the vault off it; a shaft to the lower hall, the office and the smithy (the true reliquary behind a piston door); a grand stair down to the carving hall on level 3. An air shaft from the surface is the second way in.',
+      L:'Large: one long incline with two stations, at level 1 and level 2; four chambers along it (the vault among them); the overseers\' office off the level-1 crosscut; the drawing office, the bunks and the true reliquary off level 2; a shaft to the deep cuttings, the stope and the sump on level 3; a grand stair to the antechamber and the carving hall on level 4. An air shaft under a small headframe is the second way in.'}},
+  {d:'3', name:'Workshop Terraces', fn:cdTer, seed:627, axis:'x',
+    floors:{S:'2: one ring of eight workshops round the well, the cistern', M:'3: two rings of workshops round the well, the cistern', L:'4: three rings of workshops round the well, the cistern'},
+    text:'Set 1a\'s Workshop Terraces grown. A round well open to the sky drops through ring floors of workshops, each ring a terrace of eight workshops opening onto a walkway round the well, with chains along its edge. Spiral stairs join the rings, each in a different workshop. On the surface: a stoneyard on a low terrace round the well\'s mouth, a treadwheel crane over the well with its block hanging far down the shaft, a stair house over the main stair, the mason\'s hut (a hatch to the first ring), ruined workshops with stone saws, tool racks and stacks, rails from the well to a spoil heap with carts, and an unfinished totem standing in its scaffold. One workshop on the lowest ring is the vault, walled off behind a sealed door; corridors from the corner workshops reach store rooms in the rock. Below all of it lies the cistern, where the boss waits on a dais behind a moat, an unfinished totem rising behind it.',
+    sizes:{S:'Small (arena form): one ring of eight workshops (the vault among them) and a corner store; the cistern below. No ore and no hidden room.',
+      M:'Middle: two rings; the vault on the second, the true reliquary behind a piston door in its outer wall; corner stores; the cistern on level 3.',
+      L:'Large: three rings; the vault on the third, the true reliquary behind a piston door off the second; corner stores on each ring; the cistern on level 4.'}} ];
+const SETS = { cd: { el:'v-cd', card:'c-cd', concepts: DESIGNS.flatMap(D => ['S','M','L'].map(s => ({ id:D.d+s, design:D.d, size:s, name:D.name,
+  build: b => D.fn(b,s), seed:D.seed + 'SML'.indexOf(s)*2, axis:D.axis, floors:D.floors[s], text:D.text, sizeText:D.sizes[s] }))) } };
+
+
+/* ======================= THE PALETTES (written by tools/preview/build_palette_page.js) ======================= */
+const BLOCKS = {"stone":["noise","#7e7e7e","#6d6d6d","#8f8f8f"],"stone_bricks":["bricks","#7b7b7b","#5c5c5c","#8a8a8a"],"mossy_stone_bricks":["bricks","#7b7b7b","#5c5c5c","#8a8a8a","#5b7330"],"cracked_stone_bricks":["bricks","#767676","#575757","#868686","crack"],"chiseled_stone_bricks":["chiseled","#787878","#5a5a5a","#929292"],"deepslate_bricks":["bricks","#4c4c50","#2e2e32","#5c5c61"],"cracked_deepslate_bricks":["bricks","#48484c","#2b2b2f","#58585d","crack"],"deepslate_tiles":["tiles","#3b3b3f","#232326","#4a4a4f"],"polished_deepslate":["polished","#4a4a4c","#333335","#5a5a5c"],"chiseled_deepslate":["chiseled","#46464a","#2c2c2f","#5d5d61"],"cobbled_deepslate":["cobble","#4f4f53","#353538","#646468"],"smooth_basalt":["noise","#4b4a50","#3e3d42","#57565c"],"tuff":["strata","#6c6d66","#595a54","#7f8078"],"polished_andesite":["polished","#858886","#6c706e","#979a98"],"calcite":["noise","#dfe0dc","#cfd0cc","#ececea"],"smooth_sandstone":["polished","#e0d6aa","#cfc495","#ebe2bb"],"smooth_stone":["polished","#9e9e9e","#868686","#adadad"],"polished_diorite":["polished","#c4c4c6","#a9a9ab","#d5d5d7"],"cobblestone":["cobble","#7a7a7a","#585858","#959595"],"mossy_cobblestone":["cobble","#727a6c","#545c4e","#8d9488","#5b7330"],"gravel":["noise","#837d7a","#5f5a58","#a49f9c"],"granite":["noise","#976a58","#7d5446","#b38270"],"polished_granite":["polished","#a1705d","#87594a","#b5826e"],"mud_bricks":["small","#8a6a52","#6a4f3c","#9b7a60"],"packed_mud":["noise","#8d6b51","#7a5b43","#9f7c61"],"bricks":["small","#975846","#b3a495","#a86452"],"chiseled_red_sandstone":["chiseled","#b5622b","#8f4a1d","#c8763c"],"dark_oak_log":["log","#3d2b19","#2c1f12","#4a3520"],"stripped_dark_oak_log":["log","#5f4529","#4d381f","#6d5132"],"dark_oak_planks":["planks","#43301a","#30220f","#513a21"],"spruce_log":["log","#4f3721","#3a2817","#5d4229"],"stripped_spruce_log":["log","#76583a","#614730","#866748"],"spruce_planks":["planks","#735433","#5b4227","#81603b"],"oak_planks":["planks","#a2834f","#83693d","#b1925b"],"jungle_planks":["planks","#a0734d","#7f5a3b","#b2845b"],"jungle_log":["log","#584419","#433312","#6a5320"],"white_carpet":["carpet","#e9ecec","#d2d6d6","#f5f7f7"],"bookshelf":["shelf","#a2834f","#5a3f1f","#c9b28a"],"lectern":["planks","#a07c4b","#7a5d37","#b48f5a"],"barrel":["staves","#7a5a36","#4f3a22","#8d6a42"],"decorated_pot":["flat","#975a3e","#7b4732","#a8694a"],"anvil":["metal","#454749","#323335","#55585a"],"rail":["rail","#7a6450","#9a9a9a","#5d4a38"],"iron_bars":["bars","#a5a8ab","#6f7275","#c4c6c8"],"chain":["chain","#3b3f4a","#262930","#545a66"],"lantern":["glow","#f2b54a","#4a4b52","#ffe7a6"],"candle":["flat","#e9dcb6","#cfc19a","#f6edd2"],"cobweb":["web","#eef1f4","#cfd5da","#ffffff"],"ladder":["ladder","#8b6b3c","#634b28","#9c7a47"],"stone_pressure_plate":["polished","#8a8a8a","#747474","#9a9a9a"],"tripwire":["wire","#e8e8e8","#bdbdbd","#ffffff"],"redstone_wire":["wire","#c81b10","#8a0f08","#ff3a2a"],"dispenser":["chiseled","#707070","#3d3d3d","#8a8a8a"],"sticky_piston":["planks","#9d8a5e","#6c7a4a","#b39f72"],"lever":["metal","#8f8f8f","#5f4a30","#a8a8a8"],"bone_block":["strata","#e3dcc4","#cfc7ad","#efe9d6"],"water":["liquid","#3b6fd8","#2f5bb8","#5a8af0"],"water_cauldron":["metal","#3b3c40","#2a2b2e","#3b6fd8"],"lava":["liquid","#e0620f","#b8430b","#ffa13a"],"pointed_dripstone":["strata","#8b6b56","#735644","#a3806a"],"magma_block":["glow","#8d3a14","#4c1d0b","#ff8a2a"],"gold_block":["polished","#f3cf3a","#d2a51e","#fff17a"],"amethyst_cluster":["cluster","#9f6bd2","#6e45a3","#d7b8ff"],"sea_lantern":["glow","#cfe4dc","#a3c3b8","#f2fffb"],"bsp_core:magnatite_ore":["ore","#7e7e7e","#6d6d6d","#8f8f8f","#6f8cc4"],"bsp_core:deepslate_magnatite_ore":["ore","#4a4a4e","#3a3a3e","#58585c","#5f7bb3"],"spruce_trapdoor":["trapdoor","#6c4f2f","#4f3a22","#7e5d38"],"jungle_trapdoor":["trapdoor","#9a6d47","#744f33","#ad7f56"],"dark_oak_trapdoor":["trapdoor","#4a3520","#2f2214","#59412a"]};
+const ALIAS = {"stone_brick_slab":"stone_bricks","polished_andesite_slab":"polished_andesite","andesite_wall":"polished_andesite","smooth_sandstone_slab":"smooth_sandstone","cobblestone_slab":"cobblestone","dark_oak_fence":"dark_oak_planks","dark_oak_slab":"dark_oak_planks","oak_slab":"oak_planks","spruce_slab":"spruce_planks","smooth_stone_slab":"smooth_stone","mud_brick_slab":"mud_bricks","polished_granite_slab":"polished_granite","granite_wall":"granite","polished_diorite_slab":"polished_diorite","spruce_fence":"spruce_planks","jungle_slab":"jungle_planks","deepslate_brick_slab":"deepslate_bricks","polished_deepslate_slab":"polished_deepslate","deepslate_tile_wall":"deepslate_tiles","cobbled_deepslate_slab":"cobbled_deepslate","light_weighted_pressure_plate":"gold_block"};
+const PAL = {"A":{"name":"Andesite and stone brick","short":"Grey quarry","text":"The draft the test copy was exported with. Natural stone faces, stone-brick galleries going mossy and cracked, deepslate bricks and tiles on the lower levels, polished andesite for stairs, plinths and busts, and the cut blocks in pale smooth sandstone. Oak, spruce and dark oak timber. It sits in ordinary overworld stone without a seam.","dress":{"calc":{"*":"calcite","panel":"white_carpet","low":"white_carpet"},"gravel":"gravel","cloth":"white_carpet","books":"bookshelf","lectern":"lectern","barrel":"barrel","pot":"decorated_pot","anvil":"anvil","cart":"barrel","rail":"rail","iron":"iron_bars","chain":"chain","rope":"chain","lantern":"lantern","candle":"candle","web":"cobweb","ladder":"ladder","plate":"stone_pressure_plate","string":"tripwire","redstone":"redstone_wire","dispenser":"dispenser","piston":"sticky_piston","lev":"lever","bone":"bone_block","water":{"*":"water","prop":"water_cauldron"},"lava":"lava","drip":"pointed_dripstone","ember":"magma_block","gold":{"*":"gold_block","panel":"light_weighted_pressure_plate"},"tet":"amethyst_cluster","ill":"sea_lantern","oreM":"bsp_core:magnatite_ore","oreMD":"bsp_core:deepslate_magnatite_ore","stone":"stone","brick":{"*":"stone_bricks","low":"stone_brick_slab","high":"stone_brick_slab"},"mossy":"mossy_stone_bricks","cracked":"cracked_stone_bricks","deep":"deepslate_bricks","deeptile":"deepslate_tiles","chis":"chiseled_stone_bricks","polish":{"*":"polished_andesite","low":"polished_andesite_slab","high":"polished_andesite_slab","prop":"polished_andesite_slab","small":"polished_andesite_slab","post":"andesite_wall"},"plinth":"polished_andesite","cutst":{"*":"smooth_sandstone","low":"smooth_sandstone_slab","small":"smooth_sandstone_slab","high":"smooth_sandstone_slab"},"spoil":{"*":"cobblestone","prop":"cobblestone_slab","low":"cobblestone_slab","small":"cobblestone_slab"},"dwood":{"*":"dark_oak_fence","full":"dark_oak_log","prop":"stripped_dark_oak_log","low":"dark_oak_slab","mid":"dark_oak_slab"},"plank":{"*":"oak_planks","low":"oak_slab","high":"oak_slab"},"wood":"spruce_planks","slab":"smooth_stone_slab","table":"spruce_slab","trapdoor":"spruce_trapdoor","phead":"stone_bricks"}},"B":{"name":"Granite and mud brick","short":"Warm quarry","text":"A granite quarry. Pink granite faces, workshops and galleries of mud brick weathering to packed mud and mossy cobble, red clay bricks deep down with polished granite floors, carved trims in chiselled red sandstone, and the cut blocks in white polished diorite, bright against the granite. Spruce and jungle timber. Warm in the open pit, it shows its seam where it meets grey stone.","dress":{"calc":{"*":"calcite","panel":"white_carpet","low":"white_carpet"},"gravel":"gravel","cloth":"white_carpet","books":"bookshelf","lectern":"lectern","barrel":"barrel","pot":"decorated_pot","anvil":"anvil","cart":"barrel","rail":"rail","iron":"iron_bars","chain":"chain","rope":"chain","lantern":"lantern","candle":"candle","web":"cobweb","ladder":"ladder","plate":"stone_pressure_plate","string":"tripwire","redstone":"redstone_wire","dispenser":"dispenser","piston":"sticky_piston","lev":"lever","bone":"bone_block","water":{"*":"water","prop":"water_cauldron"},"lava":"lava","drip":"pointed_dripstone","ember":"magma_block","gold":{"*":"gold_block","panel":"light_weighted_pressure_plate"},"tet":"amethyst_cluster","ill":"sea_lantern","oreM":"bsp_core:magnatite_ore","oreMD":"bsp_core:deepslate_magnatite_ore","stone":"granite","brick":{"*":"mud_bricks","low":"mud_brick_slab","high":"mud_brick_slab"},"mossy":"mossy_cobblestone","cracked":"packed_mud","deep":"bricks","deeptile":"polished_granite","chis":"chiseled_red_sandstone","polish":{"*":"polished_granite","low":"polished_granite_slab","high":"polished_granite_slab","prop":"polished_granite_slab","small":"polished_granite_slab","post":"granite_wall"},"plinth":"polished_granite","cutst":{"*":"polished_diorite","low":"polished_diorite_slab","small":"polished_diorite_slab","high":"polished_diorite_slab"},"spoil":{"*":"cobblestone","prop":"cobblestone_slab","low":"cobblestone_slab","small":"cobblestone_slab"},"dwood":{"*":"spruce_fence","full":"spruce_log","prop":"stripped_spruce_log","low":"spruce_slab","mid":"spruce_slab"},"plank":{"*":"jungle_planks","low":"jungle_slab","high":"jungle_slab"},"wood":"spruce_planks","slab":"mud_brick_slab","table":"jungle_slab","trapdoor":"jungle_trapdoor","phead":"mud_bricks"}},"C":{"name":"Tuff and deepslate","short":"Dark works","text":"A dark working cut into tuff. Tuff faces, deepslate-brick galleries breaking into cracked bricks and mossy cobble, deepslate tiles and polished deepslate deeper down, chiselled deepslate trims, smooth basalt for stairs and plinths, and the cut blocks in pale smooth stone. Dark oak throughout. Lanterns and the sea-lantern cores read strongly against it; it is the gloomiest of the three.","dress":{"calc":{"*":"calcite","panel":"white_carpet","low":"white_carpet"},"gravel":"gravel","cloth":"white_carpet","books":"bookshelf","lectern":"lectern","barrel":"barrel","pot":"decorated_pot","anvil":"anvil","cart":"barrel","rail":"rail","iron":"iron_bars","chain":"chain","rope":"chain","lantern":"lantern","candle":"candle","web":"cobweb","ladder":"ladder","plate":"stone_pressure_plate","string":"tripwire","redstone":"redstone_wire","dispenser":"dispenser","piston":"sticky_piston","lev":"lever","bone":"bone_block","water":{"*":"water","prop":"water_cauldron"},"lava":"lava","drip":"pointed_dripstone","ember":"magma_block","gold":{"*":"gold_block","panel":"light_weighted_pressure_plate"},"tet":"amethyst_cluster","ill":"sea_lantern","oreM":"bsp_core:magnatite_ore","oreMD":"bsp_core:deepslate_magnatite_ore","stone":"tuff","brick":{"*":"deepslate_bricks","low":"deepslate_brick_slab","high":"deepslate_brick_slab"},"mossy":"mossy_cobblestone","cracked":"cracked_deepslate_bricks","deep":"deepslate_tiles","deeptile":"polished_deepslate","chis":"chiseled_deepslate","polish":{"*":"smooth_basalt","low":"polished_deepslate_slab","high":"polished_deepslate_slab","prop":"polished_deepslate_slab","small":"polished_deepslate_slab","post":"deepslate_tile_wall"},"plinth":"polished_deepslate","cutst":{"*":"smooth_stone","low":"smooth_stone_slab","small":"smooth_stone_slab","high":"smooth_stone_slab"},"spoil":{"*":"cobbled_deepslate","prop":"cobbled_deepslate_slab","low":"cobbled_deepslate_slab","small":"cobbled_deepslate_slab"},"dwood":{"*":"dark_oak_fence","full":"dark_oak_log","prop":"stripped_dark_oak_log","low":"dark_oak_slab","mid":"dark_oak_slab"},"plank":{"*":"dark_oak_planks","low":"dark_oak_slab","high":"dark_oak_slab"},"wood":"spruce_planks","slab":"polished_deepslate_slab","table":"dark_oak_slab","trapdoor":"dark_oak_trapdoor","phead":"deepslate_bricks"}}};
+const GROUPS = [["Rock faces",["stone"]],["Galleries and walls",["brick","mossy","cracked"]],["Deep levels",["deep","deeptile"]],["Carved and polished",["chis","polish","plinth"]],["Cut stone and rubble",["cutst","spoil","gravel"]],["Timber",["dwood","plank","wood","trapdoor"]],["Ore (middle and large copies)",["oreM","oreMD"]]];
+/* the shape class of a stand-in's scale, as tools/export_dungeon.js names it */
+function shapeClass(s){ if (!s) return 'full'; const [sx,sy,sz,,oy] = s;
+  if (sx >= 0.95 && sz >= 0.95) return sy >= 0.95 ? 'full' : (oy < 0 ? 'low' : oy > 0 ? 'high' : 'mid');
+  if ((sx <= 0.3 && sz >= 0.8) || (sz <= 0.3 && sx >= 0.8)) return 'panel';
+  if (sx <= 0.5 && sz <= 0.5) return sy >= 0.8 ? 'post' : 'small';
+  return 'prop'; }
+/* the block a cell is written as in palette p, or null for our own blocks, chests, guards and the boss */
+function blockFor(p, t, s){ const d = PAL[p].dress[t]; if (d == null) return null; if (typeof d === 'string') return d; const c = shapeClass(s); return d[c] || d['*'] || null; }
+const texOf = id => BLOCKS[id] ? id : ALIAS[id] || id;
+const CUT = new Set(['bars','chain','rail','ladder','web','wire','cluster']);
+/* ---------- a block's 16 by 16 texture ---------- */
+const TEX = {};
+function texture(id){
+  const key = texOf(id); if (TEX[key]) return TEX[key];
+  const spec = BLOCKS[key] || ['flat','#ff00ff','#aa00aa','#ff66ff'];
+  const [pat, base, dark, light, acc] = spec, c = document.createElement('canvas'); c.width = c.height = 16;
+  const g = c.getContext('2d'); let h = 0; for (const ch of key) h = (h*31 + ch.charCodeAt(0)) >>> 0; const R = rng(h % 2147483646 + 1);
+  const px = (x,y,col) => { g.fillStyle = col; g.fillRect(x,y,1,1); };
+  const noisy = (x,y,p) => px(x,y, R() < (p||0.22) ? (R() < 0.5 ? dark : light) : base);
+  const all = fn => { for (let y=0;y<16;y++) for (let x=0;x<16;x++) fn(x,y); };
+  switch (pat){
+    case 'noise': all((x,y) => noisy(x,y,0.32)); break;
+    case 'strata': all((x,y) => px(x,y, (y%5===0 && R()<0.7) ? dark : R()<0.2 ? light : base)); break;
+    case 'bricks': case 'small': { const w = pat==='small' ? 4 : 8; all((x,y) => { const row = y>>2, off = row%2 ? w>>1 : 0; px(x,y, (y%4===3 || (x+off)%w===w-1) ? dark : R()<0.18 ? light : base); }); break; }
+    case 'tiles': all((x,y) => px(x,y, (y%4===3 || (x+((y>>2)%2?2:0))%4===3) ? dark : R()<0.15 ? light : base)); break;
+    case 'polished': all((x,y) => px(x,y, (x===15||y===15) ? dark : (x===0||y===0) ? light : R()<0.08 ? light : base)); break;
+    case 'chiseled': all((x,y) => { const e = Math.min(x,y,15-x,15-y); px(x,y, e===0||e===4 ? dark : e===1||e===5 ? light : (e>=6 && (x+y)%3===0) ? dark : base); }); break;
+    case 'cobble': { const C = []; for (let i=0;i<11;i++) C.push([R()*16, R()*16, R()]);
+      all((x,y) => { let a = 1e9, b = 1e9, k = 0; for (let i=0;i<C.length;i++){ const d = (C[i][0]-x)**2 + (C[i][1]-y)**2; if (d < a){ b = a; a = d; k = i; } else if (d < b) b = d; }
+        px(x,y, Math.sqrt(b)-Math.sqrt(a) < 1 ? dark : C[k][2] < 0.35 ? light : base); }); break; }
+    case 'planks': all((x,y) => px(x,y, y%4===3 ? dark : ((x*7+(y>>2)*5)%11===0) ? dark : R()<0.15 ? light : base)); break;
+    case 'log': all((x,y) => px(x,y, (x%4===1 && R()<0.8) ? dark : R()<0.18 ? light : base)); break;
+    case 'ore': all((x,y) => noisy(x,y,0.3)); for (let i=0;i<4;i++){ let x = 2+Math.floor(R()*11), y = 2+Math.floor(R()*11); for (let k=0;k<4;k++){ px(x,y,acc); x += R()<0.5?1:0; y += R()<0.5?1:0; } } break;
+    case 'shelf': all((x,y) => px(x,y, (y<2||y>13||y===7||y===8) ? base : (x%3===0 ? dark : ['#7a3b2c','#2f5a7a','#5a7a2f','#7a6a2f'][(x>>1)%4]))); break;
+    case 'staves': all((x,y) => px(x,y, (y===3||y===12) ? '#3b3b3b' : x%4===0 ? dark : R()<0.15 ? light : base)); break;
+    case 'metal': all((x,y) => px(x,y, (x%5===0||y%5===0) ? dark : R()<0.1 ? light : base)); break;
+    case 'bars': g.clearRect(0,0,16,16); all((x,y) => { if (x%5===1||x%5===2||y===0||y===15) px(x,y, x%5===2 ? dark : base); }); break;
+    case 'chain': g.clearRect(0,0,16,16); all((x,y) => { if (x>=6&&x<=9 && (x===6||x===9||y%6===0)) px(x,y, y%6===0 ? light : base); }); break;
+    case 'rail': g.clearRect(0,0,16,16); all((x,y) => { if (x===2||x===13) px(x,y,dark); else if (y%4===1) px(x,y,base); }); break;
+    case 'ladder': g.clearRect(0,0,16,16); all((x,y) => { if (x===2||x===13) px(x,y,dark); else if (y%4===1) px(x,y,base); }); break;
+    case 'web': g.clearRect(0,0,16,16); all((x,y) => { if (x===y||x===15-y||x===8||y===8||(Math.abs(x-8)+Math.abs(y-8))===6) px(x,y, R()<0.3 ? light : base); }); break;
+    case 'wire': g.clearRect(0,0,16,16); all((x,y) => { if (y>=7&&y<=8 || x>=7&&x<=8) px(x,y, R()<0.3 ? light : base); }); break;
+    case 'cluster': g.clearRect(0,0,16,16); all((x,y) => { const d = Math.abs(x-8)*2; if (y > d-2 && y > 3) px(x,y, x===8 ? light : base); }); break;
+    case 'glow': all((x,y) => { const e = Math.min(x,y,15-x,15-y); px(x,y, e<2 ? dark : (e===2 ? base : light)); }); break;
+    case 'liquid': all((x,y) => px(x,y, ((x+y*3)%7===0) ? light : R()<0.2 ? dark : base)); break;
+    case 'carpet': all((x,y) => px(x,y, R()<0.2 ? dark : R()<0.1 ? light : base)); break;
+    case 'trapdoor': all((x,y) => px(x,y, (x<2||x>13||y<2||y>13||y===7||y===8) ? dark : (x>=4&&x<=11&&y>=3&&y<=12&&(x===5||x===10)) ? '#00000000' : base)); break;
+    default: all((x,y) => noisy(x,y,0.15));
+  }
+  if (acc && /^#/.test(acc) && pat !== 'ore'){ for (let i=0;i<5;i++){ let x = Math.floor(R()*16), y = Math.floor(R()*16); for (let k=0;k<6;k++){ px(x,y,acc); x = (x + (R()<0.5?1:-1) + 16) % 16; y = (y + (R()<0.6?1:0)) % 16; } } }
+  if (acc === 'crack'){ let x = 3+Math.floor(R()*4), y = 0; while (y < 16){ px(x,y,'#2a2a2a'); y++; x += R()<0.4 ? (R()<0.5?-1:1) : 0; } }
+  return TEX[key] = c;
+}
+/* ---------- the viewer: the versions page's, with palette keys and textured blocks ---------- */
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const views = [];
+function makeViewer(setKey){
+  const set = SETS[setKey], host = document.getElementById(set.el), card = document.getElementById(set.card);
+  if (typeof THREE === 'undefined'){ host.innerHTML = '<p class="note" style="padding:16px">The 3D viewer needs three.js from cdnjs, which did not load.</p>'; return null; }
+  const canvas = document.createElement('canvas'); host.appendChild(canvas);
+  const top = document.createElement('div'); top.className = 'top'; host.appendChild(top);
+  const bar = document.createElement('div'); bar.className = 'bar'; host.appendChild(bar);
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio||1, 2));
+  const scene = new THREE.Scene(); scene.background = new THREE.Color('#0C0E12');
+  const cam = new THREE.PerspectiveCamera(38, 1, 0.5, 1200);
+  scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x2a2018, 0.9));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.7); sun.position.set(40,80,55); scene.add(sun);
+  const box = new THREE.BoxGeometry(1,1,1);
+  let meshes = [], earth = null, labels = [], cur = null;
+  const st = {pal:'A', design:'1', size:'M', i:0, cut:1, peel:99, ground:true, turn:!reduced, yaw:0.65, pitch:0.42, dist:115, labels:!matchMedia('(max-width: 700px)').matches, axis:'x'};
+  const caches = {}, mats = {};
+  function mat(id){ if (mats[id]) return mats[id]; const tx = new THREE.CanvasTexture(texture(id)); tx.magFilter = THREE.NearestFilter; tx.minFilter = THREE.NearestFilter;
+    const spec = BLOCKS[texOf(id)] || [], cut = CUT.has(spec[0]) || spec[0] === 'trapdoor', glow = spec[0] === 'glow' || id === 'lava' || id === 'redstone_wire';
+    return mats[id] = glow ? new THREE.MeshBasicMaterial({map:tx}) : new THREE.MeshLambertMaterial({map:tx, alphaTest:cut ? 0.5 : 0, transparent:false, side:cut ? THREE.DoubleSide : THREE.FrontSide}); }
+  const flat = {lit:new THREE.MeshLambertMaterial({color:0xffffff}), glow:new THREE.MeshBasicMaterial({color:0xffffff}), grass:new THREE.MeshLambertMaterial({color:0xffffff, transparent:true, opacity:0.16, depthWrite:false})};
+  function build(c){
+    if (caches[c.id]) return caches[c.id];
+    const b = new Builder(c.seed); b.open = false; b.trapSeed = 0; c.build(b);
+    let minX=999,maxX=-999,minZ=999,maxZ=-999,minY=0,maxY=0;
+    for (const e of b.v.values()){ minX=Math.min(minX,e.x);maxX=Math.max(maxX,e.x);minZ=Math.min(minZ,e.z);maxZ=Math.max(maxZ,e.z);minY=Math.min(minY,e.y);maxY=Math.max(maxY,e.y); }
+    const vox = [...b.v.values()], g0x = Math.min(-34,minX-4), g1x = Math.max(33,maxX+4), g0z = Math.min(-34,minZ-4), g1z = Math.max(33,maxZ+4);
+    for (let x=g0x; x<=g1x; x++) for (let z=g0z; z<=g1z; z++){ const k = b.key(x,-1,z); if (!b.v.has(k) && !b.air.has(k)) vox.push({x,y:-1,z,t:'grass',s:null}); }
+    return caches[c.id] = {vox, anchors:b.anchors.filter(a => a.cls !== 's'), size:[maxX-minX+1, maxZ-minZ+1], depth:-minY, height:maxY+1, g:[g0x,g1x,g0z,g1z], b:[minX,maxX,minZ,maxZ]};
+  }
+  function shade(x,y,z){ const h = Math.sin(x*12.9898+y*78.233+z*37.719)*43758.5453; return 0.9 + (h - Math.floor(h))*0.14; }
+  function show(keepView){
+    const i = set.concepts.findIndex(c => c.design===st.design && c.size===st.size); st.i = i;
+    const c = set.concepts[i], d = build(c); cur = d; st.axis = c.axis || 'x';
+    meshes.forEach(m => scene.remove(m)); meshes = [];
+    const groups = new Map(), uses = new Map();
+    for (const e of d.vox){
+      let g;
+      if (e.t === 'grass') g = 'flat:grass';
+      else { const id = blockFor(st.pal, e.t, e.s); if (id){ g = 'b:' + id; uses.set(id, (uses.get(id)||0) + 1); } else g = (K[e.t]||[])[1] ? 'flat:glow' : 'flat:lit'; }
+      if (!groups.has(g)) groups.set(g, []); groups.get(g).push(e); }
+    for (const [g, arr] of groups){ const m = new THREE.InstancedMesh(box, g.startsWith('b:') ? mat(g.slice(2)) : flat[g.slice(5)], arr.length);
+      m.userData = {vox:arr, flat:!g.startsWith('b:')}; m.renderOrder = g === 'flat:grass' ? 2 : 0; meshes.push(m); scene.add(m); }
+    if (earth) scene.remove(earth);
+    const [g0x,g1x,g0z,g1z] = d.g, ew = g1x-g0x+1, ed = g1z-g0z+1;
+    earth = new THREE.Mesh(new THREE.BoxGeometry(ew, d.depth+4, ed), new THREE.MeshLambertMaterial({color:0x5b4630, transparent:true, opacity:0.08, depthWrite:false}));
+    earth.userData = {cx:(g0x+g1x)/2, cz:(g0z+g1z)/2, w:ew, d:ed, lo:st.axis==='x'?g0x-0.5:g0z-0.5}; earth.position.set(earth.userData.cx, -1.5-(d.depth+4)/2, earth.userData.cz); earth.renderOrder = 1; scene.add(earth);
+    labels.forEach(l => l.el.remove()); labels = d.anchors.map(a => { const el = document.createElement('div'); el.className = 'lbl ' + a.cls; el.textContent = a.text; host.appendChild(el); return {a, el}; });
+    const [b0x,b1x,b0z,b1z] = d.b, lo = st.axis==='x' ? b0x : b0z, hi = st.axis==='x' ? b1x : b1z;
+    cutR.min = lo-1; cutR.max = hi+1; if (!keepView){ st.cut = (lo<0 && hi>0) ? 1 : Math.round((lo+hi)/2)+1; st.dist = Math.min(300, Math.max(70, Math.max(d.size[0], d.size[1], d.depth)*2)); }
+    cutR.value = st.cut; peelR.min = -d.depth-1; peelR.max = d.height+1; if (!keepView) st.peel = d.height+1; peelR.value = st.peel;
+    if (!keepView) st.yaw = st.axis==='x' ? 1.2 : 0.35;
+    aim(); apply(); renderCard(c, d, uses);
+    palKeys.forEach(k => k.setAttribute('aria-pressed', k.dataset.v===st.pal)); designKeys.forEach(k => k.setAttribute('aria-pressed', k.dataset.v===st.design)); sizeKeys.forEach(k => k.setAttribute('aria-pressed', k.dataset.v===st.size));
+    document.querySelectorAll('.board').forEach(el => el.classList.toggle('on', el.dataset.p === st.pal));
+  }
+  const m4 = new THREE.Matrix4(), col = new THREE.Color(), v3 = new THREE.Vector3(), target = new THREE.Vector3(0,-12,0);
+  function aim(){ const d = cur, [b0x,b1x,b0z,b1z] = d.b, cx = st.axis==='x' ? (b0x+Math.min(b1x,st.cut))/2 : (b0x+b1x)/2, cz = st.axis==='z' ? (b0z+Math.min(b1z,st.cut))/2 : (b0z+b1z)/2; target.set(cx, (d.height - d.depth)/2, cz); }
+  function apply(){
+    for (const m of meshes){ let n = 0;
+      for (const e of m.userData.vox){ if ((st.axis==='z' ? e.z : e.x) > st.cut || e.y > st.peel) continue; if (e.t==='grass' && !st.ground) continue;
+        const s = e.s; if (s){ m4.makeScale(s[0],s[1],s[2]); m4.setPosition(e.x+s[3], e.y+s[4], e.z+s[5]); } else m4.makeTranslation(e.x, e.y, e.z);
+        m.setMatrixAt(n, m4);
+        if (m.userData.flat){ col.set((K[e.t]||['#ff00ff'])[0]); if (!(K[e.t]||[])[1]) col.multiplyScalar(shade(e.x,e.y,e.z)); } else col.setScalar(shade(e.x,e.y,e.z));
+        m.setColorAt(n, col); n++; }
+      m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+    if (earth){ const u = earth.userData, full = st.axis==='x' ? u.w : u.d, hi = Math.min(st.cut+0.5, u.lo+full), f = Math.max(0.01,(hi-u.lo)/full), mid = (hi+u.lo)/2;
+      earth.visible = st.ground; earth.scale.set(st.axis==='x'?f:1, 1, st.axis==='z'?f:1); earth.position.x = st.axis==='x' ? mid : u.cx; earth.position.z = st.axis==='z' ? mid : u.cz; }
+  }
+  function renderCard(c, d, uses){
+    const P = PAL[st.pal], total = [...uses.values()].reduce((a,b) => a+b, 0), most = [...uses].sort((a,b) => b[1]-a[1]).slice(0,10);
+    card.innerHTML = '<h3>' + st.pal + ': ' + P.name + '</h3><p>' + P.text + '</p><p class="note">' + c.design + ': ' + c.name + ', ' + CDZ[c.size].word + (c.size==='S' ? ' (arena form)' : '') + '. ' + c.sizeText + '</p>'
+      + '<div class="stats"><div class="stat"><b>' + d.size[0] + ' × ' + d.size[1] + '</b><span>footprint, blocks</span></div><div class="stat"><b>' + d.depth + '</b><span>deepest, blocks down</span></div><div class="stat"><b>' + uses.size + '</b><span>kinds of block</span></div></div>'
+      + '<h3 style="margin-top:6px">The blocks most used here</h3><div class="uses" id="uses"></div>';
+    const u = card.querySelector('#uses');
+    for (const [id, n] of most){ const cv = document.createElement('canvas'); cv.width = cv.height = 16; cv.getContext('2d').drawImage(texture(id),0,0); u.appendChild(cv);
+      const nm = document.createElement('span'); nm.textContent = id.replace(/^bsp_core:/,'BSP-Core ').replace(/_/g,' '); u.appendChild(nm);
+      const pc = document.createElement('span'); pc.textContent = Math.round(n/total*100) + ' %'; u.appendChild(pc); }
+  }
+  const palKeys = Object.keys(PAL).map(pk => { const k = document.createElement('button'); k.className = 'key big'; k.textContent = pk; k.title = PAL[pk].name; k.dataset.v = pk; k.addEventListener('click', () => { st.pal = pk; show(true); }); top.appendChild(k); return k; });
+  { const gap = document.createElement('span'); gap.className = 'gap'; top.appendChild(gap); }
+  const designKeys = [...new Set(set.concepts.map(c => c.design))].map(dk => { const c = set.concepts.find(x => x.design===dk), k = document.createElement('button'); k.className = 'key big'; k.textContent = dk; k.title = c.name; k.dataset.v = dk; k.addEventListener('click', () => { st.design = dk; show(); }); top.appendChild(k); return k; });
+  { const gap = document.createElement('span'); gap.className = 'gap'; top.appendChild(gap); }
+  const sizeKeys = ['S','M','L'].map(sk => { const k = document.createElement('button'); k.className = 'key big'; k.textContent = sk; k.title = CDZ[sk].word + (sk==='S' ? ' (arena form)' : ''); k.dataset.v = sk; k.addEventListener('click', () => { st.size = sk; show(); }); top.appendChild(k); return k; });
+  function key(text, fn, pressed){ const k = document.createElement('button'); k.className = 'key'; k.textContent = text; if (pressed !== undefined) k.setAttribute('aria-pressed', pressed); k.addEventListener('click', () => fn(k)); bar.appendChild(k); return k; }
+  function slider(text, min, max, val, fn){ const w = document.createElement('label'); w.className = 'range'; w.textContent = text; const r = document.createElement('input'); r.type = 'range'; r.min = min; r.max = max; r.value = val; r.addEventListener('input', () => fn(+r.value)); w.appendChild(r); bar.appendChild(w); return r; }
+  const cutR = slider('CUT', -40, 40, 1, v => { st.cut = v; aim(); apply(); });
+  const peelR = slider('PEEL', -60, 30, 30, v => { st.peel = v; apply(); });
+  key('GROUND', k => { st.ground = !st.ground; k.setAttribute('aria-pressed', st.ground); apply(); }, true);
+  key('LABELS', k => { st.labels = !st.labels; k.setAttribute('aria-pressed', st.labels); }, st.labels);
+  key('TURN', k => { st.turn = !st.turn; k.setAttribute('aria-pressed', st.turn); }, st.turn);
+  key('+', () => { st.dist = Math.max(25, st.dist*0.85); }); key('−', () => { st.dist = Math.min(380, st.dist/0.85); });
+  let drag = null;
+  canvas.addEventListener('pointerdown', e => { drag = {x:e.clientX, y:e.clientY}; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => { if (!drag) return; st.yaw -= (e.clientX-drag.x)*0.008; st.pitch = Math.max(-0.2, Math.min(1.45, st.pitch + (e.clientY-drag.y)*0.006)); drag = {x:e.clientX, y:e.clientY}; });
+  canvas.addEventListener('pointerup', () => { drag = null; });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); st.dist = Math.max(25, Math.min(380, st.dist * (e.deltaY > 0 ? 1.08 : 0.92))); }, {passive:false});
+  let W = 0, H = 0;
+  const ro = new ResizeObserver(() => { W = host.clientWidth; H = host.clientHeight; renderer.setSize(W, H, false); cam.aspect = W/Math.max(1,H); cam.updateProjectionMatrix(); });
+  ro.observe(host);
+  let last = performance.now(), visible = true;
+  const io = new IntersectionObserver(es => { visible = es[0].isIntersecting; }); io.observe(host);
+  function frame(t){
+    const dt = Math.min(0.05,(t-last)/1000); last = t;
+    if (visible){
+      if (st.turn && !drag) st.yaw += dt*0.15;
+      cam.position.set(target.x + Math.sin(st.yaw)*Math.cos(st.pitch)*st.dist, target.y + Math.sin(st.pitch)*st.dist, target.z + Math.cos(st.yaw)*Math.cos(st.pitch)*st.dist);
+      cam.lookAt(target); renderer.render(scene, cam);
+      for (const l of labels){ const a = l.a; if (!st.labels || (st.axis==='z' ? a.z : a.x) > st.cut+2 || a.y > st.peel+2){ l.el.style.display = 'none'; continue; }
+        v3.set(a.x, a.y, a.z).project(cam); if (v3.z > 1){ l.el.style.display = 'none'; continue; }
+        l.el.style.display = ''; l.el.style.left = ((v3.x+1)/2*W) + 'px'; l.el.style.top = ((1-v3.y)/2*H) + 'px'; }
+    }
+    requestAnimationFrame(frame);
+  }
+  show(); requestAnimationFrame(frame);
+  return { pick(p){ st.pal = p; show(true); } };
+}
+/* ---------- the swatch boards ---------- */
+function boards(view){
+  const host = document.getElementById('b-cd');
+  for (const p of Object.keys(PAL)){
+    const P = PAL[p], el = document.createElement('div'); el.className = 'board'; el.dataset.p = p;
+    const h = document.createElement('h3'), btn = document.createElement('button'); btn.textContent = p + ': ' + P.name; btn.addEventListener('click', () => { if (view) view.pick(p); document.getElementById('deep').scrollIntoView({behavior: reduced ? 'auto' : 'smooth'}); }); h.appendChild(btn); el.appendChild(h);
+    const t = document.createElement('p'); t.className = 'note'; t.textContent = P.short; el.appendChild(t);
+    for (const [name, kinds] of GROUPS){
+      const g = document.createElement('div'); g.className = 'grp'; g.textContent = name; el.appendChild(g);
+      const sws = document.createElement('div'); sws.className = 'sws'; el.appendChild(sws);
+      const seen = new Set();
+      for (const k of kinds){ const d = P.dress[k], ids = typeof d === 'string' ? [d] : [...new Set(Object.values(d))];
+        for (const id of ids){ if (seen.has(id)) continue; seen.add(id);
+          const sw = document.createElement('div'); sw.className = 'sw'; const cv = document.createElement('canvas'); cv.width = cv.height = 16; cv.getContext('2d').drawImage(texture(id),0,0); sw.appendChild(cv);
+          const tx = document.createElement('div'); tx.textContent = id.replace(/^bsp_core:/,'BSP-Core ').replace(/_/g,' '); const sm = document.createElement('small'); sm.textContent = k; tx.appendChild(sm); sw.appendChild(tx); sws.appendChild(sw); } } }
+    host.appendChild(el);
+  }
+}
+const view = makeViewer('cd');
+boards(view);
+document.querySelectorAll('.board').forEach(el => el.classList.toggle('on', el.dataset.p === 'A'));
+}
+</script>
+</body>
+</html>

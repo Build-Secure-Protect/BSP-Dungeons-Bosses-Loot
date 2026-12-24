@@ -1,0 +1,1434 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "face": "floor",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/end_stone_plate"
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "south",
+        "ways": "three"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_three"
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "south",
+        "ways": "two"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_two"
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "south",
+        "ways": "pull"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_pull"
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "south",
+        "notch": "left",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_left_lit"
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "south",
+        "notch": "left",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_left_solved"
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "south",
+        "notch": "both",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_both_lit"
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "south",
+        "notch": "both",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_both_solved"
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "south",
+        "notch": "right",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_right_lit"
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "south",
+        "notch": "right",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_right_solved"
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/end_stone_plate",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "west",
+        "ways": "three"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_three",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "west",
+        "ways": "two"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_two",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "west",
+        "ways": "pull"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_pull",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "west",
+        "notch": "left",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_left_lit",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "west",
+        "notch": "left",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_left_solved",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "west",
+        "notch": "both",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_both_lit",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "west",
+        "notch": "both",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_both_solved",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "west",
+        "notch": "right",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_right_lit",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "west",
+        "notch": "right",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_right_solved",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/end_stone_plate",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "north",
+        "ways": "three"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_three",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "north",
+        "ways": "two"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_two",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "north",
+        "ways": "pull"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_pull",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "north",
+        "notch": "left",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_left_lit",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "north",
+        "notch": "left",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_left_solved",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "north",
+        "notch": "both",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_both_lit",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "north",
+        "notch": "both",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_both_solved",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "north",
+        "notch": "right",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_right_lit",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "north",
+        "notch": "right",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_right_solved",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/end_stone_plate",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "east",
+        "ways": "three"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_three",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "east",
+        "ways": "two"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_two",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "east",
+        "ways": "pull"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_pull",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "east",
+        "notch": "left",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_left_lit",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "east",
+        "notch": "left",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_left_solved",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "east",
+        "notch": "both",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_both_lit",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "east",
+        "notch": "both",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_both_solved",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "east",
+        "notch": "right",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_right_lit",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "east",
+        "notch": "right",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_right_solved",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/end_stone_plate",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "south",
+        "ways": "three"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_three",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "south",
+        "ways": "two"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_two",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "south",
+        "ways": "pull"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_pull",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "south",
+        "notch": "left",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_left_lit",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "south",
+        "notch": "left",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_left_solved",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "south",
+        "notch": "both",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_both_lit",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "south",
+        "notch": "both",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_both_solved",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "south",
+        "notch": "right",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_right_lit",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "south",
+        "notch": "right",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_right_solved",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/end_stone_plate",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "west",
+        "ways": "three"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_three",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "west",
+        "ways": "two"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_two",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "west",
+        "ways": "pull"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_pull",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "west",
+        "notch": "left",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_left_lit",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "west",
+        "notch": "left",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_left_solved",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "west",
+        "notch": "both",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_both_lit",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "west",
+        "notch": "both",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_both_solved",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "west",
+        "notch": "right",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_right_lit",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "west",
+        "notch": "right",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_right_solved",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/end_stone_plate",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "north",
+        "ways": "three"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_three",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "north",
+        "ways": "two"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_two",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "north",
+        "ways": "pull"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_pull",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "north",
+        "notch": "left",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_left_lit",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "north",
+        "notch": "left",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_left_solved",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "north",
+        "notch": "both",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_both_lit",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "north",
+        "notch": "both",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_both_solved",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "north",
+        "notch": "right",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_right_lit",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "north",
+        "notch": "right",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_right_solved",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/end_stone_plate",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "east",
+        "ways": "three"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_three",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "east",
+        "ways": "two"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_two",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "east",
+        "ways": "pull"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_pull",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "east",
+        "notch": "left",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_left_lit",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "east",
+        "notch": "left",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_left_solved",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "east",
+        "notch": "both",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_both_lit",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "east",
+        "notch": "both",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_both_solved",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "east",
+        "notch": "right",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_right_lit",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "east",
+        "notch": "right",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_right_solved",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/end_stone_plate",
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "south",
+        "ways": "three"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_three",
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "south",
+        "ways": "two"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_two",
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "south",
+        "ways": "pull"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_pull",
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "south",
+        "notch": "left",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_left_lit",
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "south",
+        "notch": "left",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_left_solved",
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "south",
+        "notch": "both",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_both_lit",
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "south",
+        "notch": "both",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_both_solved",
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "south",
+        "notch": "right",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_right_lit",
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "south",
+        "notch": "right",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_right_solved",
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/end_stone_plate",
+        "x": 180,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "west",
+        "ways": "three"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_three",
+        "x": 180,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "west",
+        "ways": "two"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_two",
+        "x": 180,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "west",
+        "ways": "pull"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_pull",
+        "x": 180,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "west",
+        "notch": "left",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_left_lit",
+        "x": 180,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "west",
+        "notch": "left",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_left_solved",
+        "x": 180,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "west",
+        "notch": "both",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_both_lit",
+        "x": 180,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "west",
+        "notch": "both",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_both_solved",
+        "x": 180,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "west",
+        "notch": "right",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_right_lit",
+        "x": 180,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "west",
+        "notch": "right",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_right_solved",
+        "x": 180,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/end_stone_plate",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "north",
+        "ways": "three"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_three",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "north",
+        "ways": "two"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_two",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "north",
+        "ways": "pull"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_pull",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "north",
+        "notch": "left",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_left_lit",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "north",
+        "notch": "left",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_left_solved",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "north",
+        "notch": "both",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_both_lit",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "north",
+        "notch": "both",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_both_solved",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "north",
+        "notch": "right",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_right_lit",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "north",
+        "notch": "right",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_right_solved",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/end_stone_plate",
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "east",
+        "ways": "three"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_three",
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "east",
+        "ways": "two"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_two",
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "east",
+        "ways": "pull"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/cups_pull",
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "east",
+        "notch": "left",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_left_lit",
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "east",
+        "notch": "left",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_left_solved",
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "east",
+        "notch": "both",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_both_lit",
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "east",
+        "notch": "both",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_both_solved",
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "east",
+        "notch": "right",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_right_lit",
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "east",
+        "notch": "right",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/puzzle_lever/pip_right_solved",
+        "x": 180,
+        "y": 90
+      }
+    }
+  ]
+}

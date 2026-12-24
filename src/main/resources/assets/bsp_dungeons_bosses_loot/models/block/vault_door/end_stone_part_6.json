@@ -1,0 +1,8 @@
+{
+  "parent": "bsp_dungeons_bosses_loot:block/vault_door/part_6",
+  "textures": {
+    "stone": "bsp_dungeons_bosses_loot:block/vault_door/end_stone_stone",
+    "dark": "bsp_dungeons_bosses_loot:block/vault_door/end_stone_dark",
+    "bronze": "bsp_dungeons_bosses_loot:block/vault_door/bronze"
+  }
+}

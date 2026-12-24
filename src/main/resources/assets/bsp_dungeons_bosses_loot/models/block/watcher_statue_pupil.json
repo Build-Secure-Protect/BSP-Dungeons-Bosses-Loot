@@ -1,0 +1,85 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "stone": "bsp_dungeons_bosses_loot:block/watcher_statue_stone",
+    "feathers": "bsp_dungeons_bosses_loot:block/watcher_statue_feathers",
+    "wing": "bsp_dungeons_bosses_loot:block/watcher_statue_wing",
+    "band": "bsp_dungeons_bosses_loot:block/watcher_statue_band",
+    "perch": "bsp_dungeons_bosses_loot:block/watcher_statue_perch",
+    "perch_top": "bsp_dungeons_bosses_loot:block/watcher_statue_perch_top",
+    "rim": "bsp_dungeons_bosses_loot:block/watcher_statue_rim",
+    "face": "bsp_dungeons_bosses_loot:block/watcher_statue_face",
+    "bronze": "bsp_dungeons_bosses_loot:block/watcher_statue_bronze",
+    "gold": "bsp_dungeons_bosses_loot:block/watcher_statue_gold",
+    "lens": "bsp_dungeons_bosses_loot:block/watcher_statue_lens",
+    "pupil": "bsp_dungeons_bosses_loot:block/watcher_statue_pupil",
+    "glow": "bsp_dungeons_bosses_loot:block/watcher_statue_glow",
+    "particle": "bsp_dungeons_bosses_loot:block/watcher_statue_stone"
+  },
+  "elements": [
+    {
+      "from": [
+        7.4,
+        24.4,
+        2.55
+      ],
+      "to": [
+        8.6,
+        25.6,
+        2.95
+      ],
+      "faces": {
+        "west": {
+          "texture": "#pupil",
+          "uv": [
+            2.55,
+            0.0,
+            2.95,
+            1.2
+          ]
+        },
+        "east": {
+          "texture": "#pupil",
+          "uv": [
+            13.05,
+            0.0,
+            13.45,
+            1.2
+          ]
+        },
+        "down": {
+          "texture": "#pupil",
+          "uv": [
+            7.4,
+            13.05,
+            8.6,
+            13.45
+          ]
+        },
+        "up": {
+          "texture": "#pupil",
+          "uv": [
+            7.4,
+            2.55,
+            8.6,
+            2.95
+          ]
+        },
+        "north": {
+          "texture": "#pupil",
+          "uv": [
+            7.4,
+            0.0,
+            8.6,
+            1.2
+          ]
+        }
+      },
+      "shade": false,
+      "forge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    }
+  ]
+}

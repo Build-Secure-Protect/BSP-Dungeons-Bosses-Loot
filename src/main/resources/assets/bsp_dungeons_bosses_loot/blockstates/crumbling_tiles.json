@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "broken=false,cracks=0": {
+      "model": "bsp_dungeons_bosses_loot:block/crumbling_tiles_0"
+    },
+    "broken=false,cracks=1": {
+      "model": "bsp_dungeons_bosses_loot:block/crumbling_tiles_1"
+    },
+    "broken=false,cracks=2": {
+      "model": "bsp_dungeons_bosses_loot:block/crumbling_tiles_2"
+    },
+    "broken=false,cracks=3": {
+      "model": "bsp_dungeons_bosses_loot:block/crumbling_tiles_3"
+    },
+    "broken=true": {
+      "model": "bsp_dungeons_bosses_loot:block/crumbling_tiles_3"
+    }
+  }
+}

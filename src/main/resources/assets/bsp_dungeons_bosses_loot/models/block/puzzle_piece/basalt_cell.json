@@ -1,0 +1,148 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "stone": "bsp_dungeons_bosses_loot:block/vault_door/basalt_stone",
+    "dark": "bsp_dungeons_bosses_loot:block/vault_door/basalt_dark",
+    "bronze": "bsp_dungeons_bosses_loot:block/vault_door/bronze",
+    "accent": "bsp_dungeons_bosses_loot:block/boss_altar/basalt_accent",
+    "particle": "bsp_dungeons_bosses_loot:block/vault_door/basalt_stone"
+  },
+  "elements": [
+    {
+      "from": [
+        6.72,
+        0.96,
+        6.72
+      ],
+      "to": [
+        9.28,
+        2.56,
+        9.28
+      ],
+      "faces": {
+        "west": {
+          "texture": "#accent",
+          "uv": [
+            0,
+            0,
+            2.56,
+            1.6
+          ]
+        },
+        "east": {
+          "texture": "#accent",
+          "uv": [
+            0,
+            0,
+            2.56,
+            1.6
+          ]
+        },
+        "down": {
+          "texture": "#accent",
+          "uv": [
+            0,
+            0,
+            2.56,
+            2.56
+          ]
+        },
+        "up": {
+          "texture": "#accent",
+          "uv": [
+            0,
+            0,
+            2.56,
+            2.56
+          ]
+        },
+        "north": {
+          "texture": "#accent",
+          "uv": [
+            0,
+            0,
+            2.56,
+            1.6
+          ]
+        },
+        "south": {
+          "texture": "#accent",
+          "uv": [
+            0,
+            0,
+            2.56,
+            1.6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6.88,
+        2.56,
+        6.88
+      ],
+      "to": [
+        9.12,
+        2.88,
+        9.12
+      ],
+      "faces": {
+        "west": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            0,
+            2.24,
+            0.32
+          ]
+        },
+        "east": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            0,
+            2.24,
+            0.32
+          ]
+        },
+        "down": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            0,
+            2.24,
+            2.24
+          ]
+        },
+        "up": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            0,
+            2.24,
+            2.24
+          ]
+        },
+        "north": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            0,
+            2.24,
+            0.32
+          ]
+        },
+        "south": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            0,
+            2.24,
+            0.32
+          ]
+        }
+      }
+    }
+  ]
+}

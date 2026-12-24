@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "pressed=false": {
+      "model": "bsp_dungeons_bosses_loot:block/sealing_plate"
+    },
+    "pressed=true": {
+      "model": "bsp_dungeons_bosses_loot:block/sealing_plate_pressed"
+    }
+  }
+}

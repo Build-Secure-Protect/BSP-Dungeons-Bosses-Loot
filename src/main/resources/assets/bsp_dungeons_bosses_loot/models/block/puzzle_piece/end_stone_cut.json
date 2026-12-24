@@ -1,0 +1,80 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "stone": "bsp_dungeons_bosses_loot:block/vault_door/end_stone_stone",
+    "dark": "bsp_dungeons_bosses_loot:block/vault_door/end_stone_dark",
+    "bronze": "bsp_dungeons_bosses_loot:block/vault_door/bronze",
+    "accent": "bsp_dungeons_bosses_loot:block/boss_altar/end_stone_accent",
+    "particle": "bsp_dungeons_bosses_loot:block/vault_door/end_stone_dark"
+  },
+  "elements": [
+    {
+      "from": [
+        2.24,
+        0,
+        2.24
+      ],
+      "to": [
+        13.76,
+        0.96,
+        13.76
+      ],
+      "faces": {
+        "west": {
+          "texture": "#dark",
+          "uv": [
+            0,
+            0,
+            11.52,
+            0.96
+          ]
+        },
+        "east": {
+          "texture": "#dark",
+          "uv": [
+            0,
+            0,
+            11.52,
+            0.96
+          ]
+        },
+        "down": {
+          "texture": "#dark",
+          "uv": [
+            0,
+            0,
+            11.52,
+            11.52
+          ]
+        },
+        "up": {
+          "texture": "#dark",
+          "uv": [
+            0,
+            0,
+            11.52,
+            11.52
+          ]
+        },
+        "north": {
+          "texture": "#dark",
+          "uv": [
+            0,
+            0,
+            11.52,
+            0.96
+          ]
+        },
+        "south": {
+          "texture": "#dark",
+          "uv": [
+            0,
+            0,
+            11.52,
+            0.96
+          ]
+        }
+      }
+    }
+  ]
+}

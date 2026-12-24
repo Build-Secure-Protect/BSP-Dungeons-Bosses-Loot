@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The fitting stones: three ways a stone sits in the socket</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a designer's board for one puzzle, the Carvers' Deep fitting stones, three looks for a cut stone set in the gate's socket
+   IDEA the Puzzle Piece as built (look A, carved stone) on its sill, and three ways it can stand in a socket of sixteen wall Marked Tiles
+   PICTURE one three.js viewer: the puzzle in a Carvers' Deep corridor, the socket and stones alone on the bench, or worked by hand (TRY IT), with the rule's plan beside it
+   COLOUR BSP dark board: ground #0F1115, panels #10151C, slots #0C0E12; teal player things, gold solved puzzles, red refusals, violet seals
+   TYPE Silkscreen for labels and keys, IBM Plex Sans for text
+   LAYOUT title band and a jump row; the viewer and the rule's plan left with its card right (stacked under 900px); how it answers; what is new; picks */
+:root{color-scheme:dark;--bg:#0F1115;--panel:#10151C;--slot:#0C0E12;--dim:#2A2F3A;--muted:#9AA3B5;--ink:#E6E9F0;--teal:#19D3B0;--violet:#B58CFF;--gold:#FFD23A;--red:#FF6B5C}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.6vw,44px) max(4vw,16px)}
+h1{font:400 clamp(30px,4.4vw,46px)/1.05 Silkscreen,monospace;margin:0 0 10px;text-wrap:balance}
+h2{font:400 clamp(22px,2.8vw,30px)/1.1 Silkscreen,monospace;margin:0 0 6px;text-wrap:balance}
+h3{font:400 17px/1.2 Silkscreen,monospace;margin:0 0 4px}
+p{margin:0 0 10px;max-width:72ch}
+.lede{color:var(--muted);max-width:82ch}
+.note{color:var(--muted);font-size:14px}
+.wrap{max-width:1240px;margin:0 auto}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.jump a{font:400 12px/1 Silkscreen,monospace;color:var(--ink);text-decoration:none;background:var(--panel);border:1px solid var(--dim);padding:10px 10px;min-height:36px;display:inline-flex;align-items:center}
+.jump a:hover{border-color:var(--muted)}.jump a:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.tag{display:inline-block;font:400 11px/1 Silkscreen,monospace;padding:4px 6px;border:1px solid var(--dim);vertical-align:3px;margin-left:8px;color:var(--muted)}
+.tag.every{color:var(--teal);border-color:#1d5249}
+.dg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.dg{grid-template-columns:minmax(0,1fr)}}
+.lc{display:flex;flex-direction:column;gap:12px}
+.view{position:relative;background:var(--slot);border:1px solid var(--dim);height:clamp(460px,66vh,620px);overflow:hidden}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.view.try canvas{cursor:pointer}
+.lbl{position:absolute;transform:translate(-50%,-100%);font:400 11px/1 Silkscreen,monospace;color:var(--ink);background:rgba(12,14,18,.82);border:1px solid var(--dim);padding:3px 5px;white-space:nowrap;pointer-events:none}
+.lbl.s{border-color:var(--violet);color:#e2d2ff}.lbl.e{border-color:var(--teal)}.lbl.p{border-color:var(--gold)}.lbl.r{border-color:var(--red);color:#ffc7bf}
+.top{position:absolute;left:8px;top:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px}
+.top .gap{width:8px}
+.bar{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}
+.beat{font:600 13px/1.35 "IBM Plex Sans",sans-serif;color:var(--ink);background:rgba(12,14,18,.86);border:1px solid var(--dim);padding:6px 8px;min-height:2.9em}
+.beat b{font:400 11px/1 Silkscreen,monospace;color:var(--gold);margin-right:6px}
+.beat.ok{border-color:#6b5a1a}.beat.bad{border-color:#6b2c26}
+.tl{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--dim);padding:0 8px;min-height:36px;font:400 12px Silkscreen,monospace}
+.tl input{flex:1;accent-color:var(--teal);min-height:28px}
+.key{font:400 13px/1 Silkscreen,monospace;background:var(--panel);color:var(--ink);border:1px solid var(--dim);min-height:36px;min-width:36px;padding:0 10px;cursor:pointer}
+.key:hover{border-color:var(--muted)}.key:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.key[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}
+.key[hidden]{display:none}
+.rv{background:var(--panel);border:1px solid var(--dim);padding:10px 12px;display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:12px;align-items:center}
+@media(max-width:700px){.rv{grid-template-columns:minmax(0,1fr)}}
+.rv canvas{width:100%;aspect-ratio:2/1;image-rendering:pixelated;background:var(--slot);border:1px solid var(--dim);display:block;cursor:pointer}
+.rv h3{font-size:13px;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--dim);padding:16px;display:flex;flex-direction:column;gap:10px}
+.card ul{margin:0;padding-left:18px}.card li{margin:2px 0}
+.card table,.pt{border-collapse:collapse;width:100%;font-size:14px}
+.card td,.card th,.pt td,.pt th{border-top:1px solid var(--dim);padding:5px 8px 5px 0;vertical-align:top;text-align:left}
+.card th,.pt th{font:400 11px/1.3 Silkscreen,monospace;color:var(--muted);border-top:0}
+.how{font:400 11px/1.3 Silkscreen,monospace;white-space:nowrap}
+.how.model{color:var(--muted)}.how.renderer{color:var(--violet)}.how.anim{color:var(--teal)}.how.fx{color:var(--gold)}.how.rule{color:var(--red)}
+.eg{font:400 10px/1 Silkscreen,monospace;color:var(--gold);border:1px solid #5a4c1a;padding:2px 4px;margin-left:6px;vertical-align:2px}
+.sw{display:inline-block;width:11px;height:11px;margin-right:5px;vertical-align:-1px;border:1px solid #000}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.steps ol{margin:0;padding-left:20px}.steps li{margin:3px 0}
+code{font-size:14px;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="band wrap">
+  <h1>The fitting stones: three ways a stone sits in the socket</h1>
+  <p class="lede">The Carvers' Deep puzzle carPE, before its rule is built. A socket of sixteen wall Marked Tiles is cut in the gate, a few cells left as rock; three or four cut stones (the Puzzle Piece as built, look A) lie on a sill, each turned some way. Lift a stone, turn it in your hand, and set it in the socket; fill every open cell and the seal breaks. A stone is one block, but it fills three to six cells of the socket, so how it shows in the wall is new: look A draws it at full size as carved blocks, look B stands the small stone upright on its first cell and lights the tiles it fills, look C lays it flush as an inlay with glowing seams. IN PLACE plays a solve, BLOCK ALONE shows the socket on the bench, TRY IT lets you work it by hand.</p>
+  <nav class="jump" aria-label="Sections">
+    <a href="#fitting">The fitting stones</a><a href="#answers">How it answers</a><a href="#new">What is new</a><a href="#picks">Your picks</a>
+  </nav>
+</header>
+<main id="blocks"></main>
+
+<section class="band wrap" id="answers">
+  <h2>How the socket answers a player</h2>
+  <p class="lede">The stones and tiles know nothing of the answer: each hand is told to the puzzle's rule, which moves the stone and lights the tiles. The socket and the stones are cut again from the seal's seed at every return of the boss, so a copy's answer is never the last one's.</p>
+  <div class="steps">
+    <div class="card"><h3>Lift</h3><ol class="note"><li>A hand on a stone on the sill lifts it: it rises and glows teal.</li><li>One stone per player, one player per stone; the lift ends after 10 s or 8 blocks away.</li></ol></div>
+    <div class="card"><h3>Turn</h3><ol class="note"><li>A hand on the stone you hold turns it a quarter, clockwise as you look down at it, and starts its 10 s again.</li><li>A sneaking hand sets it down where it lies.</li></ol></div>
+    <div class="card"><h3>Set</h3><ol class="note"><li>A hand on a tile of the socket sets the stone so it covers that tile, its first cell there if it fits, else its next cell, and so on.</li><li>If no way fits (off the socket, on rock, on another stone), the tile glows red: "The stone will not sit there."</li></ol></div>
+    <div class="card"><h3>Take out, and solve</h3><ol class="note"><li>A hand on a stone in the socket, or on a tile it fills, sends it back to the sill.</li><li>Every open cell filled solves it: the filled cells gold, the chime, the seal broken until the keeper returns.</li></ol></div>
+  </div>
+</section>
+
+<section class="band wrap" id="new">
+  <h2>What is new, and what is not</h2>
+  <div class="picks">
+    <div class="card"><h3>No new block</h3><p class="note">The socket is sixteen Marked Tiles as built; the stones are Puzzle Pieces as built (kind cut, 4 by 4 cells, the turn). On the sill and in flight a stone looks exactly as it does now.</p></div>
+    <div class="card"><h3>One new look</h3><p class="note">Only the stone in the socket is drawn anew (A, B or C here). The piece learns which wall it stands against (one new block state, set by the rule), so the renderer can stand it up.</p></div>
+    <div class="card"><h3>The tiles</h3><p class="note">Rock cells dim, the open cells pale (the hole to fill), filled cells teal (seen round or through the stone), all gold when solved; a refused tile red for a second.</p></div>
+  </div>
+</section>
+
+<section class="band wrap" id="picks">
+  <h2>Your picks</h2>
+  <p class="note">Answer the questions FS1 to FS9 in chat by number; anything left out takes its default. FS1 is the look (A, B or C here, or a floor socket with no new look). The puzzle, its numbers and the roll on this page are one example; the rule rolls a new socket and new stones per copy and per return.</p>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+
+/* ---------- the stand-in kinds the dungeon pages draw for these pieces ---------- */
+const K = { plinth:['#a8a69b'], mirror:['#cfe9ff',1], lev:['#c4c7cc'], cutst:['#c2bba6'], gild:['#8f7633'], water:['#3a6fb0'], tile:['#3fd9bb',1], glyph:['#7ff0d8',1] };
+
+/* ---------- seeded random ---------- */
+function rng(seed){ let s = seed % 2147483647; if (s <= 0) s += 2147483646; return () => (s = s * 16807 % 2147483647) / 2147483647; }
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TAU = Math.PI * 2;
+
+/* ---------- timing helpers for the loops ---------- */
+const clamp = (v,a,b) => v<a ? a : v>b ? b : v;
+const ramp = (t,a,b) => clamp((t-a)/(b-a),0,1);
+const sm = (t,a,b) => { const u = ramp(t,a,b); return u*u*(3-2*u); };
+const pulse = (t,a,b,c,d) => Math.min(sm(t,a,b), 1-sm(t,c,d));
+const lerp = (a,b,u) => a + (b-a)*u;
+const wrapA = a => { while (a>Math.PI) a -= TAU; while (a<-Math.PI) a += TAU; return a; };
+/* a walk along keys [[t,x,z],...]: position, heading and whether moving */
+function track(keys, t){
+  if (t <= keys[0][0]) return {x:keys[0][1], z:keys[0][2], dx:1, dz:0, moving:false, speed:0};
+  for (let i=1;i<keys.length;i++){ const a = keys[i-1], b = keys[i];
+    if (t <= b[0]){ const u = (t-a[0])/(b[0]-a[0]||1), dx = b[1]-a[1], dz = b[2]-a[2], d = Math.hypot(dx,dz);
+      return {x:lerp(a[1],b[1],u), z:lerp(a[2],b[2],u), dx:d?dx/d:1, dz:d?dz/d:0, moving:d>0.001, speed:d/(b[0]-a[0]||1)}; } }
+  const l = keys[keys.length-1]; return {x:l[1], z:l[2], dx:1, dz:0, moving:false, speed:0};
+}
+/* the heading a figure faces; kept when it stops */
+function heading(keys, t){ let h = {dx:1,dz:0}; for (let i=1;i<keys.length;i++){ const a = keys[i-1], b = keys[i]; if (keys[i-1][0] > t) break;
+  const dx = b[1]-a[1], dz = b[2]-a[2], d = Math.hypot(dx,dz); if (d>0.001) h = {dx:dx/d, dz:dz/d}; } return h; }
+
+/* ---------- materials and pixel textures (16 px a block, as the game draws them) ---------- */
+function M(c,o){ o = o||{};
+  const m = new THREE.MeshStandardMaterial({color:new THREE.Color(c), roughness:o.r!=null?o.r:0.88, metalness:o.m||0, flatShading:!!o.f});
+  if (o.e){ m.emissive = new THREE.Color(o.ec||c); m.emissiveIntensity = o.e; }
+  if (o.op!=null){ m.transparent = true; m.opacity = o.op; m.depthWrite = !!o.dw; }
+  if (o.ds) m.side = THREE.DoubleSide;
+  if (o.map) m.map = o.map;
+  return m; }
+function GLOW(c,op){ const m = new THREE.MeshBasicMaterial({color:new THREE.Color(c), transparent:true, opacity:op==null?0.6:op, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide}); return m; }
+const TEX = {};
+function hexRGB(h){ const n = parseInt(h.slice(1),16); return [(n>>16)&255,(n>>8)&255,n&255]; }
+
+/* ---------- stone variants (NB11): the setting's blocks and the new blocks' stone ---------- */
+const PALS = [
+  {key:'TEMPLE', name:'temple stone', wall:['brick','mossy','cracked'], floor:'tile', under:'stone', deep:'deep', carve:'#b3ad9c', dark:'#6e695e', accent:'#cfc9b5', mos:['#4a5274','#5d4e8a','#3e6478','#6b5a9a','#2e3a58','#857a5e']},
+  {key:'BLACKSTONE', name:'blackstone (the Kiln)', wall:['bbrick','bbrick','bbrickc'], floor:'btile', under:'bstone', deep:'bstone', carve:'#5f5868', dark:'#2a252f', accent:'#b08f3e', mos:['#3d3742','#8f7633','#5d5766','#6e2c2c','#2b272f','#b5481d']},
+  {key:'BASALT', name:'basalt and bone (the Ossuary)', wall:['basalt','basalt','bone'], floor:'bonetile', under:'basalt', deep:'basalt', carve:'#77767d', dark:'#3a393f', accent:'#ddd6bd', mos:['#d6cfb6','#4d4b53','#2b6e6a','#8a8478','#3f332b','#a7a196']},
+  {key:'END STONE', name:'end stone (the Sanctum)', wall:['endbr','endbr','endst'], floor:'purp', under:'endst', deep:'obsid', carve:'#e3dea9', dark:'#9d976a', accent:'#b98fc0', mos:['#a679a6','#d9d5a0','#1d1630','#6a2fc0','#b994b9','#cfca8f']}
+];
+let PAL = PALS[0];
+
+function shade(h,d){ const [R,G,B] = hexRGB(h); const f = v => clamp(v+d,0,255)|0; return '#'+[f(R),f(G),f(B)].map(v => v.toString(16).padStart(2,'0')).join(''); }
+const BRICKY = new Set(['brick','mossy','cracked','bbrick','bbrickc','endbr','basalt']);
+const TILEY = new Set(['tile','btile','bonetile','purp']);
+function tex(kind){
+  if (TEX[kind]) return TEX[kind];
+  const c = document.createElement('canvas'); c.width = 16; c.height = 16; const g = c.getContext('2d');
+  let seed = 7; for (const ch of kind) seed = (seed*31 + ch.charCodeAt(0)) % 99991; const r = rng(seed);
+  const px = (x,y,h,j) => { const [R,G,B] = hexRGB(h), d = (r()-0.5)*(j==null?26:j); g.fillStyle = `rgb(${clamp(R+d,0,255)|0},${clamp(G+d,0,255)|0},${clamp(B+d,0,255)|0})`; g.fillRect(x,y,1,1); };
+  const base = {brick:'#7a7c82', mossy:'#74776f', cracked:'#6e7076', tile:'#44454c', stone:'#717278', deep:'#4b4c53', sand:'#d9c48e',
+    gravel:'#7f7a72', wood:'#6b4a2b', rough:'#8f8b7d', dark:'#2e2c33', bronze:'#9a6b33', iron:'#a4a8ae', obsid:'#1d1828', soil:'#5a4430',
+    grain:'#dedcd6', bbrick:'#3d3742', bbrickc:'#332e38', btile:'#2f2a35', bstone:'#2b272f', basalt:'#55565c', bone:'#d6cfb6', bonetile:'#bdb59c',
+    endbr:'#cfca8f', endst:'#d9d5a0', purp:'#a679a6'}[kind] || '#777777';
+  for (let y=0;y<16;y++) for (let x=0;x<16;x++) px(x,y,base, kind==='sand'?30:kind==='gravel'?60:kind==='grain'?18:24);
+  if (BRICKY.has(kind)){ const mo = shade(base,-34), hi = shade(base,14);
+    for (let x=0;x<16;x++){ px(x,0,mo,10); px(x,8,mo,10); }
+    for (let y=1;y<8;y++){ px(0,y,mo,10); } for (let y=9;y<16;y++){ px(8,y,mo,10); }
+    for (let x=1;x<16;x++){ px(x,1,hi,10); px(x,9,hi,10); } }
+  if (kind==='mossy') for (let i=0;i<34;i++){ const x = (r()*16)|0, y = (r()*16)|0; px(x,y,'#4f6b3c',30); if (r()<0.6) px(clamp(x+1,0,15),y,'#5f7c45',30); }
+  if (kind==='cracked' || kind==='bbrickc'){ let x = 3, y = 2; for (let i=0;i<14;i++){ px(x,y,shade(base,-40),8); x = clamp(x+((r()*3)|0)-1+ (i%2),0,15); y = clamp(y+1,0,15); } }
+  if (kind==='bone'){ for (let y=0;y<16;y+=4) for (let x=0;x<16;x++) px(x,y,'#b9b29a',10); }
+  if (TILEY.has(kind)){ const mo = shade(base,-26); for (let i=0;i<16;i++){ px(i,0,mo,8); px(i,8,mo,8); px(0,i,mo,8); px(8,i,mo,8); } }
+  if (kind==='wood'){ for (let x=0;x<16;x++){ px(x,4,'#4f3720',10); px(x,9,'#4f3720',10); px(x,14,'#4f3720',10); } }
+  if (kind==='obsid'){ for (let i=0;i<10;i++) px((r()*16)|0,(r()*16)|0,'#4a2f7a',20); }
+  const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter;
+  return TEX[kind] = t; }
+
+/* ---------- shape helpers: each adds a mesh to g and returns it ---------- */
+function place(o,g,x,y,z,rx,ry,rz){ o.position.set(x||0,y||0,z||0); if (rx||ry||rz) o.rotation.set(rx||0,ry||0,rz||0); g.add(o); return o; }
+const bx = (g,m,w,h,d,x,y,z,rx,ry,rz) => place(new THREE.Mesh(new THREE.BoxGeometry(w,h,d), m), g,x,y,z,rx,ry,rz);
+const cy = (g,m,rt,rb,h,x,y,z,seg,rx,ry,rz) => place(new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||16), m), g,x,y,z,rx,ry,rz);
+const co = (g,m,r,h,x,y,z,seg,rx,ry,rz) => place(new THREE.Mesh(new THREE.ConeGeometry(r,h,seg||12), m), g,x,y,z,rx,ry,rz);
+const sp = (g,m,r,x,y,z,sx,sy,sz,seg) => { const o = place(new THREE.Mesh(new THREE.SphereGeometry(r,seg||16,Math.max(6,(seg||16)>>1)), m), g,x,y,z); o.scale.set(sx||1,sy||1,sz||1); return o; };
+const to = (g,m,R,t,x,y,z,rx,ry,rz,arc,seg) => place(new THREE.Mesh(new THREE.TorusGeometry(R,t,8,seg||28,arc||TAU), m), g,x,y,z,rx,ry,rz);
+const oc = (g,m,r,x,y,z,sx,sy,sz) => { const o = place(new THREE.Mesh(new THREE.OctahedronGeometry(r,0), m), g,x,y,z); o.scale.set(sx||1,sy||1,sz||1); return o; };
+const ic = (g,m,r,x,y,z,sx,sy,sz,d) => { const o = place(new THREE.Mesh(new THREE.DodecahedronGeometry(r,d||0), m), g,x,y,z); o.scale.set(sx||1,sy||1,sz||1); return o; };
+const ex = (g,m,shape,depth,x,y,z,rx,ry,rz,bev) => place(new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth, bevelEnabled:!!bev, bevelThickness:bev||0, bevelSize:bev||0, bevelSegments:2, curveSegments:18}), m), g,x,y,z,rx,ry,rz);
+const lathe = (g,m,pts,x,y,z,seg) => place(new THREE.Mesh(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0],p[1])), seg||20), m), g,x,y,z);
+const grp = (g,x,y,z,rx,ry,rz) => place(new THREE.Group(), g,x,y,z,rx,ry,rz);
+/* a glyph drawn as short bars on a face: segs [[x0,y0,x1,y1],...] in a unit square, laid flat (y up) or upright */
+function glyph(g,m,segs,size,thick,x,y,z,upright){ const gg = grp(g,x,y,z); for (const [a,b,c,d] of segs){
+  const L = Math.hypot(c-a,d-b)*size, mx = ((a+c)/2-0.5)*size, my = ((b+d)/2-0.5)*size, ang = Math.atan2(d-b,c-a);
+  if (upright) bx(gg,m,L+thick,thick,thick*0.8,mx,my,0,0,0,ang); else bx(gg,m,L+thick,thick*0.8,thick,mx,0,-my,0,ang,0); } return gg; }
+const GLYPHS = [ [[0.2,0,0.2,1],[0.2,1,0.75,0.75],[0.75,0.75,0.2,0.5],[0.2,0.5,0.8,0]], [[0.5,0,0.5,1],[0.15,0.7,0.85,0.7],[0.2,0.2,0.5,0.5],[0.8,0.2,0.5,0.5]],
+  [[0.2,0,0.8,1],[0.8,0,0.2,1],[0.5,0,0.5,0.35]], [[0.2,1,0.2,0],[0.2,0,0.8,0],[0.8,0,0.8,0.6],[0.8,0.6,0.4,0.6]], [[0.5,0,0.5,1],[0.5,1,0.15,0.6],[0.5,1,0.85,0.6],[0.2,0.25,0.8,0.25]],
+  [[0.2,0,0.5,1],[0.5,1,0.8,0],[0.3,0.4,0.7,0.4]], [[0.15,0.5,0.85,0.5],[0.5,0.15,0.5,0.85],[0.25,0.25,0.75,0.75]], [[0.2,1,0.8,1],[0.8,1,0.2,0],[0.2,0,0.8,0]] ];
+/* the outline of one block's space, to show size on the bench */
+function cellBox(g,x,y,z,h){ const e = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1,h||1,1)), new THREE.LineBasicMaterial({color:0x3a4150, transparent:true, opacity:0.9}));
+  return place(e,g,x,y+(h||1)/2,z); }
+
+/* ---------- a flame: tongues of additive cones that flicker ---------- */
+function flame(g,o){ o = o||{}; const fg = grp(g,0,0,0), tongues = [], n = o.n||5, h = o.h||1.6, r = o.r||0.28;
+  const outer = GLOW(o.c1||'#ff6a1a',0.55), inner = GLOW(o.c2||'#ffd27a',0.8), core = o.c3 ? GLOW(o.c3,0.7) : null;
+  for (let i=0;i<n;i++){ const a = i/n*TAU, d = i===0 ? 0 : r*0.45, t = place(new THREE.Mesh(new THREE.ConeGeometry(r*(i===0?1:0.6),h*(i===0?1:0.7),10,1,true), i===0?outer:inner), fg, Math.cos(a)*d, 0, Math.sin(a)*d);
+    tongues.push({m:t, a, ph:i*1.7, base:i===0?1:0.7}); }
+  if (core) tongues.push({m:place(new THREE.Mesh(new THREE.ConeGeometry(r*0.35,h*0.8,8,1,true), core), fg,0,0,0), a:0, ph:0.4, base:0.8});
+  fg.visible = false;
+  return { g:fg, set(k,t){ fg.visible = k>0.02; if (!fg.visible) return;
+    for (const q of tongues){ const f = 0.82 + 0.18*Math.sin(t*23+q.ph) + 0.08*Math.sin(t*37+q.ph*2), hh = h*q.base*k*f;
+      q.m.scale.set(0.6+0.4*k, Math.max(0.01,k*f), 0.6+0.4*k); q.m.position.y = hh/2; q.m.rotation.z = 0.08*Math.sin(t*9+q.ph); } } }; }
+
+
+/* ---------- a player figure (and the boss, a dark stand-in) ---------- */
+function figure(o){ o = o||{};
+  const g = new THREE.Group(), mats = [];
+  const mk = (c,opt) => { const m = o.shade ? M(o.shade, {op:o.op==null?0.82:o.op, e:0.25, r:0.5}) : M(c,opt); mats.push(m); return m; };
+  const skin = mk('#c99d78'), shirt = mk(o.shirt||'#1d8f7c'), trim = mk('#e6d9b8'), pants = mk('#3b4152'), boot = mk('#2a2522'), hair = mk('#3a2a1c');
+  const legL = grp(g,0,0.72,-0.13), legR = grp(g,0,0.72,0.13);
+  for (const lg of [legL,legR]){ bx(lg,pants,0.24,0.6,0.24,0,-0.3,0); bx(lg,boot,0.26,0.14,0.26,0.01,-0.65,0); }
+  const body = grp(g,0,0.72,0);
+  bx(body,shirt,0.26,0.72,0.5,0,0.36,0); bx(body,trim,0.27,0.06,0.5,0,0.06,0); bx(body,mk('#5a3b22'),0.28,0.07,0.52,0,0.14,0);
+  const armL = grp(g,0,1.38,-0.37), armR = grp(g,0,1.38,0.37);
+  for (const ar of [armL,armR]){ bx(ar,shirt,0.22,0.3,0.22,0,-0.12,0); bx(ar,skin,0.21,0.4,0.21,0,-0.47,0); }
+  const head = grp(g,0,1.44,0);
+  bx(head,skin,0.44,0.44,0.44,0,0.22,0); bx(head,hair,0.46,0.12,0.46,0,0.42,0); bx(head,hair,0.18,0.3,0.46,-0.15,0.27,0);
+  const eyeM = o.shade ? M('#ff4a3a',{e:2.2}) : mk('#2b2b33'); if (o.shade) mats.push(eyeM);
+  bx(head,eyeM,0.02,0.06,0.08,0.225,0.24,-0.1); bx(head,eyeM,0.02,0.06,0.08,0.225,0.24,0.1);
+  if (o.horns){ const hm = M('#2a2228',{r:0.6}); mats.push(hm); for (const s of [-1,1]){ co(head,hm,0.07,0.36,-0.04,0.6,s*0.2,8,s*0.5,0,0); } bx(head,hm,0.5,0.06,0.5,0,0.48,0); }
+  let pickHead = null;
+  if (o.pick){ pickHead = M('#6fd6e0',{m:0.7,r:0.3}); mats.push(pickHead); const pk = grp(armR,0.05,-0.62,0);
+    bx(pk,mk('#6b4a2b'),0.06,0.95,0.06,0,0.38,0); const hg = grp(pk,0,0.84,0);
+    bx(hg,pickHead,0.08,0.09,0.5,0,0,0); co(hg,pickHead,0.045,0.18,0,-0.03,0.32,6,Math.PI/2+0.4,0,0); co(hg,pickHead,0.045,0.18,0,-0.03,-0.32,6,-Math.PI/2-0.4,0,0);
+    pk.rotation.z = -1.25; }
+  const api = { g, head, armL, armR,
+    at(x,y,z,dx,dz){ g.position.set(x,y,z); g.rotation.y = Math.atan2(-dz,dx); },
+    walk(ph,amp){ const s = Math.sin(ph)*amp; legL.rotation.z = s; legR.rotation.z = -s; armL.rotation.z = -s*0.8; armR.rotation.z = s*0.8; },
+    strike(k){ armR.rotation.z = lerp(armR.rotation.z, 1.9*Math.sin(k*Math.PI), clamp(k*4,0,1)); },
+    reach(k){ armR.rotation.z = lerp(armR.rotation.z, 1.35, k); },
+    glint(k){ if (pickHead){ pickHead.emissive.set('#B58CFF'); pickHead.emissiveIntensity = k*0.9; } },
+    opacity(a){ g.visible = a>0.02; for (const m of mats){ if (!m.userData.op0) m.userData.op0 = m.opacity; m.transparent = true; m.opacity = a*m.userData.op0; m.depthWrite = a>0.98 && !o.shade; } } };
+  return api; }
+
+/* ---------- the cutaway: a 3-wide, 4-high stretch running along x, open on the near (+z) side, in the chosen stone ---------- */
+function corridor(root,o){ o = o||{};
+  const x0 = o.x0==null?-7:o.x0, x1 = o.x1==null?7:o.x1, r = rng(o.seed||11), cells = new Map(), skip = new Set(o.skip||[]);
+  const key = (x,y,z) => x+','+y+','+z;
+  const wallKind = () => { const q = r(); return q<0.16 ? PAL.wall[1] : q<0.3 ? PAL.wall[2] : PAL.wall[0]; };
+  const put = (x,y,z,t) => { if (!skip.has(key(x,y,z))) cells.set(key(x,y,z),{x,y,z,t}); };
+  for (let x=x0;x<=x1;x++){
+    for (let z=-1;z<=1;z++) put(x,-1,z,PAL.floor);
+    for (let y=-1;y<=4;y++) put(x,y,-2,wallKind());
+    for (let z=-1;z<=1;z++) put(x,4,z,wallKind());
+    for (let y=-5;y<=-2;y++) for (let z=-2;z<=2;z++) put(x,y,z, y<-3 ? PAL.deep : PAL.under);
+    for (let y=-5;y<=-1;y++) put(x,y,2,PAL.under);
+  }
+  for (const [x,y,z,t] of (o.add||[])) if (!skip.has(key(x,y,z))) cells.set(key(x,y,z),{x,y,z,t:t==='W'?wallKind():t});
+  for (const k of skip) cells.delete(k);
+  const by = {}; for (const c of cells.values()) (by[c.t] || (by[c.t] = [])).push(c);
+  const box = new THREE.BoxGeometry(1,1,1), d = new THREE.Object3D();
+  for (const t in by){ const arr = by[t], m = new THREE.InstancedMesh(box, M('#ffffff',{map:tex(t), r:0.95}), arr.length);
+    arr.forEach((c,i) => { d.position.set(c.x, c.y+0.5, c.z); d.updateMatrix(); m.setMatrixAt(i, d.matrix); }); m.instanceMatrix.needsUpdate = true; root.add(m); }
+  const cut = M('#2c303a',{r:1}); bx(root,cut,x1-x0+1,0.04,0.02,(x0+x1)/2,-0.02,2.51); bx(root,cut,x1-x0+1,0.02,4.6,(x0+x1)/2,-5.0,0.2);
+  const lights = [];
+  for (const lx of (o.lanterns||[-4,4])){ const lg = grp(root,lx,2.75,-1.32); const iron = M('#3c3f46',{m:0.6,r:0.5});
+    bx(lg,iron,0.06,0.06,0.3,0,0.32,-0.08); bx(lg,iron,0.3,0.05,0.3,0,0.22,0); bx(lg,M('#ffcf6b',{e:1.6}),0.22,0.26,0.22,0,0.05,0); bx(lg,iron,0.3,0.05,0.3,0,-0.1,0);
+    for (const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]) bx(lg,iron,0.03,0.3,0.03,a*0.12,0.06,b*0.12);
+    const L = new THREE.PointLight(0xffc27a, 0.9, 9, 2); L.position.set(lx,2.6,-0.7); root.add(L); lights.push(L); }
+  return { has:(x,y,z) => cells.has(key(x,y,z)), lights };
+}
+
+/* ---------- the bench: a slot-coloured floor plate for BLOCK ALONE ---------- */
+function bench(root,w,d){ const m = M('#151922',{r:1}); bx(root,m,w,0.1,d,0,-0.05,0);
+  const grid = new THREE.GridHelper(Math.max(w,d), Math.max(w,d), 0x2a2f3a, 0x1d222c); grid.position.y = 0.002; root.add(grid); }
+/* the outline of a block's cells on the bench: w along local z, d along local x */
+function outline(g,w,h,d){ const e = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(d,h,w)), new THREE.LineBasicMaterial({color:0x3a4150, transparent:true, opacity:0.9}));
+  return place(e,g,0,h/2,0); }
+
+/* a glyph laid flat at height y: bars w wide and h high */
+function flatGlyph(g,m,segs,size,w,h,y){ const gg = grp(g,0,0,0); for (const [a,b,c,d] of segs){
+  const L = Math.hypot(c-a,d-b)*size, mx = ((a+c)/2-0.5)*size, my = ((b+d)/2-0.5)*size, ang = Math.atan2(d-b,c-a);
+  bx(gg,m,L+w,h,w,mx,y,-my,0,ang,0); } return gg; }
+/* a glyph standing on a face that looks toward +x */
+function wallGlyph(g,m,segs,size,thick,x,y,z){ const gl = glyph(g,m,segs,size,thick,x,y,z,true); gl.rotation.y = Math.PI/2; return gl; }
+/* a group whose +y is the block's face: up for a floor block, toward local +x for a wall, down for a ceiling; its origin is the block's centre */
+function faceGroup(g,face){ const fg = grp(g,0,0.5,0); if (face==='side') fg.rotation.z = -Math.PI/2; else if (face==='down') fg.rotation.x = Math.PI; return fg; }
+
+/* ---------- materials ---------- */
+const BLOCKS = [];
+const pStone = () => M(PAL.carve,{map:tex('grain'), r:0.93});
+const pDark = () => M(PAL.dark,{map:tex('grain'), r:0.97});
+const pAcc = () => M(PAL.accent,{map:tex('grain'), r:0.9});
+const bronze = () => M('#a8752f',{m:0.75,r:0.35});
+const dBronze = () => M('#6e4a22',{m:0.7,r:0.45});
+const goldM = () => M('#d4ab2c',{m:0.8,r:0.3});
+const ironM = () => M('#3c3f46',{m:0.6,r:0.5});
+const darkM = () => M('#0b0a0f',{r:1});
+const cutM = () => M('#121418',{r:1});
+const silver = () => M('#dfeaf6',{m:0.85,r:0.1,e:0.22,ec:'#8fb4d8'});
+const crystal = () => M('#c4a2ff',{e:0.7,ec:'#8a5cff',op:0.92,r:0.15});
+const woodM = () => M('#ffffff',{map:tex('wood'), r:0.8});
+const waterM = () => M('#3f76e4',{op:0.8,e:0.3,ec:'#2a5bd0',r:0.08,m:0.1});
+const fadeIn = (t,a,b) => sm(t,a,b);
+/* the glyph lights, as the Marked Tile shows them */
+const LC = { dim:'#59606c', lit:'#19D3B0', half:'#cfe6ff', wrong:'#FF6B5C', solved:'#FFD23A', seal:'#B58CFF' };
+let CT = null;
+function setL(m, s, k){ k = k==null ? 1 : k; CT = CT || new THREE.Color();
+  if (!s || s==='dim' || k<0.02){ m.color.set('#59606c'); m.emissive.set('#000000'); m.emissiveIntensity = 0; return; }
+  CT.set(LC[s]); m.color.copy(CT).multiplyScalar(0.3); m.emissive.copy(CT); m.emissiveIntensity = (s==='solved'?1.25:1.05)*k; }
+const lightM = () => M('#59606c',{e:0,r:0.4});
+/* an invisible box a click can find */
+function hitBox(g,w,h,d,y){ const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), new THREE.MeshBasicMaterial({visible:false})); m.position.y = y==null ? h/2 : y; g.add(m); return m; }
+/* worn corners on a square top of half-size s at height y */
+function worn(g,m,s,y,c){ for (const [a,b] of [[1,1],[-1,1],[1,-1],[-1,-1]]) bx(g,m,c||0.1,0.06,c||0.1,a*s,y,b*s,0,0.4*a*b,0); }
+
+/* ---------- the Marked Tile as built (look A, the carved flagstone): floor, wall and ceiling tiles round the pieces ---------- */
+function markedTile(g, face, gi){ const fg = faceGroup(g,face), st = pStone(), dk = pDark(), ch = cutM(), gm = lightM();
+  bx(fg,st,1,0.92,1,0,-0.04,0); bx(fg,st,0.94,0.08,0.94,0,0.46,0); worn(fg,dk,0.44,0.48,0.12);
+  for (const s of [-1,1]){ bx(fg,ch,0.8,0.012,0.025,0,0.501,s*0.4); bx(fg,ch,0.025,0.012,0.8,s*0.4,0.501,0); }
+  flatGlyph(fg,ch,GLYPHS[gi%8],0.6,0.1,0.01,0.501); flatGlyph(fg,gm,GLYPHS[gi%8],0.6,0.055,0.012,0.504);
+  return (s,k) => setL(gm,s,k); }
+
+/* ---------- a keeper statue, about h tall, facing local +z ---------- */
+function keeper(g,h,style){ const s = h/0.44, k = grp(g,0,0,0), robe = style==='C' ? pDark() : pAcc(), dk = darkM();
+  co(k,robe,0.15*s,0.34*s,0,0.17*s,0,10); sp(k,robe,0.1*s,0,0.33*s,0,1.35,0.6,1.1,10);
+  co(k,robe,0.09*s,0.16*s,0,0.45*s,-0.01*s,8); sp(k,dk,0.052*s,0,0.39*s,0.04*s,1,1.1,0.8,8);
+  bx(k,robe,0.07*s,0.05*s,0.12*s,-0.05*s,0.27*s,0.08*s); bx(k,robe,0.07*s,0.05*s,0.12*s,0.05*s,0.27*s,0.08*s);
+  const shard = oc(k,crystal(),0.035*s,0,0.3*s,0.15*s,1,1.6,1);
+  if (style==='B'){ const br = bronze(); to(k,br,0.06*s,0.012*s,0,0.47*s,0,Math.PI/2,0,0,TAU,14); bx(k,br,0.02*s,0.46*s,0.02*s,0.14*s,0.23*s,0.06*s); co(k,br,0.03*s,0.07*s,0.14*s,0.49*s,0.06*s,6); }
+  if (style==='C'){ for (const x of [-0.02,0.02]) bx(k,M('#B58CFF',{e:1.6}),0.012*s,0.01*s,0.01*s,x*s,0.395*s,0.085*s); }
+  return {k, shard}; }
+
+/* ---------- a pool of glowing beam pieces between points ---------- */
+function beamPool(root, n, r, c){ const core = GLOW(c||'#7ff0d8',0.9), halo = GLOW(c||'#19D3B0',0.25), segs = [], up = new THREE.Vector3(0,1,0), v = new THREE.Vector3();
+  for (let i=0;i<n;i++){ const a = new THREE.Mesh(new THREE.CylinderGeometry(r,r,1,8,1,true), core), b = new THREE.Mesh(new THREE.CylinderGeometry(r*2.6,r*2.6,1,10,1,true), halo); a.visible = b.visible = false; root.add(a); root.add(b); segs.push([a,b]); }
+  return { core, halo, set(pts, k){ segs.forEach(([a,b],i) => { const p = pts[i], q = pts[i+1], on = !!(p && q) && k>0.01; a.visible = b.visible = on; if (!on) return;
+      v.set(q[0]-p[0], q[1]-p[1], q[2]-p[2]); const L = v.length(); if (L < 0.001){ a.visible = b.visible = false; return; } v.normalize();
+      for (const m of [a,b]){ m.position.set((p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2); m.quaternion.setFromUnitVectors(up, v); m.scale.set(1, L, 1); } }); } }; }
+
+/* ---------- 2D plan helpers (the rule's view, drawn at 240 by 120 and shown doubled) ---------- */
+function prect(c,x,y,w,h,col){ c.fillStyle = col; c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h)); }
+function pframe(c,x,y,w,h,col){ c.strokeStyle = col; c.lineWidth = 1; c.strokeRect(Math.round(x)+0.5,Math.round(y)+0.5,Math.round(w)-1,Math.round(h)-1); }
+function ptxt(c,s,x,y,col,size){ c.fillStyle = col||'#E6E9F0'; c.font = (size||8)+'px Silkscreen, monospace'; c.textBaseline = 'top'; c.fillText(s,Math.round(x),Math.round(y)); }
+function pline(c,pts,col,w){ if (pts.length<2) return; c.strokeStyle = col; c.lineWidth = w||1; c.beginPath(); c.moveTo(pts[0][0],pts[0][1]); for (let i=1;i<pts.length;i++) c.lineTo(pts[i][0],pts[i][1]); c.stroke(); }
+
+/* replay a puzzle's script up to time t, so the loop and TRY IT share one rule */
+function replay(b, t){ const S = b.P.init(); for (const [ta, pk] of b.script){ if (ta > t) break; b.P.act(S, pk, ta, true); } return S; }
+
+
+/* ======================= the fitting stones (carPE) ======================= */
+/* An example roll: rock at cells 3 and 12; four stones cut from the rest (their answer shapes, rows down the wall and columns
+   left to right as one faces it), each lying turned FS_ROT quarters from its answer. The socket's cell i is row i>>2, column i&3:
+   its tile stands in the back wall at x -1+column, height 3-row; the spot in front of it is at z -1. The sill's four slots are at x -6 to -3. */
+const FS_ROCK = [3,12], FS_ROT = [1,3,0,2], FS_MOVE = 0.6, FS_L = 'ABCD';
+const FS_BASE = [ [[0,0],[0,1],[0,2],[1,1]], [[0,0],[1,0],[1,1],[2,1]], [[0,0],[0,1],[1,0]], [[0,1],[1,0],[1,1]] ];
+const FS_COL = ['#d9cfae','#b6b09c','#cdb88a','#a59f8f'];
+const fsNorm = cells => { const r0 = Math.min(...cells.map(p => p[0])), c0 = Math.min(...cells.map(p => p[1]));
+  return cells.map(([r,c]) => [r-r0, c-c0]).sort((p,q) => p[0]-q[0] || p[1]-q[1]); };
+/* a quarter clockwise, as one looks down at the stone (or at it in the wall) */
+const fsTurn = cells => fsNorm(cells.map(([r,c]) => [c,-r]));
+function fsShape(k, turn){ let s = fsNorm(FS_BASE[k]); for (let i=0;i<((turn%4)+4)%4;i++) s = fsTurn(s); return s; }
+/* the cells stone k turned `turn` fills with its first cell (reading order) on socket cell `at` */
+function fsCells(k, turn, at){ const s = fsShape(k,turn), f = s[0], ar = at>>2, ac = at&3; return s.map(([r,c]) => [ar+r-f[0], ac+c-f[1]]); }
+const fsSlot = j => [-6+j, 0.3, -1];
+const fsFront = i => [-1+(i&3), 3-(i>>2), -1];
+
+const FSP = {
+  init(){ return { st:FS_BASE.map((b,k) => ({home:k, slot:k, at:-1, turn:FS_ROT[k], tf:FS_ROT[k], ta:-9, from:null, t:-9})),
+    lift:-1, l0:-9, sets:0, wrong:-1, wrongAt:-9, say:'Fill every open cell of the socket: lift a stone, turn it, set it.', tone:'' }; },
+  posOf(s){ return s.at>=0 ? fsFront(s.at) : fsSlot(s.slot); },
+  cover(S){ const g = Array(16).fill(-1); S.st.forEach((s,k) => { if (s.at>=0) fsCells(k,s.turn,s.at).forEach(([r,c]) => { g[r*4+c] = k; }); }); return g; },
+  fitsAt(S, k, at){ const g = this.cover(S);
+    return fsCells(k,S.st[k].turn,at).every(([r,c]) => r>=0 && r<4 && c>=0 && c<4 && !FS_ROCK.includes(r*4+c) && (g[r*4+c]<0 || g[r*4+c]===k)); },
+  /* where stone k goes for a hand on cell i: its first cell on i if it fits, else its next cell, and so on; -1 when none fits */
+  placeOn(S, k, i){ const s = fsShape(k,S.st[k].turn), f = s[0], ir = i>>2, ic = i&3;
+    for (const [r,c] of s){ const ar = ir-(r-f[0]), ac = ic-(c-f[1]); if (ar<0 || ar>3 || ac<0 || ac>3) continue; if (this.fitsAt(S,k,ar*4+ac)) return ar*4+ac; }
+    return -1; },
+  full(S){ const g = this.cover(S); for (let i=0;i<16;i++) if (!FS_ROCK.includes(i) && g[i]<0) return false; return true; },
+  last(S){ return Math.max(...S.st.map(s => s.t)); },
+  where(pk, S){ if (pk[0]==='p'){ const p = this.posOf(S.st[+pk.slice(1)]); return [p[0],p[2]]; }
+    if (pk[0]==='c'){ const p = fsFront(+pk.slice(1)); return [p[0],p[2]]; } if (pk[0]==='s'){ const p = fsSlot(+pk.slice(1)); return [p[0],p[2]]; } return null; },
+  out(S, k, t){ const s = S.st[k], free = j => !S.st.some((o,q) => q!==k && o.at<0 && o.slot===j);
+    const slot = free(s.home) ? s.home : [0,1,2,3].find(free);
+    s.from = {at:s.at}; s.at = -1; s.slot = slot; s.t = t; S.say = 'Stone ' + FS_L[k] + ' comes out of the socket and goes back to the sill.'; S.tone = ''; },
+  act(S, pk, t){
+    if (pk==='roll'){ S.st.forEach((s,k) => { s.from = s.at>=0 ? {at:s.at} : {slot:s.slot}; s.at = -1; s.slot = s.home; s.t = t; s.tf = s.turn; s.turn = FS_ROT[k]; s.ta = t; });
+      S.lift = -1; S.say = 'The boss returns: the stones go back to the sill, and a new socket and new stones are cut.'; S.tone = ''; return; }
+    if (this.full(S) && t >= this.last(S)+FS_MOVE){ S.say = 'The socket is full: the seal stays broken until the keeper returns.'; S.tone = 'ok'; return; }
+    if (pk[0]==='p'){ const k = +pk.slice(1), s = S.st[k]; if (t < s.t+FS_MOVE) return;
+      if (s.at>=0){ this.out(S,k,t); return; }
+      if (S.lift===k){ s.tf = s.turn; s.turn = (s.turn+1)%4; s.ta = t; S.say = 'Stone ' + FS_L[k] + ' turns a quarter.'; S.tone = ''; return; }
+      if (S.lift>=0){ S.say = 'You already hold stone ' + FS_L[S.lift] + '.'; S.tone = 'bad'; return; }
+      S.lift = k; S.l0 = t; S.say = 'Stone ' + FS_L[k] + ' rises. A hand on it turns it; a hand on a socket tile sets it there.'; S.tone = ''; return; }
+    if (pk[0]==='s'){ const j = +pk.slice(1); if (S.lift<0) return;
+      if (S.st.some(o => o.at<0 && o.slot===j)){ S.say = 'That spot is taken.'; S.tone = 'bad'; return; }
+      const s = S.st[S.lift]; s.from = {slot:s.slot}; s.slot = j; s.t = t; S.lift = -1; S.say = 'Set down on the sill.'; S.tone = ''; return; }
+    if (pk[0]==='c'){ const i = +pk.slice(1), g = this.cover(S);
+      if (g[i]>=0){ this.out(S,g[i],t); return; }
+      if (FS_ROCK.includes(i)){ S.wrong = i; S.wrongAt = t; S.say = 'That cell is rock: no stone sits there.'; S.tone = 'bad'; return; }
+      if (S.lift<0){ S.say = 'Lift a stone from the sill first.'; S.tone = 'bad'; return; }
+      const k = S.lift, s = S.st[k], at = this.placeOn(S,k,i);
+      if (at<0){ S.wrong = i; S.wrongAt = t; S.say = 'The stone will not sit there.'; S.tone = 'bad'; return; }
+      s.from = {slot:s.slot}; s.at = at; s.t = t; S.lift = -1; S.sets++;
+      S.say = 'Stone ' + FS_L[k] + ' settles into the socket.'; S.tone = ''; } },
+  ev(S, t){ const g = this.cover(S), full = this.full(S), solvedAt = full ? this.last(S)+FS_MOVE : null, gold = solvedAt==null ? 0 : sm(t, solvedAt, solvedAt+0.4);
+    const st = S.st.map((s,k) => { const u = sm(t, s.t, s.t+FS_MOVE), moving = u<1 && !!s.from;
+      const b = this.posOf(s), a = s.from ? (s.from.at!=null ? fsFront(s.from.at) : fsSlot(s.from.slot)) : b;
+      let d = ((s.turn-s.tf)%4+4)%4; if (d===3) d = -1; const turn = s.tf + d*sm(t, s.ta, s.ta+0.3);
+      const lifted = S.lift===k ? sm(t, S.l0, S.l0+0.2) : 0;
+      return { k, form: s.at>=0 && !moving ? 'sock' : 'lie', x:lerp(a[0],b[0],u), y:lerp(a[1],b[1],u) + (moving ? 0.6*Math.sin(Math.PI*u) : 0), z:lerp(a[2],b[2],u),
+        lift: Math.max(lifted, moving ? Math.sin(Math.PI*u) : 0), rot: -turn*Math.PI/2, cells: s.at>=0 ? fsCells(k,s.turn,s.at) : null, key: s.turn+':'+s.at }; });
+    const tiles = []; for (let i=0;i<16;i++){ let L;
+      if (FS_ROCK.includes(i)) L = 'dim'; else if (g[i]>=0 && t >= S.st[g[i]].t+FS_MOVE) L = gold>0.5 ? 'solved' : 'lit'; else L = 'half';
+      if (S.wrong===i && t < S.wrongAt+1) L = 'wrong'; tiles.push(L); }
+    return { st, tiles, gold, sets:S.sets, lift:S.lift,
+      say: gold>0 ? 'Every open cell is filled: solved. The Legendary chest opens for everyone until the boss returns.' : S.say, tone: gold>0 ? 'ok' : S.tone }; },
+  draw2d(c, S, ev){ ptxt(c,'PLAN: THE FITTING STONES',6,4,'#9AA3B5'); const X = 10, Y = 16, Q = 20, g = this.cover(S);
+    ptxt(c,'SOCKET',X,Y+4*Q+2,'#59606c');
+    for (let i=0;i<16;i++){ const x = X+(i&3)*Q, y = Y+(i>>2)*Q, L = ev.tiles[i];
+      if (FS_ROCK.includes(i)){ prect(c,x,y,Q-2,Q-2,'#3a3b42'); prect(c,x+4,y+6,7,2,'#2c2d33'); prect(c,x+9,y+11,5,2,'#2c2d33'); }
+      else if (g[i]>=0){ prect(c,x,y,Q-2,Q-2, ev.gold>0.5 ? '#8f7a2a' : FS_COL[g[i]]); ptxt(c,FS_L[g[i]],x+6,y+5,'#1a1c22'); }
+      else prect(c,x,y,Q-2,Q-2,'#06080b');
+      if (!FS_ROCK.includes(i)) pframe(c,x,y,Q-2,Q-2, L==='wrong' ? '#FF6B5C' : L==='solved' ? '#FFD23A' : g[i]>=0 ? '#19D3B0' : '#cfe6ff'); }
+    ptxt(c,'SILL',100,4,'#9AA3B5');
+    for (let j=0;j<4;j++){ const sx = 100+(j%2)*68, sy = 14+(j>>1)*46; pframe(c,sx,sy,64,42,'#2A2F3A'); }
+    S.st.forEach((s,k) => { if (s.at>=0) return; const j = s.slot, sx = 100+(j%2)*68, sy = 14+(j>>1)*46, sh = fsShape(k,s.turn);
+      if (S.lift===k) pframe(c,sx,sy,64,42,'#19D3B0'); ptxt(c,FS_L[k],sx+3,sy+3,'#9AA3B5');
+      const w = Math.max(...sh.map(p => p[1]))+1, h = Math.max(...sh.map(p => p[0]))+1, ox = sx+34-w*4.5, oy = sy+21-h*4.5;
+      sh.forEach(([r,cc],n) => prect(c,ox+cc*9,oy+r*9,8,8, n===0 ? '#f2ecd6' : FS_COL[k])); });
+    ptxt(c,'SETS '+ev.sets,10,110,'#59606c'); ptxt(c,'STONE, AGAIN TO TURN, THEN A CELL',58,110,'#59606c'); },
+  hit2d(S, x, y){ const X = 10, Y = 16, Q = 20;
+    if (x>=X && x<X+4*Q && y>=Y && y<Y+4*Q) return 'c' + (Math.floor((y-Y)/Q)*4 + Math.floor((x-X)/Q));
+    for (let j=0;j<4;j++){ const sx = 100+(j%2)*68, sy = 14+(j>>1)*46;
+      if (x>=sx && x<sx+64 && y>=sy && y<sy+42){ const k = S.st.findIndex(s => s.at<0 && s.slot===j); return k>=0 ? 'p'+k : 's'+j; } }
+    return null; }
+};
+
+/* the cut stone as built (the Puzzle Piece, look A): raised cells on a dark tablet, its shape centred; the first cell a shade lighter */
+function fsTablet(g, k){ const dk = pDark(), acc = pAcc(), st = pStone(), first = M(shade(PAL.accent,22),{map:tex('grain'), r:0.9}), s = fsNorm(FS_BASE[k]);
+  bx(g,dk,0.72,0.06,0.72,0,0.03,0);
+  const w = Math.max(...s.map(p => p[1]))+1, h = Math.max(...s.map(p => p[0]))+1;
+  s.forEach(([r,c],n) => { const x = (c-(w-1)/2)*0.17, z = (r-(h-1)/2)*0.17; bx(g,acc,0.16,0.1,0.16,x,0.11,z); bx(g,n===0 ? first : st,0.14,0.02,0.14,x,0.17,z); }); }
+
+/* a stone set in the socket at full size (looks A and C): one block face per cell over its tile; seams of light round its outline */
+function fsWall(lk, g, cells){ const on = new Set(cells.map(([r,c]) => r*4+c)), has = (r,c) => r>=0 && r<4 && c>=0 && c<4 && on.has(r*4+c);
+  const st = pStone(), acc = pAcc(), dk = pDark(), seam = lightM(), Z = -1.5;
+  for (const [r,c] of cells){ const x = -1+c, y = 3-r+0.5, e = {l:!has(r,c-1), r:!has(r,c+1), u:!has(r-1,c), d:!has(r+1,c)};
+    if (lk==='A'){ const D = 0.22, ins = 0.035, x0 = x-0.5+(e.l?ins:0), x1 = x+0.5-(e.r?ins:0), y0 = y-0.5+(e.d?ins:0), y1 = y+0.5-(e.u?ins:0);
+      bx(g,acc,x1-x0,y1-y0,D,(x0+x1)/2,(y0+y1)/2,Z+D/2);
+      const b = 0.07, fx0 = x0+(e.l?b:0), fx1 = x1-(e.r?b:0), fy0 = y0+(e.d?b:0), fy1 = y1-(e.u?b:0);
+      bx(g,st,fx1-fx0,fy1-fy0,0.03,(fx0+fx1)/2,(fy0+fy1)/2,Z+D+0.012);
+      if (e.u && e.l) bx(g,dk,0.1,0.1,0.04,x0+0.03,y1-0.03,Z+D+0.01,0,0,0.785);
+      const T = 0.03, zz = Z+0.012;
+      if (e.l) bx(g,seam,T,1,0.02,x-0.5+T/2,y,zz); if (e.r) bx(g,seam,T,1,0.02,x+0.5-T/2,y,zz);
+      if (e.u) bx(g,seam,1,T,0.02,x,y+0.5-T/2,zz); if (e.d) bx(g,seam,1,T,0.02,x,y-0.5+T/2,zz); }
+    else { const D = 0.05; bx(g,dk,1,1,D,x,y,Z+D/2); bx(g,st,0.9,0.9,0.014,x,y,Z+D+0.007);
+      const T = 0.06, zz = Z+D+0.02;
+      if (e.l) bx(g,seam,T,1,0.03,x-0.5+T/2,y,zz); if (e.r) bx(g,seam,T,1,0.03,x+0.5-T/2,y,zz);
+      if (e.u) bx(g,seam,1,T,0.03,x,y+0.5-T/2,zz); if (e.d) bx(g,seam,1,T,0.03,x,y-0.5+T/2,zz);
+      if (!e.r) bx(g,cutM(),0.02,0.86,0.02,x+0.5,y,Z+D+0.01); if (!e.d) bx(g,cutM(),0.86,0.02,0.02,x,y-0.5,Z+D+0.01); } }
+  const hits = cells.map(([r,c]) => { const h = new THREE.Mesh(new THREE.BoxGeometry(1,1,0.3), new THREE.MeshBasicMaterial({visible:false})); h.position.set(-1+c, 3-r+0.5, Z+0.15); g.add(h); return h; });
+  return [seam]; }
+
+function fsStoneUnit(lk){ return (g,o) => {
+  const lie = grp(g,0,0,0), spin = grp(lie,0,0,0); fsTablet(spin, o.k);
+  if (o.pick!=null) hitBox(spin,0.72,0.3,0.72);
+  const halo = to(g,GLOW('#19D3B0',0),0.34,0.02,0,0.02,0,Math.PI/2,0,0,TAU,28);
+  const sock = grp(g,0,0,0); let key = null, seams = [];
+  const clear = () => { while (sock.children.length){ const c = sock.children[sock.children.length-1]; sock.remove(c); dispose(c); } key = null; seams = []; };
+  return (ev,t) => { const q = ev.st && ev.st[o.k]; if (!q) return;
+    const inS = q.form==='sock';
+    if (inS && lk!=='B'){ lie.visible = false; lie.position.set(0,-100,0); halo.visible = false; sock.visible = true;
+      if (key!==q.key){ clear(); key = q.key; seams = fsWall(lk, sock, q.cells); }
+      for (const m of seams) setL(m, ev.gold>0.5 ? 'solved' : 'lit', lk==='A' ? 0.5 : 1); return; }
+    if (key!==null) clear(); sock.visible = false; lie.visible = true;
+    if (inS){ /* look B: stood up on its first cell, as it looks on the sill, its face toward the room */
+      const f = q.cells[0]; lie.position.set(-1+f[1], 3-f[0]+0.5, -1.5+0.005); lie.rotation.set(Math.PI/2,0,0); spin.rotation.y = q.rot; halo.visible = false; return; }
+    lie.rotation.set(0,0,0); const lh = q.lift*0.3; lie.position.set(q.x, q.y+lh, q.z); spin.rotation.y = q.rot;
+    halo.visible = true; halo.position.set(q.x, q.y+0.02, q.z); halo.material.opacity = 0.6*q.lift; }; }; }
+
+const FS_SPOTS = [];
+for (let i=0;i<16;i++) FS_SPOTS.push(['tile', -1+(i&3), 3-(i>>2), -2, -Math.PI/2, {i, gi:(i*5+1)%8, pick:'c'+i}, i===1 ? 'Socket: sixteen wall Marked Tiles' : null, 'e', 1.3]);
+
+BLOCKS.push({ id:'fitting', n:1, name:'The fitting stones', where:'Carvers\' Deep (carPE)', tag:'every', L:25, pal:0,
+  lede:'A socket of sixteen wall Marked Tiles in the gate, two cells rock (dim), the rest pale; four cut stones on a sill. Here the example: the stones lie turned 1, 3, 0 and 2 quarters from their answer.',
+  stand:[['cutst','cut stone'],['tile','socket tile']],
+  does:['A hand on a stone on the sill lifts it (one per player, one player per stone; 10 s or 8 blocks).','A hand on the stone you hold turns it a quarter and starts its 10 s again; a sneaking hand sets it down.','A hand on a socket tile sets the stone over that tile where it fits (its first cell there, else its next...); else the tile glows red and "The stone will not sit there."','A hand on a stone in the socket, or a tile it fills, sends it back to its place on the sill.','Every open cell filled, after a hand since the roll: solved, the filled cells gold, the chime at the socket; then every hand hears that the socket is full and nothing moves until the boss returns.','At the return every stone goes home and a new socket and new stones are cut from the seal\'s seed.'],
+  nums:[['Socket','4 by 4 wall tiles, 0 to 3 cells rock'],['Stones','as many as the room has: 3 or 4, each 3 to 6 cells'],['Turn','a quarter per hand, 0.3 s'],['Move','0.6 s arc (as built)'],['Lift','10 s, 8 blocks (as built)']],
+  beats:[[0,'The fitting stones: a socket of sixteen wall Marked Tiles in the gate, two cells rock (dim) and the rest pale; four cut stones lie on the sill, each turned some way.'],
+    [2.0,'A hand lifts stone A: it rises and glows.'],[3.0,'A hand on the stone it holds turns it a quarter, three times, until it matches the top of the socket.'],
+    [6.2,'A hand on a socket tile sets it there: it arcs over and stands in the wall, filling its four cells.'],[7.8,'Stone B: lifted, turned once, set below A.'],
+    [11.6,'Stone C is tried in the bottom corner: it will not sit there, and the tile glows red...'],[14.2,'...then on the tile at the right of the second row: it sits where it covers that tile.'],
+    [15.8,'Stone D: lifted and turned twice...'],[19.0,'...and set in the last corner. Every open cell is filled: solved, the cells gold; the Legendary chest opens for everyone until the boss returns.'],
+    [23.2,'At the boss\'s return the stones go back to the sill, and a new socket and new stones are cut.']],
+  beatsBlock:[[0,'The socket alone: stones A and B set in the wall, C lifted and turning in front, D lying still. Rock cells dim, open cells pale, filled cells teal.']],
+  hint:'TRY IT: click a stone to lift it, click it again to turn it, then click a socket tile. Fill every pale cell.',
+  P:FSP,
+  script:[[2.0,'p0'],[3.0,'p0'],[3.8,'p0'],[4.6,'p0'],[6.2,'c0'],[7.8,'p1'],[8.6,'p1'],[10.0,'c4'],[11.6,'p2'],[13.2,'c15'],[14.2,'c7'],[15.8,'p3'],[16.6,'p3'],[17.4,'p3'],[19.0,'c11'],[23.2,'roll']],
+  corr:{ lanterns:[-4.5,4.5] },
+  init(){ const skip = []; for (let i=0;i<16;i++) skip.push(`${-1+(i&3)},${3-(i>>2)},-2`); this.corr.skip = skip;
+    this.spots.corr = FS_SPOTS.slice();
+    for (let j=0;j<4;j++) this.spots.corr.push(['slot',-6+j,0,-1,0,{j, pick:'s'+j}, j===0 ? 'Sill: four cut stones' : null,'e',1.0]);
+    for (let k=0;k<4;k++) this.spots.corr.push(['stone',0,0,0,0,{k, pick:'p'+k}]);
+    this.spots.block = FS_SPOTS.map(s => { const c = s.slice(); c[6] = null; return c; });
+    for (let k=0;k<4;k++) this.spots.block.push(['stone',0,0,0,0,{k}]); },
+  spots:{corr:[], block:[]},
+  cam:{ corr:{yaw:0.32,pitch:0.32,dist:11.5,tgt:[-1.6,1.4,-0.6]}, block:{yaw:0.35,pitch:0.28,dist:8,tgt:[0.5,1.8,-0.8]} },
+  player:{},
+  keys:[[0,-8.5,0.5],[1.6,-6,0.5],[5.0,-6,0.5],[5.8,-1,0.6],[6.8,-1,0.6],[7.3,-5,0.5],[9.2,-5,0.5],[9.7,-1,0.6],[10.6,-1,0.6],[11.2,-4,0.5],[12.0,-4,0.5],[12.7,1.6,0.6],[15.0,1.6,0.6],[15.5,-3,0.5],[18.0,-3,0.5],[18.6,1.8,0.6],[20.5,1.8,0.6],[22.4,5,0.6],[25,5,0.6]],
+  bench(t){ const S = FSP.init(); S.st[0].at = 0; S.st[0].turn = S.st[0].tf = 0; S.st[1].at = 4; S.st[1].turn = S.st[1].tf = 0;
+    const ev = FSP.ev(S, 100), cyc = t % 6, up = pulse(cyc,0.3,0.6,4.6,5.0), part = sm(cyc,1.0,1.3)+sm(cyc,2.0,2.3)+sm(cyc,3.0,3.3);
+    ev.st[2] = Object.assign(ev.st[2], {form:'lie', x:0.2, y:0, z:0.4, lift:up, rot:-part*Math.PI/2});
+    ev.st[3] = Object.assign(ev.st[3], {form:'lie', x:1.6, y:0, z:0.5, lift:0, rot:-Math.PI});
+    return ev; },
+  extra(ctx){ return null; },
+  looks:{
+    A:{ name:'Carved blocks', idea:'The stone in the socket is drawn at its full size: each of its cells a carved block face over the tile it fills, standing a little proud of the wall (3.5 sixteenths) with a bevelled face in the dungeon\'s stone, joined inside the stone and parted round its outline, where a thin line of the tile\'s light shows (teal, gold when solved). The player sees the socket filling up like a wall of fitted masonry.',
+      parts:[['The stone on the sill and in its arc (as built)','renderer'],['The stone in the socket: a carved face per cell at full size','renderer','from its cells, its turn and the wall behind it; new models made by tools/gen_new_block_assets.py'],['Which wall it stands against','rule','one new piece state (none or the four sides) set by the rule'],['The tiles: rock dim, hole pale, filled teal, solved gold','model','the Marked Tile as built'],['Where a stone fits, when the socket is full','rule','fitting_stones']],
+      units:{ stone:fsStoneUnit('A') } },
+    B:{ name:'Small stone, lit tiles', idea:'The stone in the socket stays as small as it is on the sill: it stands upright against the wall on the tile of its first cell, its raised cells facing the room, and the tiles it fills glow teal (gold when solved). Nothing is drawn at full size, so the lit tiles carry the shape.',
+      parts:[['The stone on the sill and in its arc (as built)','renderer'],['The stone in the socket: the same tablet stood upright','renderer','turned by the wall it stands against'],['Which wall it stands against','rule','one new piece state'],['The tiles: the shape it fills, lit teal','model','the Marked Tile as built'],['Where a stone fits, when the socket is full','rule','fitting_stones']],
+      units:{ stone:fsStoneUnit('B') } },
+    C:{ name:'Flush inlay', idea:'The stone in the socket is drawn at full size but laid flush, an inlay of thin stone plates over the tiles it fills, its cells parted by fine cut lines and its whole outline a bright seam of the tile\'s light (teal, gold when solved). The socket reads as a carved panel being completed.',
+      parts:[['The stone on the sill and in its arc (as built)','renderer'],['The stone in the socket: a thin plate per cell and a glowing outline','renderer','new models made by tools/gen_new_block_assets.py'],['Which wall it stands against','rule','one new piece state'],['The tiles: rock dim, hole pale, solved gold','model','the Marked Tile as built'],['Where a stone fits, when the socket is full','rule','fitting_stones']],
+      units:{ stone:fsStoneUnit('C') } }
+  }
+});
+for (const lk of ['A','B','C']){ const u = BLOCKS[BLOCKS.length-1].looks[lk].units;
+  u.tile = (g,o) => { const L = markedTile(g,'side',o.gi); if (o.pick!=null){ const h = hitBox(g,0.3,1,1,0.5); h.position.x = 0.4; }
+    return (ev,t) => { const s = ev.tiles ? ev.tiles[o.i] : 'half'; L(s, s==='half' ? 0.55 : 1); }; };
+  u.slot = (g,o) => { const st = pStone(), dk = pDark(); bx(g,st,1,0.3,0.9,0,0.15,0.05); bx(g,dk,1,0.03,0.92,0,0.285,0.05);
+    for (const s of [-1,1]){ bx(g,cutM(),0.72,0.01,0.02,0,0.302,0.05+s*0.34); bx(g,cutM(),0.02,0.01,0.7,s*0.36,0.302,0.05); }
+    if (o.pick!=null) hitBox(g,0.9,0.5,0.9,0.5); return null; };
+}
+
+
+/* ======================= the viewer: keys, the card, the plan, the loop ======================= */
+const HOW = {model:['Baked model','model'], renderer:['Block-entity renderer','renderer'], anim:['Animation','anim'], fx:['Particles','fx'], rule:['Server rule','rule']};
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const main = document.getElementById('blocks');
+const viewers = [];
+
+function cardHTML(b, lk){
+  const look = b.looks[lk];
+  return `<h3>${esc(b.name)}<span class="tag ${b.tag}">${esc(b.where)}</span></h3>
+  <div><h3 style="color:var(--gold)">Look ${lk}: ${esc(look.name)}</h3><p class="note">${esc(look.idea)}</p></div>
+  <table><tr><th>Part</th><th>Made as</th></tr>${look.parts.map(([p,h,d]) => `<tr><td>${esc(p)}${d ? '<br><span class="note">'+esc(d)+'</span>' : ''}</td><td><span class="how ${HOW[h][1]}">${HOW[h][0]}</span></td></tr>`).join('')}</table>
+  <div><h3>What it does</h3><ul class="note">${b.does.map(d => '<li>'+esc(d)+'</li>').join('')}</ul></div>
+  <div><h3>Numbers <span class="eg">EXAMPLES</span></h3><table>${b.nums.map(([k,v]) => `<tr><td class="note">${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table></div>
+  <p class="note">On the dungeon pages now: ${b.stand.map(([k,t]) => `<i class="sw" style="background:${K[k][0]}"></i>${esc(t)}`).join(', ')}, as plain stand-ins.</p>`;
+}
+
+function dispose(o){ o.traverse(c => { if (c.geometry) c.geometry.dispose(); if (c.material){ const ms = Array.isArray(c.material) ? c.material : [c.material]; ms.forEach(m => m.dispose()); } }); }
+
+function makeViewer(b){
+  if (b.init && !b.inited){ b.init(); b.inited = true; }
+  const sec = document.createElement('section'); sec.className = 'band wrap'; sec.id = b.id;
+  sec.innerHTML = `<h2>${b.n}. ${esc(b.name)}<span class="tag ${b.tag}">${esc(b.where)}</span></h2><p class="lede">${esc(b.lede)}</p>
+    <div class="dg"><div class="lc"><div class="view" role="img" aria-label="${esc(b.name)}: three looks, in place, alone or worked by hand"></div>
+    <div class="rv"><canvas width="480" height="240" aria-label="${esc(b.name)}: the puzzle's plan; click it to work the puzzle"></canvas><div><h3>THE RULE'S PLAN</h3><p class="note">What the puzzle's rule sees, drawn flat. Click it, or the piece in the view, to work it by hand (TRY IT). Example puzzle and numbers.</p></div></div></div>
+    <div class="card"></div></div>`;
+  main.appendChild(sec);
+  const host = sec.querySelector('.view'), card = sec.querySelector('.card'), plan = sec.querySelector('.rv canvas'), pc = plan.getContext('2d');
+  const st = {look:'A', mode:'corr', pal:b.pal||0, t:0, clock:performance.now()/1000, paused:reduced, turn:false, yaw:0, pitch:0, dist:10, tgt:[0,1,0], vis:false, wheel:false, S:b.P.init()};
+  card.innerHTML = cardHTML(b, st.look);
+  if (typeof THREE === 'undefined'){ host.innerHTML = '<p class="note" style="padding:16px">The 3D viewer needs three.js from cdnjs, which did not load.</p>'; return; }
+  const canvas = document.createElement('canvas'); host.appendChild(canvas);
+  const top = document.createElement('div'); top.className = 'top'; host.appendChild(top);
+  const bar = document.createElement('div'); bar.className = 'bar'; host.appendChild(bar);
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio||1, 2));
+  const scene = new THREE.Scene(); scene.background = new THREE.Color('#0C0E12');
+  const env = new THREE.Scene(); env.add(new THREE.Mesh(new THREE.BoxGeometry(20,20,20), new THREE.MeshBasicMaterial({color:0x1a1d24, side:THREE.BackSide})));
+  for (const [x,y,z,c] of [[0,9,0,0xbfc8d8],[8,3,5,0xffc27a],[-8,4,-3,0x8fa6c8]]){ const p = new THREE.Mesh(new THREE.PlaneGeometry(6,6), new THREE.MeshBasicMaterial({color:c, side:THREE.DoubleSide})); p.position.set(x,y,z); p.lookAt(0,0,0); env.add(p); }
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(env, 0.04).texture;
+  const cam = new THREE.PerspectiveCamera(36, 1, 0.1, 200);
+  scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x2a2018, 0.5));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.55); sun.position.set(5,9,8); scene.add(sun);
+  const fill = new THREE.DirectionalLight(0x8fa6c8, 0.25); fill.position.set(-6,4,-5); scene.add(fill);
+  let root = null, anims = [], fig = null, extra = null, labels = [];
+
+  const key = (text, on, pressed) => { const k = document.createElement('button'); k.className = 'key'; k.type = 'button'; k.textContent = text; if (pressed!=null) k.setAttribute('aria-pressed', pressed); k.addEventListener('click', on); return k; };
+  const gap = () => { const s = document.createElement('span'); s.className = 'gap'; return s; };
+  const lookKeys = ['A','B','C'].map(l => key(l, () => { st.look = l; sync(); rebuild(); card.innerHTML = cardHTML(b, st.look); }, l===st.look));
+  const setMode = m => { st.mode = m; if (m==='try' && !st.tried){ st.S = b.P.init(); st.tried = true; } aim(); sync(); rebuild(); };
+  const kCorr = key('IN PLACE', () => setMode('corr'), true), kBlock = key('BLOCK ALONE', () => setMode('block'), false), kTry = key('TRY IT', () => setMode('try'), false);
+  const kPal = key('STONE: '+PALS[st.pal].key, () => { st.pal = (st.pal+1)%PALS.length; kPal.textContent = 'STONE: '+PALS[st.pal].key; rebuild(); });
+  kPal.setAttribute('aria-label','Stone variant: cycles temple stone, blackstone, basalt and bone, end stone');
+  const kPause = key(st.paused ? 'PLAY' : 'PAUSE', () => { st.paused = !st.paused; kPause.textContent = st.paused ? 'PLAY' : 'PAUSE'; });
+  const kReset = key('RESET', () => { st.S = b.P.init(); apply(); }); kReset.hidden = true;
+  const kTurn = key('TURN', () => { st.turn = !st.turn; kTurn.setAttribute('aria-pressed', st.turn); }, false);
+  const kIn = key('+', () => { st.dist = Math.max(2, st.dist*0.85); }), kOut = key('−', () => { st.dist = Math.min(40, st.dist/0.85); });
+  kIn.setAttribute('aria-label','Zoom in'); kOut.setAttribute('aria-label','Zoom out');
+  lookKeys.forEach(k => top.appendChild(k)); top.appendChild(gap()); [kCorr,kBlock,kTry,kPal].forEach(k => top.appendChild(k)); top.appendChild(gap()); [kPause,kReset,kTurn,kIn,kOut].forEach(k => top.appendChild(k));
+  const beat = document.createElement('div'); beat.className = 'beat'; beat.setAttribute('aria-live','polite'); bar.appendChild(beat);
+  const tl = document.createElement('label'); tl.className = 'tl'; tl.innerHTML = '<span>TIME</span>'; const range = document.createElement('input'); range.type = 'range'; range.min = 0; range.max = b.L; range.step = 0.01; range.value = 0; range.setAttribute('aria-label','Time in the loop'); tl.appendChild(range); bar.appendChild(tl);
+  range.addEventListener('input', () => { st.t = +range.value; st.paused = true; kPause.textContent = 'PLAY'; });
+  function sync(){ lookKeys.forEach((k,i) => k.setAttribute('aria-pressed', 'ABC'[i]===st.look)); kCorr.setAttribute('aria-pressed', st.mode==='corr'); kBlock.setAttribute('aria-pressed', st.mode==='block'); kTry.setAttribute('aria-pressed', st.mode==='try'); kTurn.setAttribute('aria-pressed', st.turn);
+    const tr = st.mode==='try'; kReset.hidden = !tr; kPause.hidden = tr; tl.style.display = tr ? 'none' : ''; host.classList.toggle('try', tr); }
+  function aim(){ const c = b.cam[st.mode==='block' ? 'block' : 'corr']; st.yaw = c.yaw; st.pitch = c.pitch; st.dist = c.dist; st.tgt = c.tgt.slice(); st.turn = st.mode==='block' && !reduced; }
+  const addLabel = (text, cls, p) => { const el = document.createElement('div'); el.className = 'lbl '+(cls||''); el.textContent = text; host.appendChild(el); const l = {el, p}; labels.push(l); return l; };
+
+  function rebuild(){
+    if (root){ scene.remove(root); dispose(root); } labels.forEach(l => l.el.remove()); labels = [];
+    PAL = PALS[st.pal];
+    root = new THREE.Group(); scene.add(root);
+    const look = b.looks[st.look], bench = st.mode==='block', ctx = {root, mode:bench ? 'block' : 'corr', block:b, look}; anims = [];
+    if (!bench) corridor(root, b.corr); else bench7(root);
+    for (const s of b.spots[bench ? 'block' : 'corr']){ const [unit,x,y,z,yaw,opt,label,cls,ly] = s; const g = grp(root,x,y,z,0,yaw,0);
+      const fn = look.units[unit](g, Object.assign({yaw}, opt||{}), ctx); if (fn) anims.push(fn);
+      if (st.mode==='try' && opt && opt.pick!=null) g.userData.pick = opt.pick;
+      if (bench && opt && opt.box){ const [w,h,d] = opt.box; outline(g,w,h,d); }
+      if (label && !bench) addLabel(label, cls, new THREE.Vector3(x, y+(ly||1), z)); }
+    fig = null; if (b.player && st.mode==='corr'){ fig = figure(b.player); root.add(fig.g); }
+    extra = b.extra ? b.extra(ctx) : null;
+    apply();
+  }
+  function bench7(r){ bench(r, 7.5, 4); }
+  function evNow(){
+    if (st.mode==='block') return b.bench(st.t);
+    if (st.mode==='try') return b.P.ev(st.S, st.clock);
+    const S = replay(b, st.t), ev = b.P.ev(S, st.t); ev.S = S;
+    const p = track(b.keys, st.t), h = heading(b.keys, st.t); let dx = h.dx, dz = h.dz, reach = 0;
+    for (const [ta, pk] of b.script){ if (pk==='roll') continue; const k = pulse(st.t, ta-0.6, ta-0.4, ta+0.3, ta+0.6); if (k>0){ const w = b.P.where(pk, replay(b, ta-0.01)); if (w){ const ddx = w[0]-p.x, ddz = w[1]-p.z, d = Math.hypot(ddx,ddz); if (d>0.01){ dx = ddx/d; dz = ddz/d; } } reach = Math.max(reach, pulse(st.t, ta-0.25, ta-0.05, ta+0.2, ta+0.45)); } }
+    ev.p = {x:p.x, z:p.z, dx, dz, walk:p.moving?st.t*7:0, amp:p.moving?0.55:0, op:Math.min(fadeIn(st.t,0,0.3),1-sm(st.t,b.L-0.6,b.L-0.1)), reach};
+    return ev; }
+  function apply(){
+    const ev = evNow(), t = st.mode==='try' ? st.clock : st.t;
+    for (const f of anims) f(ev,t);
+    if (extra) extra(ev,t);
+    if (fig && ev.p){ const p = ev.p; fig.at(p.x,0,p.z,p.dx,p.dz); fig.walk(p.walk||0,p.amp||0); fig.opacity(p.op==null?1:p.op); if (p.reach>0) fig.reach(p.reach); }
+    let html, tone = '';
+    if (st.mode==='try'){ html = `<b>TRY</b>${esc(st.S.used ? ev.say : b.hint)}`; tone = st.S.used ? ev.tone : ''; }
+    else { const beats = st.mode==='block' ? b.beatsBlock : b.beats; let txt = beats[0][1], n = 1; beats.forEach(([bt,s],i) => { if (st.t>=bt){ txt = s; n = i+1; } }); html = `<b>${n}/${beats.length}</b>${esc(txt)}`; }
+    if (beat.innerHTML !== html) beat.innerHTML = html; beat.className = 'beat' + (tone ? ' '+tone : '');
+    range.value = st.t.toFixed(2);
+    /* the rule's plan */
+    pc.setTransform(2,0,0,2,0,0); pc.imageSmoothingEnabled = false; pc.clearRect(0,0,240,120); prect(pc,0,0,240,120,'#0C0E12');
+    const S = st.mode==='try' ? st.S : st.mode==='corr' ? ev.S : st.S, pev = st.mode==='block' ? b.P.ev(st.S, st.clock) : ev;
+    b.P.draw2d(pc, S, pev);
+  }
+  function work(pk){ if (pk==null) return; if (st.mode!=='try') setMode('try'); st.clock = performance.now()/1000; st.S.used = true; b.P.act(st.S, pk, st.clock); }
+  plan.addEventListener('click', e => { const r = plan.getBoundingClientRect(), x = (e.clientX-r.left)/r.width*240, y = (e.clientY-r.top)/r.height*120; if (st.mode!=='try') setMode('try'); work(b.P.hit2d(st.S, x, y)); });
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  function pickAt(e){ const r = canvas.getBoundingClientRect(); ndc.set((e.clientX-r.left)/r.width*2-1, -((e.clientY-r.top)/r.height)*2+1); ray.setFromCamera(ndc, cam);
+    for (const h of ray.intersectObject(root, true)){ let o = h.object; while (o && o.userData.pick==null && o!==root) o = o.parent; if (o && o.userData.pick!=null) return o.userData.pick; } return null; }
+  let drag = null;
+  canvas.addEventListener('pointerdown', e => { drag = {x:e.clientX, y:e.clientY, yaw:st.yaw, pitch:st.pitch, moved:false}; st.wheel = true; canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing'; });
+  canvas.addEventListener('pointermove', e => { if (!drag) return; if (Math.hypot(e.clientX-drag.x, e.clientY-drag.y) > 5) drag.moved = true; st.yaw = drag.yaw - (e.clientX-drag.x)*0.008; st.pitch = clamp(drag.pitch + (e.clientY-drag.y)*0.006, -0.15, 1.35); });
+  const end = e => { if (drag && !drag.moved && st.mode==='try' && e.type==='pointerup') work(pickAt(e)); drag = null; canvas.style.cursor = ''; };
+  canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
+  host.addEventListener('pointerleave', () => { st.wheel = false; });
+  canvas.addEventListener('wheel', e => { if (!st.wheel) return; e.preventDefault(); st.dist = clamp(st.dist*Math.pow(1.0015, e.deltaY), 2, 40); }, {passive:false});
+  function resize(){ const w = host.clientWidth||400, h = host.clientHeight||300; renderer.setSize(w,h,false); cam.aspect = w/h; cam.updateProjectionMatrix(); }
+  new ResizeObserver(resize).observe(host); resize();
+  new IntersectionObserver(es => { for (const e of es) st.vis = e.isIntersecting; }, {rootMargin:'120px'}).observe(sec);
+  const v3 = new THREE.Vector3();
+  function render(dt){
+    st.clock = performance.now()/1000; if (!st.paused && st.mode!=='try') st.t = (st.t + dt) % b.L;
+    if (st.turn) st.yaw += dt*0.3;
+    apply();
+    const [tx,ty,tz] = st.tgt, cp = Math.cos(st.pitch), D = st.dist * (st.mode!=='block' ? clamp(1.45/cam.aspect,1,2.1) : clamp(1.1/cam.aspect,1,1.7));
+    cam.position.set(tx + Math.sin(st.yaw)*cp*D, ty + Math.sin(st.pitch)*D, tz + Math.cos(st.yaw)*cp*D); cam.lookAt(tx,ty,tz);
+    renderer.render(scene, cam);
+    const w = host.clientWidth, h = host.clientHeight;
+    for (const l of labels){ v3.copy(l.p).project(cam); const on = v3.z<1 && Math.abs(v3.x)<1.05 && Math.abs(v3.y)<1.05; l.el.style.display = on ? '' : 'none';
+      if (on){ l.el.style.left = ((v3.x+1)/2*w)+'px'; l.el.style.top = ((1-v3.y)/2*h)+'px'; } }
+  }
+  aim(); sync(); if (reduced) st.t = b.beats[Math.min(2,b.beats.length-1)][0] + 0.6;
+  rebuild();
+  viewers.push({st, render});
+}
+
+function start(){
+  BLOCKS.forEach(makeViewer);
+  let last = performance.now();
+  const loop = now => { const dt = Math.min(0.05, Math.max(0,(now-last)/1000)); last = now;
+    for (const v of viewers) if (v.st.vis && !document.hidden) v.render(dt);
+    requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+start();
+
+}
+</script>
+</body>
+</html>

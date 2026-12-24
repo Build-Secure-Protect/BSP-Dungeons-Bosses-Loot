@@ -1,0 +1,145 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "bronze": "bsp_dungeons_bosses_loot:block/vault_door/bronze",
+    "particle": "bsp_dungeons_bosses_loot:block/vault_door/bronze"
+  },
+  "elements": [
+    {
+      "from": [
+        4.0,
+        0,
+        5.6
+      ],
+      "to": [
+        12.0,
+        1.6,
+        10.4
+      ],
+      "faces": {
+        "west": {
+          "texture": "#bronze",
+          "uv": [
+            0,
+            0,
+            4.8,
+            1.6
+          ]
+        },
+        "east": {
+          "texture": "#bronze",
+          "uv": [
+            0,
+            0,
+            4.8,
+            1.6
+          ]
+        },
+        "down": {
+          "texture": "#bronze",
+          "uv": [
+            0,
+            0,
+            8.0,
+            4.8
+          ]
+        },
+        "up": {
+          "texture": "#bronze",
+          "uv": [
+            0,
+            0,
+            8.0,
+            4.8
+          ]
+        },
+        "north": {
+          "texture": "#bronze",
+          "uv": [
+            0,
+            0,
+            8.0,
+            1.6
+          ]
+        },
+        "south": {
+          "texture": "#bronze",
+          "uv": [
+            0,
+            0,
+            8.0,
+            1.6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4.64,
+        1.6,
+        6.08
+      ],
+      "to": [
+        11.36,
+        2.4,
+        9.92
+      ],
+      "faces": {
+        "west": {
+          "texture": "#bronze",
+          "uv": [
+            0,
+            0,
+            3.84,
+            0.8
+          ]
+        },
+        "east": {
+          "texture": "#bronze",
+          "uv": [
+            0,
+            0,
+            3.84,
+            0.8
+          ]
+        },
+        "down": {
+          "texture": "#bronze",
+          "uv": [
+            0,
+            0,
+            6.72,
+            3.84
+          ]
+        },
+        "up": {
+          "texture": "#bronze",
+          "uv": [
+            0,
+            0,
+            6.72,
+            3.84
+          ]
+        },
+        "north": {
+          "texture": "#bronze",
+          "uv": [
+            0,
+            0,
+            6.72,
+            0.8
+          ]
+        },
+        "south": {
+          "texture": "#bronze",
+          "uv": [
+            0,
+            0,
+            6.72,
+            0.8
+          ]
+        }
+      }
+    }
+  ]
+}

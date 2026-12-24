@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "layers=1": {
+      "model": "bsp_dungeons_bosses_loot:block/trap_sand_height2"
+    },
+    "layers=2": {
+      "model": "bsp_dungeons_bosses_loot:block/trap_sand_height4"
+    },
+    "layers=3": {
+      "model": "bsp_dungeons_bosses_loot:block/trap_sand_height6"
+    },
+    "layers=4": {
+      "model": "bsp_dungeons_bosses_loot:block/trap_sand_height8"
+    },
+    "layers=5": {
+      "model": "bsp_dungeons_bosses_loot:block/trap_sand_height10"
+    },
+    "layers=6": {
+      "model": "bsp_dungeons_bosses_loot:block/trap_sand_height12"
+    },
+    "layers=7": {
+      "model": "bsp_dungeons_bosses_loot:block/trap_sand_height14"
+    },
+    "layers=8": {
+      "model": "bsp_dungeons_bosses_loot:block/trap_sand_height16"
+    }
+  }
+}

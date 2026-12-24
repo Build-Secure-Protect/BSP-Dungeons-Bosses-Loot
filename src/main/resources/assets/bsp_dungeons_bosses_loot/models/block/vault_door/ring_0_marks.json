@@ -1,0 +1,34 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "marks": "bsp_dungeons_bosses_loot:block/vault_door/ring_0_marks",
+    "glow": "bsp_dungeons_bosses_loot:block/vault_door/glow",
+    "particle": "bsp_dungeons_bosses_loot:block/vault_door/glow"
+  },
+  "elements": [
+    {
+      "from": [
+        -3.2,
+        -3.2,
+        9.04
+      ],
+      "to": [
+        19.2,
+        19.2,
+        9.04
+      ],
+      "faces": {
+        "south": {
+          "texture": "#marks",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

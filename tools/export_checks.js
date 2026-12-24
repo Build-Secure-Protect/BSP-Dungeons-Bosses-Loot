@@ -1,0 +1,439 @@
+/*
+ * The checks on an exported version (tools/export_dungeon.js runs them; Structure Pipeline brief 3.1):
+ *   - exactly one Legendary chest, on the Boss Altar's step (D208), and every chest, guard and the boss standing on a block;
+ *   - both blocks a guard or the boss stands in (its spot and the block over it, D388) open in the base: its own marker and air;
+ *   - no overlay variant changes a part (a chest, a guard, the boss, the altar, a vault door) or the block under one, or
+ *     the block over a chest, a guard or the boss; a trap or room variant that does is dropped and listed, a puzzle with
+ *     a rule that does fails;
+ *   - every chest, guard and the boss reachable with secrets open, the base alone and with each overlay variant alone
+ *     (the sealed vault door counted open); a variant that cuts one off is dropped as above;
+ *   - neighbouring overlays agree where they share cells (every pair of variants of two different overlays);
+ *   - every trap spot keeps every trap of the page's list, at every depth it digs (D455: none dropped, so every spot rolls a Sealing Room),
+ *     and each kept variant holds every trap block it records;
+ *   - nothing over a floor trap (crumbling tiles, flame vents, the recall rune, a pit's lid): the cell above each is open (D465);
+ *   - every puzzle's spots present, as its rule reads them (the counterweights, the rail yard traced as puzzle/RailYard follows its
+ *     rails, the fitting stones' socket and spaced sill);
+ *   - no cell of the base or of an overlay is ore (D434, D460: a copy's ore is only the veins it rolls from the candidates);
+ *   - every arrow trap wired (D480): two tripwire hooks facing each other across the corridor, each hung on a solid block, string
+ *     from one to the other; redstone lying on the block each hook hangs on and on the block behind every dispenser, joined as
+ *     vanilla's wire joins (along, and one up or down where the cell over the lower is open), at most 15 from its hook; every
+ *     redstone cell and every cell opened for it closed in on every side but by more of the wiring, so it opens into nothing;
+ *   - every pit's plate and lid recorded (D479): one record, the plate on a solid block, its nine cells shut trapdoors;
+ *   - the parts as the server's CopyParts.check and SealingRooms.check would take them.
+ */
+'use strict';
+/* kinds a player walks or falls through (as tools/preview/dryrun.js) */
+const THROUGH = new Set(['water', 'web', 'string', 'plate', 'trapdoor', 'ladder', 'redstone', 'carpet', 'moss', 'candle', 'lantern', 'chain',
+  'banner', 'flame', 'sandtrap', 'bone', 'skull', 'ember', 'leaf', 'root', 'gravel', 'rail', 'plever', 'hook']);
+/* the floor traps, whose cell above must be open (D465); a pit's lid is its trapdoors */
+const FLOOR_TRAPS = new Set(['crumbling tiles', 'flame vents', 'recall rune']);
+/* the server's numbers (copy/CopyParts, trap/SealingRooms) */
+const MAX_PART_BLOCKS = 64, MAX_SPOTS = 4096, MAX_VAULTS = 16, MAX_VAULT_SPAN = 64, SAND_LAYERS = 2, MIN_HEIGHT = SAND_LAYERS + 2,
+  LEVER_LOWEST = SAND_LAYERS, LEVER_HIGHEST = SAND_LAYERS + 1;
+const key = (x, y, z) => x + ',' + y + ',' + z;
+const DV = { north: [0, 0, -1], south: [0, 0, 1], east: [1, 0, 0], west: [-1, 0, 0], up: [0, 1, 0], down: [0, -1, 0] };
+
+function run(T, R, forms) {
+  const lines = [];
+  let failed = 0;
+  const fail = m => { lines.push('  FAIL: ' + m); failed++; };
+  const note = m => lines.push('  ' + m);
+  const S = forms.shut, O = forms.open, P = R.parts, tok = R.tokens;
+  if (O.traps.length !== S.traps.length || O.pools.length !== S.pools.length || O.rooms.length !== S.rooms.length) fail('the open and shut builds defer different overlays');
+
+  /* ---- the Legendary chest and the parts ---- */
+  const L = P.chests.filter(c => c.tier === 'L');
+  if (L.length !== 1) fail(`exactly one Legendary chest wanted, found ${L.length}`);
+  else if (!P.altar) fail('a Legendary chest but no Boss Altar');
+  else if (L[0].at.join() !== P.altar.step.join()) fail(`the Legendary chest at ${L[0].at} is not on the altar's step ${P.altar.step}`);
+  else note(`one Legendary chest, on the altar's step ${P.altar.step.join(',')}`);
+  const baseMap = new Map(R.base.map(([x, y, z, t]) => [key(x, y, z), t]));
+  const solidAt = (m, x, y, z) => { const t = m.get(key(x, y, z)); return t !== undefined && tok[t].k !== 'air' && !THROUGH.has(tok[t].k); };
+  for (const [what, list] of [['chest', P.chests.map(c => c.at)], ['guard', P.guards], ['boss', P.boss]]) for (const [x, y, z] of list) {
+    if (!solidAt(baseMap, x, y - 1, z) && !(y - 1 === -1 && !baseMap.has(key(x, -1, z)))) fail(`the ${what} at ${x},${y},${z} stands on nothing`);
+  }
+  /* head room in the base (D388): a guard's or the boss's spot holds its marker and the block over it is air (a cell the copy
+     leaves as the land was is open only above the page's ground) */
+  const airAt = (m, x, y, z) => { const t = m.get(key(x, y, z)); return t === undefined ? y >= 0 : tok[t].k === 'air'; };
+  let heads = 0;
+  for (const [what, list] of [['guard', P.guards], ['boss', P.boss]]) for (const [x, y, z] of list) {
+    const t = baseMap.get(key(x, y, z));
+    if (t === undefined || tok[t].k !== what) fail(`the ${what} at ${x},${y},${z} does not stand in its own spot in the base`);
+    if (!airAt(baseMap, x, y + 1, z)) fail(`the ${what} at ${x},${y},${z} has no head room in the base: ${baseMap.has(key(x, y + 1, z)) ? tok[baseMap.get(key(x, y + 1, z))].k : 'the land'} over it`);
+    else heads++;
+  }
+  note(`${heads} of ${P.guards.length + P.boss.length} guard and boss spots open to the head in the base`);
+  const parts = new Map();
+  const addPart = (at, what) => parts.set(key(...at), what);
+  for (const c of P.chests) { addPart(c.at, 'chest'); addPart([c.at[0], c.at[1] - 1, c.at[2]], 'under a chest'); addPart([c.at[0], c.at[1] + 1, c.at[2]], 'over a chest'); }
+  for (const g of P.guards) { addPart(g, 'guard spot'); addPart([g[0], g[1] - 1, g[2]], 'under a guard spot'); addPart([g[0], g[1] + 1, g[2]], 'head room over a guard spot'); }
+  for (const b of P.boss) { addPart(b, 'boss'); addPart([b[0], b[1] - 1, b[2]], 'under the boss'); addPart([b[0], b[1] + 1, b[2]], 'head room over the boss'); }
+  if (P.altar) for (const a of P.altar.cells) { addPart(a, 'altar'); addPart([a[0], a[1] - 1, a[2]], 'under the altar'); }
+  for (const v of P.vaults) for (const d of v.door) { addPart(d, 'vault door'); if (d[1] === v.master[1] - 1) addPart([d[0], d[1] - 1, d[2]], 'under a vault door'); }
+  const touches = cells => { for (const c of cells) { const w = parts.get(key(c[0], c[1], c[2])); if (w) return `${w} at ${c[0]},${c[1]},${c[2]}`; } return null; };
+  const addsChest = cells => cells.some(c => tok[c[3]].role === 'chest');
+
+  /* ---- reach, with secrets open, the base alone and with each variant alone ---- */
+  const targets = [...P.chests.map(c => ['chest', c.at]), ...P.guards.map(g => ['guard', g]), ...P.boss.map(b => ['boss', b])];
+  const cut = b => {
+    const seen = flood(b, R);
+    return targets.filter(([, [x, y, z]]) => ![[0, 0, 0], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, -1]].some(([a, c, d]) => seen.has(key(x + a, y + c, z + d))))
+      .map(([w, p]) => `${w} at ${p.join(',')}`);
+  };
+  const cut0 = cut(O.base);
+  if (cut0.length) fail('cut off in the base with secrets open: ' + cut0.join('; '));
+
+  /* a Sealing Room must close: every block of its walls, floor and ceiling solid, but for its doors, plate, spouts and lever */
+  const leaky = v => {
+    for (const inner of v.rooms) {
+      const m = new Map(baseMap); for (const [x, y, z, t] of v.cells) m.set(key(x, y, z), t);
+      const own = new Set(v.blocks.map(b => key(...b.at)));
+      for (let x = inner[0] - 1; x <= inner[3] + 1; x++) for (let y = inner[1] - 1; y <= inner[4] + 1; y++) for (let z = inner[2] - 1; z <= inner[5] + 1; z++) {
+        const inIn = x >= inner[0] && x <= inner[3] && y >= inner[1] && y <= inner[4] && z >= inner[2] && z <= inner[5];
+        if (inIn || own.has(key(x, y, z))) continue;
+        if (!solidAt(m, x, y, z)) return `its walls are open at ${x},${y},${z}`;
+      }
+    }
+    return null;
+  };
+  /* ---- each trap spot's variants ---- */
+  R.traps.forEach((spot, i) => {
+    const keep = [];
+    spot.variants.forEach((v, j) => {
+      const label = `${v.kind}${['shallow pit', 'deep pit'].includes(v.kind) ? ' ' + v.depth : ''}`;
+      const t = touches(v.cells) || leaky(v), add = addsChest(v.cells), c = t ? [] : cut(O.traps[i].variants[j].b);
+      const missing = v.blocks.filter(b => !v.cells.some(cl => cl[0] === b.at[0] && cl[1] === b.at[1] && cl[2] === b.at[2]));
+      if (t || add || c.length) spot.dropped.push({ kind: v.kind, depth: v.depth, why: t ? (t.startsWith('its walls') ? t : 'touches the ' + t) : add ? 'adds a chest' : 'cuts off ' + c.join('; ') });
+      else if (missing.length) fail(`trap spot ${i} ${label}: its ${missing[0].role} at ${missing[0].at} is not in its cells`);
+      else keep.push(v);
+    });
+    spot.variants = keep;
+    /* D465: nothing stands on a floor trap (crumbling tiles, flame vents, the rune, a pit's lid): the cell over each is open */
+    for (const v of keep) {
+      const m = new Map(v.cells.map(c => [key(c[0], c[1], c[2]), c[3]])), at = (x, y, z) => m.has(key(x, y, z)) ? m.get(key(x, y, z)) : baseMap.get(key(x, y, z));
+      for (const [x, y, z, tt] of v.cells) {
+        const T0 = tok[tt]; if (!FLOOR_TRAPS.has(T0.role) && !(T0.k === 'trapdoor' && /pit$/.test(v.kind))) continue;
+        const u = at(x, y + 1, z); if (u === undefined ? y + 1 < 0 : tok[u].k !== 'air') fail(`trap spot ${i} ${v.kind}: ${u === undefined ? 'the land' : tok[u].k} over its ${T0.role || 'lid'} at ${x},${y},${z} (D465)`);
+      }
+    }
+    /* D480: every arrow trap's hooks, string and redstone; D479: every pit's plate and lid recorded */
+    for (const v of keep) {
+      const why = /arrows$/.test(v.kind) ? wiring(v, baseMap, tok) : /pit$/.test(v.kind) ? pitRecord(v, baseMap, tok) : (v.pits && v.pits.length ? 'records a pit' : null);
+      if (why) fail(`trap spot ${i} ${v.kind}${/pit$/.test(v.kind) ? ' ' + v.depth : ''}: ${why}`);
+    }
+    for (const band of ['mild', 'mid', 'deadly']) if (!keep.some(v => v.band === band)) fail(`trap spot ${i} at ${spot.at} keeps no ${band} trap`);
+    /* D455: every spot rolls every trap, so none is dropped */
+    for (const kind of Object.values(T.TRAPS).flat()) if (!keep.some(v => v.kind === kind)) fail(`trap spot ${i} at ${spot.at} keeps no ${kind} (D455)`);
+    if (spot.dropped.length) fail(`trap spot ${i} at ${spot.at} drops ${spot.dropped.map(d => d.kind + (d.depth ? ' ' + d.depth : '')).join(', ')} (D455)`);
+    note(`trap spot ${i} at ${spot.at.join(',')} (level ${spot.level}, ${spot.axis}): ${keep.length} variants kept, ${spot.dropped.length} dropped`
+      + (spot.dropped.length ? ' (' + spot.dropped.map(d => d.kind + (d.depth ? ' ' + d.depth : '') + ': ' + d.why).join('; ') + ')' : ''));
+  });
+
+  /* ---- the puzzles: each pool puzzle alone; one with a rule must pass whole ---- */
+  let k = 0;
+  O.pools.forEach(pool => pool.forEach(p => {
+    const R0 = R.puzzles[k++], t = touches(R0.cells), add = addsChest(R0.cells), c = cut(p.b);
+    const why = t ? 'touches the ' + t : add ? 'adds a chest' : c.length ? 'cuts off ' + c.join('; ') : null;
+    if (why && R0.rule) fail(`the puzzle ${R0.code} (${R0.rule}) ${why}`);
+    else if (why) { R0.dropped = why; note(`puzzle ${R0.code} (no rule yet) dropped: ${why}`); }
+    if (!R0.rule) return;
+    /* its spots as the rule reads them */
+    const m = new Map(baseMap); for (const [x, y, z, tt] of R0.cells) m.set(key(x, y, z), tt);
+    const why2 = (PUZZLE_CHECKS[R0.rule] || (() => [`no export check for the rule ${R0.rule}`]))(R0, m, tok, baseMap, R);
+    for (const w of why2) fail(`the puzzle ${R0.code} (${R0.rule}): ${w}`);
+    const role = {};
+    for (const s of R0.spots) role[s.role] = (role[s.role] || 0) + 1;
+    note(`puzzle ${R0.code} (${R0.rule}): ${R0.spots.length} spots in the rule's order (${Object.entries(role).map(([a, b]) => b + ' ' + a).join(', ')}), ${R0.cells.length} cells`);
+  }));
+  if (!R.puzzles.some(p => p.rule && !p.dropped)) fail('no puzzle of the pool has a rule (D342)');
+
+  /* ---- the dressed rooms (D353) ---- */
+  R.rooms.forEach((room, i) => {
+    const keep = [];
+    room.variants.forEach((v, j) => {
+      const t = touches(v.cells), add = addsChest(v.cells), c = t || add ? [] : cut(O.rooms[i].variants[j].b);
+      if (t || add || c.length) room.dropped.push({ kind: v.kind, why: t ? 'touches the ' + t : add ? 'adds a chest' : 'cuts off ' + c.join('; ') });
+      else keep.push(v);
+    });
+    room.variants = keep;
+    if (!keep.length) fail(`dressed room ${i} (${room.kind}) keeps no kind`);
+    note(`dressed room ${i} (${room.kind}, ${room.box.join(',')}): ${keep.length} kinds kept${room.dropped.length ? ', dropped ' + room.dropped.map(d => d.kind + ' (' + d.why + ')').join('; ') : ''}`);
+  });
+
+  /* ---- neighbouring overlays agree where they share cells ---- */
+  const groups = [
+    ...R.traps.map((s, i) => ({ name: `trap spot ${i}`, vars: s.variants.map(v => ({ name: v.kind + ' ' + v.depth, cells: v.cells })) })),
+    { name: 'the puzzle pool', vars: R.puzzles.filter(p => !p.dropped).map(p => ({ name: p.code, cells: p.cells })) },
+    ...R.rooms.map((r, i) => ({ name: `room ${i}`, vars: r.variants.map(v => ({ name: v.kind, cells: v.cells })) }))];
+  for (const g of groups) for (const v of g.vars) v.map = new Map(v.cells.map(c => [key(c[0], c[1], c[2]), c[3]]));
+  let shared = 0, clash = [];
+  for (let a = 0; a < groups.length; a++) for (let b = a + 1; b < groups.length; b++) for (const va of groups[a].vars) for (const vb of groups[b].vars) {
+    const [small, big] = va.map.size < vb.map.size ? [va, vb] : [vb, va];
+    for (const [kk, t] of small.map) if (big.map.has(kk)) { shared++; if (big.map.get(kk) !== t) clash.push(`${groups[a].name} ${va.name} and ${groups[b].name} ${vb.name} at ${kk}`); }
+  }
+  if (clash.length) fail(`overlays disagree on ${clash.length} shared cells: ${clash.slice(0, 6).join('; ')}${clash.length > 6 ? '; ...' : ''}`);
+  else note(`overlays agree on every shared cell (${shared} shared cell pairs)`);
+  for (const g of groups) for (const v of g.vars) delete v.map;
+
+  /* ---- ore only in the rolled veins (D434, D460): no cell the copy writes from its base or an overlay is ore ---- */
+  const oreCells = [['the base', R.base], ...R.traps.flatMap((s, i) => s.variants.map(v => [`trap spot ${i} ${v.kind}`, v.cells])),
+    ...R.puzzles.map(p => [`the puzzle ${p.code}`, p.cells]), ...R.rooms.flatMap((r, i) => r.variants.map(v => [`room ${i} ${v.kind}`, v.cells]))]
+    .flatMap(([what, cells]) => cells.filter(c => /^ore/.test(tok[c[3]].k)).map(c => `${what} at ${c.slice(0, 3)}`));
+  if (oreCells.length) fail(`ore written outside the rolled veins (D460): ${oreCells.slice(0, 4).join('; ')}${oreCells.length > 4 ? '; ...' : ''}`);
+  else note('no ore written but the rolled veins');
+
+  /* ---- the parts as the server reads them ---- */
+  const all = [...R.base.map(c => c.slice(0, 3)), ...R.traps.flatMap(s => s.variants.flatMap(v => v.cells.map(c => c.slice(0, 3)))),
+    ...R.puzzles.flatMap(p => p.cells.map(c => c.slice(0, 3))), ...R.rooms.flatMap(r => r.variants.flatMap(v => v.cells.map(c => c.slice(0, 3))))];
+  const bounds = [0, 1, 2].map(i => Math.min(...all.map(c => c[i]))).concat([0, 1, 2].map(i => Math.max(...all.map(c => c[i]))));
+  R.bounds = bounds;
+  const inside = ([x, y, z]) => x >= bounds[0] && y >= bounds[1] && z >= bounds[2] && x <= bounds[3] && y <= bounds[4] && z <= bounds[5];
+  const boxOf = cells => [0, 1, 2].map(i => Math.min(...cells.map(c => c[i]))).concat([0, 1, 2].map(i => Math.max(...cells.map(c => c[i]))));
+  const span = b => (b[3] - b[0] + 1) * (b[4] - b[1] + 1) * (b[5] - b[2] + 1);
+  const copyParts = () => {
+    for (const v of P.vaults) { const b = boxOf(v.door); if (!inside(b.slice(0, 3)) || !inside(b.slice(3))) return 'a vault door lies outside the bounds'; if (span(b) > MAX_PART_BLOCKS) return 'a vault door is too large'; }
+    if (P.altar) { const b = boxOf(P.altar.cells); if (!inside(b.slice(0, 3)) || !inside(b.slice(3)) || span(b) > MAX_PART_BLOCKS) return 'the altar lies outside the bounds or is too large'; }
+    for (const c of P.chests) if (!inside(c.at)) return `the chest at ${c.at} lies outside the bounds`;
+    for (const p of R.puzzles) { for (const s of p.spots) if (!inside(s.at)) return `a puzzle spot at ${s.at} lies outside the bounds`; if (p.spots.length && !p.rule && !p.dropped) return null; }
+    const spots = Math.max(0, ...R.puzzles.map(p => p.spots.length));
+    const n = P.vaults.reduce((s, v) => s + v.door.length, 0) + (P.altar ? P.altar.cells.length : 0) + P.chests.length + spots;
+    if (n > MAX_SPOTS) return `${n} protected spots`;
+    if (P.vaults.length > MAX_VAULTS) return `${P.vaults.length} vaults`;
+    for (const v of P.vaults) { const b = v.inner;
+      if (b[3] - b[0] + 1 > MAX_VAULT_SPAN || b[4] - b[1] + 1 > MAX_VAULT_SPAN || b[5] - b[2] + 1 > MAX_VAULT_SPAN) return 'a vault is too wide';
+      if (!inside([b[0] - 1, b[1] - 1, b[2] - 1]) || !inside([b[3] + 1, b[4] + 1, b[5] + 1])) return `the vault ${b} has walls outside the bounds`; }
+    return null;
+  };
+  const cp = copyParts();
+  if (cp) fail('CopyParts.check would refuse: ' + cp); else note(`the parts fit the bounds ${bounds.join(',')} as CopyParts.check reads them`);
+  /* Sealing Rooms: each variant's room alone, then every pair of spots that could both roll one */
+  const shellOf = b => [b[0] - 1, b[1] - 1, b[2] - 1, b[3] + 1, b[4] + 1, b[5] + 1];
+  const hit = (a, b) => a[0] <= b[3] && a[3] >= b[0] && a[1] <= b[4] && a[4] >= b[1] && a[2] <= b[5] && a[5] >= b[2];
+  const within = (p, b) => p[0] >= b[0] && p[0] <= b[3] && p[1] >= b[1] && p[1] <= b[4] && p[2] >= b[2] && p[2] <= b[5];
+  let rooms = 0;
+  const shellsBySpot = R.traps.map(() => []);
+  R.traps.forEach((s, i) => s.variants.forEach(v => v.rooms.forEach(inner => {
+    rooms++;
+    const shell = shellOf(inner), why = (() => {
+      if (!inside(shell.slice(0, 3)) || !inside(shell.slice(3))) return 'its walls lie outside the bounds';
+      if (inner[4] - inner[1] + 1 < MIN_HEIGHT) return `it is under ${MIN_HEIGHT} high`;
+      let plates = 0, spouts = 0, doors = 0, levers = 0;
+      for (const b of v.blocks) { const p = b.at; if (!within(p, shell)) continue;
+        const over = p[0] >= inner[0] && p[0] <= inner[3] && p[2] >= inner[2] && p[2] <= inner[5];
+        if (b.role === 'sealing plate') { if (!over || p[1] !== inner[1] - 1) return `its plate at ${p} is not in its floor`; plates++; }
+        else if (b.role === 'sand spout') { if (!over || p[1] !== inner[4] + 1) return `a spout at ${p} is not in its ceiling`; spouts++; }
+        else if (b.role === 'sealing door') { if (within(p, inner) || p[1] < inner[1] || p[1] > inner[4]) return `a door at ${p} is not in its doorway`; doors++; }
+        else if (b.role === 'sealing lever') { const up = p[1] - inner[1], f = DV[b.facing] || [0, 1, 0];
+          if (up < LEVER_LOWEST || up > LEVER_HIGHEST || f[1] !== 0 || !within([p[0] + f[0], p[1], p[2] + f[2]], inner)) return `its lever at ${p} is not in a wall facing in, ${LEVER_LOWEST} or ${LEVER_HIGHEST} up`; levers++; }
+      }
+      if (!plates || !spouts || !doors || !levers) return `it lacks a part (${plates} plates, ${spouts} spouts, ${doors} doors, ${levers} levers)`;
+      return null;
+    })();
+    if (why) fail(`trap spot ${i} sealing room ${inner}: SealingRooms.check would refuse: ${why}`);
+    shellsBySpot[i].push(shell);
+  })));
+  for (let a = 0; a < shellsBySpot.length; a++) for (let b = a + 1; b < shellsBySpot.length; b++)
+    for (const s1 of shellsBySpot[a]) for (const s2 of shellsBySpot[b]) if (hit(s1, s2)) fail(`trap spots ${a} and ${b} could both roll Sealing Rooms whose walls touch`);
+  note(`${rooms} Sealing Room variants checked as SealingRooms.check reads them`);
+  return { lines, failed };
+}
+
+/* ---- each rule's spots, as the server's rule reads them ---- */
+const tokAt = (m, tok, at) => { const t = m.get(key(...at)); return t === undefined ? null : tok[t]; };
+const isSolid = (m, tok, at) => { const T0 = tokAt(m, tok, at); return at[1] < 0 && !T0 ? true : !!T0 && T0.k !== 'air' && !THROUGH.has(T0.k) && T0.role !== 'yard rail' && T0.role !== 'puzzle lever'; };
+const isOpen = (m, tok, at) => { const T0 = tokAt(m, tok, at); return T0 ? (T0.k === 'air' && !T0.role) || THROUGH.has(T0.k) && !T0.role : at[1] >= 0; };
+const H4 = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] };
+const PUZZLE_CHECKS = {
+  /* puzzle/Counterweights (D310): five stones with their weights, a free sill spot, a pan of four over four floor tiles, seventeen gate tiles */
+  counterweights(P, m, tok) {
+    const out = [], role = { stone: 0, sill: 0, pan: 0, 'pan tile': 0, gate: 0 };
+    for (const s of P.spots) {
+      const T0 = tokAt(m, tok, s.at);
+      const ok = s.role === 'stone' ? T0 && T0.role === 'puzzle piece' && T0.weight === s.weight
+        : s.role === 'sill' || s.role === 'pan' ? (!T0 || T0.k === 'air' || THROUGH.has(T0.k)) && isSolid(m, tok, [s.at[0], s.at[1] - 1, s.at[2]])
+        : T0 && T0.role === 'marked tile' && T0.facing === s.facing;
+      if (!ok) out.push(`its ${s.role} spot at ${s.at} is not as its rule reads it`);
+      role[s.role]++;
+    }
+    if (!(role.stone === 5 && role.sill >= 1 && role.pan === 4 && role['pan tile'] === 4 && role.gate === 17)) out.push(`the counterweights want 5 stones, a free sill spot, a pan of 4 and 17 gate tiles: ${JSON.stringify(role)}`);
+    return out;
+  },
+  /* puzzle/RailYard (D413, D435): every rail a spot, the start first; a switch is a plain rail on a floor tile that is a spot; the floor under every
+     other rail a spot; four two-way levers; the gate's tiles one per bay in the bays' order. The yard is followed here as the rule follows it, and
+     must be the tested yard: seven switches, eight bays, bay 1 the cart's leftmost, each gate tile in the wall beyond its bay, one block up */
+  rail_yard(P, m, tok) {
+    const out = [], by = r => P.spots.filter(s => s.role === r);
+    const rails = by('rail'), tiles = by('switch tile'), floors = by('rail floor'), levers = by('lever'), gate = by('gate');
+    const idx = new Map(rails.map((s, i) => [key(...s.at), i])), tileSet = new Set(tiles.map(s => key(...s.at)));
+    if (new Set(P.spots.map(s => key(...s.at))).size !== P.spots.length) out.push('a spot is listed twice');
+    for (const s of rails) {
+      const T0 = tokAt(m, tok, s.at), below = [s.at[0], s.at[1] - 1, s.at[2]];
+      if (!T0 || T0.role !== 'yard rail') out.push(`its rail spot at ${s.at} holds no rail`);
+      if (!tileSet.has(key(...below)) && !floors.some(f => key(...f.at) === key(...below))) out.push(`the block under the rail at ${s.at} is not a spot`);
+      if (!isSolid(m, tok, below)) out.push(`the rail at ${s.at} stands on nothing`);
+      if (!isOpen(m, tok, [s.at[0], s.at[1] + 1, s.at[2]])) out.push(`the cart has no room over the rail at ${s.at}`);
+    }
+    for (const s of tiles) { const T0 = tokAt(m, tok, s.at); if (!T0 || T0.role !== 'marked tile' || T0.facing !== 'up') out.push(`its switch tile at ${s.at} is no floor tile`); }
+    for (const s of levers) { const T0 = tokAt(m, tok, s.at); if (!T0 || T0.role !== 'puzzle lever' || T0.ways !== 'two') out.push(`its lever at ${s.at} is no two-way Puzzle Lever`);
+      else if (!isSolid(m, tok, [s.at[0], s.at[1] - 1, s.at[2]])) out.push(`its lever at ${s.at} stands on nothing`); }
+    for (const s of gate) { const T0 = tokAt(m, tok, s.at); if (!T0 || T0.role !== 'marked tile' || !H4[T0.facing]) out.push(`its gate tile at ${s.at} is no wall tile`); }
+    if (levers.length !== 4) out.push(`four levers wanted, found ${levers.length}`);
+    if (!rails.length) return out.concat(['no rails']);
+    /* the rule's tracer (RailYard.Tracer), flat rails only */
+    const shapeAt = at => (tokAt(m, tok, at) || {}).shape || '';
+    const exits = sh => ({ north_south: ['north', 'south'], east_west: ['east', 'west'], south_east: ['south', 'east'], south_west: ['south', 'west'],
+      north_west: ['north', 'west'], north_east: ['north', 'east'] })[sh] || [];
+    const OPP = { north: 'south', south: 'north', east: 'west', west: 'east' }, CCW = { north: 'west', west: 'south', south: 'east', east: 'north' };
+    const CW = { north: 'east', east: 'south', south: 'west', west: 'north' };
+    const step = (at, d) => [at[0] + H4[d][0], at[1], at[2] + H4[d][1]];
+    const start = rails[0].at, isSwitch = at => key(...at) !== key(...start) && idx.has(key(...at)) && tileSet.has(key(at[0], at[1] - 1, at[2]));
+    const next = (cur, d) => { const c = step(cur, d); if (!idx.has(key(...c)) || key(...c) === key(...start)) return null;
+      if (isSwitch(c)) return c; return exits(shapeAt(c)).includes(OPP[d]) ? c : null; };
+    const trace = (from, d) => { let cur = from, seen = new Set(); const path = [];
+      for (let n = 0; n < 256; n++) { const nx = next(cur, d); if (!nx) return path.length ? { at: cur, bay: true, d } : { at: cur, lost: true };
+        if (seen.has(key(...nx))) return { at: nx, lost: true }; seen.add(key(...nx)); path.push(nx);
+        if (isSwitch(nx)) return { at: nx, stem: OPP[d] };
+        const out2 = exits(shapeAt(nx)).filter(h => h !== OPP[d]); if (!out2.length) return { at: nx, bay: true, d }; cur = nx; d = out2[0]; }
+      return { at: cur, lost: true }; };
+    let root = null, d0 = null;
+    for (const h of exits(shapeAt(start))) { const t = trace(start, h); if (!t.lost && (t.stem || t.bay)) { root = t; d0 = h; break; } }
+    if (!root || !root.stem) return out.concat(['the start leads to no switch']);
+    const stems = new Map([[key(...root.at), root]]), todo = [root], bays = [];
+    while (todo.length && stems.size <= 24) {
+      const sw = todo.shift(), travel = OPP[sw.stem], ways = [CCW[travel], travel, CW[travel]].filter(d => next(sw.at, d));
+      if (ways.length !== 2) { out.push(`the switch at ${sw.at} has ${ways.length} ways out, not two`); continue; }
+      for (const w of ways) { const e = trace(sw.at, w);
+        if (e.lost) out.push(`a way out of the switch at ${sw.at} leads nowhere`);
+        else if (e.stem) { if (stems.has(key(...e.at))) out.push(`two ways meet at the switch at ${e.at}`); else { stems.set(key(...e.at), e); todo.push(e); } }
+        else bays.push(e); }
+    }
+    bays.sort((p, q) => idx.get(key(...p.at)) - idx.get(key(...q.at)));
+    if (stems.size !== 7 || bays.length !== 8) out.push(`the tested yard has 7 switches and 8 bays, found ${stems.size} and ${bays.length}`);
+    if (tiles.length !== stems.size || [...stems.keys()].some(k => { const [x, y, z] = k.split(',').map(Number); return !tileSet.has(key(x, y - 1, z)); })) out.push("the switch tiles are not the switches' tiles");
+    if (gate.length !== bays.length) out.push(`one gate tile per bay wanted: ${gate.length} tiles, ${bays.length} bays`);
+    /* bay 1 the cart's leftmost: the bays in order run from the cart's left to its right */
+    const left = H4[CCW[d0]], along = b => b.at[0] * left[0] + b.at[2] * left[1];
+    for (let i = 1; i < bays.length; i++) if (along(bays[i]) >= along(bays[i - 1])) { out.push(`bay ${i + 1} is not to the right of bay ${i} as the cart runs`); break; }
+    bays.forEach((b, i) => { const g = gate[i]; if (!g) return; const w = step(b.at, b.d);
+      if (key(w[0], w[1] + 1, w[2]) !== key(...g.at)) out.push(`gate tile ${i + 1} at ${g.at} is not in the wall beyond bay ${i + 1} (${b.at}), one block up`);
+      else if (tokAt(m, tok, g.at).facing !== OPP[b.d]) out.push(`gate tile ${i + 1} does not face its bay`); });
+    for (const s of floors) if (!rails.some(r => key(r.at[0], r.at[1] - 1, r.at[2]) === key(...s.at))) out.push(`a rail floor spot at ${s.at} has no rail over it`);
+    return out;
+  },
+  /* puzzle/FittingStones (D427, D429, D436): the cut stones at their sill spots and the free sill spot (stones + 1 spots, none beside another or a socket
+     spot), then the sixteen wall tiles row by row from the top left as one faces them, in one flat wall, then the open spot in front of each */
+  fitting_stones(P, m, tok, baseMap, R) {
+    const out = [], by = r => P.spots.filter(s => s.role === r);
+    const stones = by('stone'), free = by('sill'), tiles = by('socket'), fronts = by('front');
+    const want = String(R.id).endsWith('S') ? 3 : 4;
+    if (stones.length !== want) out.push(`${want} stones wanted (D436), found ${stones.length}`);
+    if (free.length !== 1) out.push(`one free sill spot wanted, found ${free.length}`);
+    if (tiles.length !== 16 || fronts.length !== 16) return out.concat([`16 socket tiles and 16 spots in front wanted, found ${tiles.length} and ${fronts.length}`]);
+    const f = tiles[0].facing, F = H4[f]; if (!F) return out.concat(['the socket does not face a side']);
+    const Rt = [F[1], -F[0]];
+    tiles.forEach((s, i) => { const want2 = [tiles[0].at[0] + Rt[0] * (i % 4), tiles[0].at[1] - Math.floor(i / 4), tiles[0].at[2] + Rt[1] * (i % 4)], T0 = tokAt(m, tok, s.at);
+      if (key(...s.at) !== key(...want2)) out.push(`socket tile ${i + 1} at ${s.at} is not in its row and column (${want2})`);
+      if (!T0 || T0.role !== 'marked tile' || T0.facing !== f) out.push(`socket tile ${i + 1} at ${s.at} is no wall tile facing ${f}`);
+      if (!isSolid(baseMap, tok, s.at)) out.push(`socket tile ${i + 1} at ${s.at} is not in a wall`);
+      const fr = fronts[i].at; if (key(...fr) !== key(s.at[0] + F[0], s.at[1], s.at[2] + F[1])) out.push(`the spot in front of socket tile ${i + 1} is not in front of it`);
+      if (!isOpen(m, tok, fr)) out.push(`the spot in front of socket tile ${i + 1} at ${fr} is not open`); });
+    for (const s of fronts.slice(12)) if (!isSolid(m, tok, [s.at[0], s.at[1] - 1, s.at[2]])) out.push(`the bottom row's spot at ${s.at} is not on the floor`);
+    for (const s of stones) { const T0 = tokAt(m, tok, s.at); if (!T0 || T0.role !== 'puzzle piece' || T0.piece !== 'cut') out.push(`its stone at ${s.at} is no cut stone`); }
+    for (const s of free) if (!isOpen(m, tok, s.at)) out.push(`its free sill spot at ${s.at} is not open`);
+    const sill = [...stones, ...free], others = P.spots;
+    for (const s of sill) {
+      if (!isSolid(m, tok, [s.at[0], s.at[1] - 1, s.at[2]])) out.push(`the sill spot at ${s.at} stands on nothing`);
+      for (const o of others) if (o !== s && o.at[1] === s.at[1] && Math.abs(o.at[0] - s.at[0]) + Math.abs(o.at[2] - s.at[2]) === 1) out.push(`the sill spot at ${s.at} has the ${o.role} spot at ${o.at} beside it (D429)`);
+    }
+    return out;
+  }
+};
+
+/* an arrow trap's wiring (D480), or why it would not fire: null when its hooks, string and redstone are as vanilla needs them */
+const H6 = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+function wiring(v, baseMap, tok) {
+  const m = new Map(baseMap); for (const [x, y, z, t] of v.cells) m.set(key(x, y, z), t);
+  const kind = at => { const t = m.get(key(...at)); return t === undefined ? (at[1] < 0 ? 'land' : 'air') : tok[t].k; };
+  const solid = at => { const k = kind(at); return k === 'land' || (k !== 'air' && !THROUGH.has(k)); };
+  const add = (a, d, n) => [a[0] + d[0] * (n || 1), a[1] + d[1] * (n || 1), a[2] + d[2] * (n || 1)];
+  const hooks = v.blocks.filter(b => b.role === 'tripwire hook'), disp = v.blocks.filter(b => b.role === 'dispenser');
+  if (hooks.length !== 2) return `${hooks.length} tripwire hooks, not 2`;
+  if (!disp.length) return 'no dispensers';
+  for (const h of hooks) if (kind(h.at) !== 'hook') return `no hook at its record ${h.at}`;
+  const [h0, h1] = hooks, d0 = DV[h0.facing];
+  if (!d0 || h1.facing !== { north: 'south', south: 'north', east: 'west', west: 'east' }[h0.facing]) return `its hooks face ${h0.facing} and ${h1.facing}, not each other`;
+  let n = 1; for (; n < 42 && kind(add(h0.at, d0, n)) === 'string'; n++);
+  if (n === 1 || key(...add(h0.at, d0, n)) !== key(...h1.at)) return `no string from the hook at ${h0.at} to the hook at ${h1.at}`;
+  const wire = new Set(v.cells.filter(c => tok[c[3]].k === 'redstone').map(c => key(c[0], c[1], c[2])));
+  /* the cells opened for the redstone to climb: an overlay's air where the base had a block, over a redstone cell */
+  const wasSolid = (x, y, z) => { const t = baseMap.get(key(x, y, z)); return t === undefined ? y < 0 : tok[t].k !== 'air' && !THROUGH.has(tok[t].k); };
+  const opened = new Set(v.cells.filter(c => tok[c[3]].k === 'air' && wasSolid(c[0], c[1], c[2]) && wire.has(key(c[0], c[1] - 1, c[2]))).map(c => key(c[0], c[1], c[2])));
+  for (const w of [...wire, ...opened]) {
+    const at = w.split(',').map(Number);
+    if (wire.has(w) && !solid(add(at, [0, -1, 0]))) return `its redstone at ${w} lies on nothing solid`;
+    for (const d of H6) { const q = add(at, d), k = key(...q); if (!wire.has(k) && !opened.has(k) && !solid(q)) return `its wiring at ${w} opens into ${kind(q)} at ${k}`; }
+  }
+  /* the signal: from the redstone on each hook's block, along the wire as vanilla joins it, 15 at the hook's block and one less a step */
+  const reach = new Map(), q = [];
+  for (const h of hooks) { const s = key(...add(add(h.at, DV[h.facing], -1), [0, 1, 0])); if (!solid(add(h.at, DV[h.facing], -1))) return `its hook at ${h.at} hangs on nothing solid`;
+    if (!wire.has(s)) return `no redstone on the block its hook at ${h.at} hangs on`; reach.set(s, 15); q.push(s); }
+  for (let i = 0; i < q.length; i++) {
+    const at = q[i].split(',').map(Number), p = reach.get(q[i]);
+    for (const d of [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]]) for (const dy of [0, 1, -1]) {
+      const to = add(at, [d[0], dy, d[2]]), k = key(...to);
+      if (!wire.has(k) || reach.has(k)) continue;
+      if (dy === 1 && solid(add(at, [0, 1, 0]))) continue;              // climbing: the cell over the lower must be open
+      if (dy === -1 && solid(add(to, [0, 1, 0]))) continue;
+      if (p - 1 < 1) continue;
+      reach.set(k, p - 1); q.push(k);
+    }
+  }
+  for (const w of wire) if (!reach.has(w)) return `its redstone at ${w} is joined to no hook`;
+  for (const d of disp) {
+    const back = add(d.at, DV[d.facing], -1);
+    if (!solid(back)) return `the block behind its dispenser at ${d.at} is not solid`;
+    if (!reach.has(key(...add(back, [0, 1, 0])))) return `no powered redstone on the block behind its dispenser at ${d.at}`;
+  }
+  return null;
+}
+/* a pit's record (D479), or why the server's rule could not open it */
+function pitRecord(v, baseMap, tok) {
+  if (!v.pits || v.pits.length !== 1) return `${v.pits ? v.pits.length : 0} pit records, not 1`;
+  const m = new Map(baseMap); for (const [x, y, z, t] of v.cells) m.set(key(x, y, z), t);
+  const kind = at => { const t = m.get(key(...at)); return t === undefined ? (at[1] < 0 ? 'land' : 'air') : tok[t].k; };
+  const { plate, lid } = v.pits[0];
+  if (kind(plate) !== 'plate') return `no plate at its record ${plate}`;
+  const under = kind([plate[0], plate[1] - 1, plate[2]]);
+  if (under === 'air' || THROUGH.has(under)) return `its plate at ${plate} stands on ${under}`;
+  if (lid.length !== 9) return `${lid.length} trapdoors in its lid, not 9`;
+  for (const c of lid) if (kind(c) !== 'trapdoor') return `its lid at ${c} is ${kind(c)}, not a trapdoor`;
+  if (Math.min(...lid.map(c => Math.abs(c[0] - plate[0]) + Math.abs(c[2] - plate[2]))) !== 2) return `its plate at ${plate} is not two from its lid`;
+  return null;
+}
+
+/* air a player could move through, flooded from above the copy (as the dry run's reach) */
+function flood(b, R) {
+  let mnx = 1e9, mny = 1e9, mnz = 1e9, mxx = -1e9, mxy = -1e9, mxz = -1e9;
+  const grow = (x, y, z) => { mnx = Math.min(mnx, x); mxx = Math.max(mxx, x); mny = Math.min(mny, y); mxy = Math.max(mxy, y); mnz = Math.min(mnz, z); mxz = Math.max(mxz, z); };
+  for (const e of b.v.values()) grow(e.x, e.y, e.z);
+  for (const k of b.air) grow(...k.split(',').map(Number));
+  mnx -= 2; mnz -= 2; mxx += 2; mxz += 2; mny -= 1; mxy = Math.max(mxy, 0) + 2;
+  const pass = (x, y, z) => {
+    if (x < mnx || x > mxx || y < mny || y > mxy || z < mnz || z > mxz) return false;
+    const e = b.v.get(b.key(x, y, z));
+    if (e) return THROUGH.has(e.t) || /^ch[BMEL]$|^guard$|^boss$/.test(e.t) || (b.open && e.t === 'door');
+    return y >= 0 || b.air.has(b.key(x, y, z));
+  };
+  const seen = new Set(), q = [];
+  for (let x = mnx; x <= mxx; x++) for (let z = mnz; z <= mxz; z++) if (pass(x, mxy, z)) { seen.add(key(x, mxy, z)); q.push([x, mxy, z]); }
+  for (let i = 0; i < q.length; i++) {
+    const [x, y, z] = q[i];
+    for (const [a, c, d] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {
+      const X = x + a, Y = y + c, Z = z + d, k = key(X, Y, Z);
+      if (!seen.has(k) && pass(X, Y, Z)) { seen.add(k); q.push([X, Y, Z]); }
+    }
+  }
+  return seen;
+}
+
+module.exports = { run, THROUGH };

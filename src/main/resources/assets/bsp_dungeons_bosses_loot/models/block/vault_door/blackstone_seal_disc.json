@@ -1,0 +1,33 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "disc": "bsp_dungeons_bosses_loot:block/vault_door/blackstone_disc",
+    "particle": "bsp_dungeons_bosses_loot:block/vault_door/blackstone_disc"
+  },
+  "elements": [
+    {
+      "from": [
+        -3.2,
+        -3.2,
+        7.84
+      ],
+      "to": [
+        19.2,
+        19.2,
+        7.84
+      ],
+      "faces": {
+        "south": {
+          "texture": "#disc",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

@@ -1,0 +1,9 @@
+{
+  "parent": "bsp_dungeons_bosses_loot:block/puzzle_lever/plate",
+  "textures": {
+    "stone": "bsp_dungeons_bosses_loot:block/vault_door/temple_stone",
+    "dark": "bsp_dungeons_bosses_loot:block/vault_door/temple_dark",
+    "bronze": "bsp_dungeons_bosses_loot:block/vault_door/bronze",
+    "cut": "bsp_dungeons_bosses_loot:block/turning_plinth/cut"
+  }
+}

@@ -1,0 +1,381 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "stone": "bsp_dungeons_bosses_loot:block/sealing_lever_stone",
+    "socket": "bsp_dungeons_bosses_loot:block/sealing_lever_socket",
+    "shard": "bsp_dungeons_bosses_loot:block/sealing_lever_shard",
+    "shard_lit": "bsp_dungeons_bosses_loot:block/sealing_lever_shard_lit",
+    "particle": "bsp_dungeons_bosses_loot:block/sealing_lever_stone"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        2
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#stone",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#stone",
+          "cullface": "east"
+        },
+        "down": {
+          "texture": "#stone",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#stone",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#socket"
+        },
+        "south": {
+          "texture": "#stone",
+          "cullface": "south"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        5,
+        2
+      ],
+      "faces": {
+        "west": {
+          "texture": "#stone",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#stone",
+          "cullface": "east"
+        },
+        "down": {
+          "texture": "#stone",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#socket"
+        },
+        "north": {
+          "texture": "#stone",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#stone"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        11,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        2
+      ],
+      "faces": {
+        "west": {
+          "texture": "#stone",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#stone",
+          "cullface": "east"
+        },
+        "down": {
+          "texture": "#socket"
+        },
+        "up": {
+          "texture": "#stone",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#stone",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#stone"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        5,
+        0
+      ],
+      "to": [
+        5,
+        11,
+        2
+      ],
+      "faces": {
+        "west": {
+          "texture": "#stone",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#socket"
+        },
+        "down": {
+          "texture": "#stone"
+        },
+        "up": {
+          "texture": "#stone"
+        },
+        "north": {
+          "texture": "#stone",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#stone"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        5,
+        0
+      ],
+      "to": [
+        16,
+        11,
+        2
+      ],
+      "faces": {
+        "west": {
+          "texture": "#socket"
+        },
+        "east": {
+          "texture": "#stone",
+          "cullface": "east"
+        },
+        "down": {
+          "texture": "#stone"
+        },
+        "up": {
+          "texture": "#stone"
+        },
+        "north": {
+          "texture": "#stone",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#stone"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        5,
+        0.6
+      ],
+      "to": [
+        6,
+        6,
+        2
+      ],
+      "faces": {
+        "west": {
+          "texture": "#socket"
+        },
+        "east": {
+          "texture": "#socket"
+        },
+        "down": {
+          "texture": "#socket"
+        },
+        "up": {
+          "texture": "#socket"
+        },
+        "north": {
+          "texture": "#socket"
+        },
+        "south": {
+          "texture": "#socket"
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        5,
+        0.6
+      ],
+      "to": [
+        11,
+        6,
+        2
+      ],
+      "faces": {
+        "west": {
+          "texture": "#socket"
+        },
+        "east": {
+          "texture": "#socket"
+        },
+        "down": {
+          "texture": "#socket"
+        },
+        "up": {
+          "texture": "#socket"
+        },
+        "north": {
+          "texture": "#socket"
+        },
+        "south": {
+          "texture": "#socket"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        10,
+        0.6
+      ],
+      "to": [
+        6,
+        11,
+        2
+      ],
+      "faces": {
+        "west": {
+          "texture": "#socket"
+        },
+        "east": {
+          "texture": "#socket"
+        },
+        "down": {
+          "texture": "#socket"
+        },
+        "up": {
+          "texture": "#socket"
+        },
+        "north": {
+          "texture": "#socket"
+        },
+        "south": {
+          "texture": "#socket"
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        10,
+        0.6
+      ],
+      "to": [
+        11,
+        11,
+        2
+      ],
+      "faces": {
+        "west": {
+          "texture": "#socket"
+        },
+        "east": {
+          "texture": "#socket"
+        },
+        "down": {
+          "texture": "#socket"
+        },
+        "up": {
+          "texture": "#socket"
+        },
+        "north": {
+          "texture": "#socket"
+        },
+        "south": {
+          "texture": "#socket"
+        }
+      }
+    },
+    {
+      "from": [
+        6.6,
+        5.6,
+        0.4
+      ],
+      "to": [
+        9.4,
+        10.4,
+        2
+      ],
+      "faces": {
+        "west": {
+          "texture": "#shard"
+        },
+        "east": {
+          "texture": "#shard"
+        },
+        "down": {
+          "texture": "#shard"
+        },
+        "up": {
+          "texture": "#shard"
+        },
+        "north": {
+          "texture": "#shard"
+        },
+        "south": {
+          "texture": "#shard"
+        }
+      }
+    },
+    {
+      "from": [
+        7.2,
+        6.2,
+        -0.2
+      ],
+      "to": [
+        8.8,
+        9.8,
+        1
+      ],
+      "faces": {
+        "west": {
+          "texture": "#shard"
+        },
+        "east": {
+          "texture": "#shard"
+        },
+        "down": {
+          "texture": "#shard"
+        },
+        "up": {
+          "texture": "#shard"
+        },
+        "north": {
+          "texture": "#shard"
+        },
+        "south": {
+          "texture": "#shard"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "bsp_dungeons_bosses_loot:block/memory_stone"
+    },
+    "facing=east": {
+      "model": "bsp_dungeons_bosses_loot:block/memory_stone",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "bsp_dungeons_bosses_loot:block/memory_stone",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "bsp_dungeons_bosses_loot:block/memory_stone",
+      "y": 270
+    }
+  }
+}

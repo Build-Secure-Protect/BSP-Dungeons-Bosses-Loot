@@ -1,0 +1,77 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "dark": "bsp_dungeons_bosses_loot:block/vault_door/temple_dark",
+    "particle": "bsp_dungeons_bosses_loot:block/vault_door/temple_dark"
+  },
+  "elements": [
+    {
+      "from": [
+        7.16,
+        -0.04,
+        7.16
+      ],
+      "to": [
+        8.84,
+        1.0,
+        8.84
+      ],
+      "faces": {
+        "west": {
+          "texture": "#dark",
+          "uv": [
+            0,
+            0,
+            1.68,
+            1.04
+          ]
+        },
+        "east": {
+          "texture": "#dark",
+          "uv": [
+            0,
+            0,
+            1.68,
+            1.04
+          ]
+        },
+        "down": {
+          "texture": "#dark",
+          "uv": [
+            0,
+            0,
+            1.68,
+            1.68
+          ]
+        },
+        "up": {
+          "texture": "#dark",
+          "uv": [
+            0,
+            0,
+            1.68,
+            1.68
+          ]
+        },
+        "north": {
+          "texture": "#dark",
+          "uv": [
+            0,
+            0,
+            1.68,
+            1.04
+          ]
+        },
+        "south": {
+          "texture": "#dark",
+          "uv": [
+            0,
+            0,
+            1.68,
+            1.04
+          ]
+        }
+      }
+    }
+  ]
+}

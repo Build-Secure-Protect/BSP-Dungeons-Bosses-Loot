@@ -1,0 +1,44 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "stone": "bsp_dungeons_bosses_loot:block/watcher_statue_stone",
+    "feathers": "bsp_dungeons_bosses_loot:block/watcher_statue_feathers",
+    "wing": "bsp_dungeons_bosses_loot:block/watcher_statue_wing",
+    "band": "bsp_dungeons_bosses_loot:block/watcher_statue_band",
+    "perch": "bsp_dungeons_bosses_loot:block/watcher_statue_perch",
+    "perch_top": "bsp_dungeons_bosses_loot:block/watcher_statue_perch_top",
+    "rim": "bsp_dungeons_bosses_loot:block/watcher_statue_rim",
+    "face": "bsp_dungeons_bosses_loot:block/watcher_statue_face",
+    "bronze": "bsp_dungeons_bosses_loot:block/watcher_statue_bronze",
+    "gold": "bsp_dungeons_bosses_loot:block/watcher_statue_gold",
+    "lens": "bsp_dungeons_bosses_loot:block/watcher_statue_lens",
+    "pupil": "bsp_dungeons_bosses_loot:block/watcher_statue_pupil",
+    "glow": "bsp_dungeons_bosses_loot:block/watcher_statue_glow",
+    "particle": "bsp_dungeons_bosses_loot:block/watcher_statue_stone"
+  },
+  "elements": [
+    {
+      "from": [
+        6.75,
+        23.75,
+        2.5
+      ],
+      "to": [
+        9.25,
+        26.25,
+        2.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glow",
+          "uv": [
+            6.75,
+            0.0,
+            9.25,
+            2.5
+          ]
+        }
+      }
+    }
+  ]
+}

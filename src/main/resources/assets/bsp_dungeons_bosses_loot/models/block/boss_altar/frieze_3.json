@@ -1,0 +1,33 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "glyph": "bsp_dungeons_bosses_loot:block/boss_altar/glyph_3",
+    "particle": "bsp_dungeons_bosses_loot:block/boss_altar/glyph_3"
+  },
+  "elements": [
+    {
+      "from": [
+        4.08,
+        15.28,
+        1.856
+      ],
+      "to": [
+        6.16,
+        17.36,
+        1.856
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glyph",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

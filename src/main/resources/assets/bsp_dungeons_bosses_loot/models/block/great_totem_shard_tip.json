@@ -1,0 +1,286 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "crystal": "bsp_dungeons_bosses_loot:block/totem_shard",
+    "glyph": "bsp_dungeons_bosses_loot:block/totem_shard_glyph",
+    "crumb": "minecraft:block/end_stone",
+    "particle": "bsp_dungeons_bosses_loot:block/totem_shard"
+  },
+  "elements": [
+    {
+      "from": [
+        4.0,
+        0,
+        6.6667
+      ],
+      "to": [
+        12.0,
+        1.168,
+        9.3333
+      ],
+      "faces": {
+        "west": {
+          "texture": "#crystal"
+        },
+        "east": {
+          "texture": "#crystal"
+        },
+        "up": {
+          "texture": "#crystal"
+        },
+        "north": {
+          "texture": "#crystal"
+        },
+        "south": {
+          "texture": "#crystal"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          8,
+          -16,
+          8
+        ]
+      },
+      "shade": false,
+      "forge_data": {
+        "block_light": 12,
+        "sky_light": 12
+      }
+    },
+    {
+      "from": [
+        4.4,
+        1.168,
+        6.7733
+      ],
+      "to": [
+        11.52,
+        5.312,
+        9.2267
+      ],
+      "faces": {
+        "west": {
+          "texture": "#crystal"
+        },
+        "east": {
+          "texture": "#crystal"
+        },
+        "down": {
+          "texture": "#crystal"
+        },
+        "up": {
+          "texture": "#crystal"
+        },
+        "north": {
+          "texture": "#crystal"
+        },
+        "south": {
+          "texture": "#crystal"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          8,
+          -16,
+          8
+        ]
+      },
+      "shade": false,
+      "forge_data": {
+        "block_light": 12,
+        "sky_light": 12
+      }
+    },
+    {
+      "from": [
+        5.12,
+        5.312,
+        6.9333
+      ],
+      "to": [
+        7.68,
+        10.64,
+        9.0667
+      ],
+      "faces": {
+        "west": {
+          "texture": "#crystal"
+        },
+        "east": {
+          "texture": "#crystal"
+        },
+        "down": {
+          "texture": "#crystal"
+        },
+        "up": {
+          "texture": "#crystal"
+        },
+        "north": {
+          "texture": "#crystal"
+        },
+        "south": {
+          "texture": "#crystal"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          8,
+          -16,
+          8
+        ]
+      },
+      "shade": false,
+      "forge_data": {
+        "block_light": 12,
+        "sky_light": 12
+      }
+    },
+    {
+      "from": [
+        5.76,
+        10.64,
+        7.0667
+      ],
+      "to": [
+        7.04,
+        13.6,
+        8.9333
+      ],
+      "faces": {
+        "west": {
+          "texture": "#crystal"
+        },
+        "east": {
+          "texture": "#crystal"
+        },
+        "down": {
+          "texture": "#crystal"
+        },
+        "up": {
+          "texture": "#crystal"
+        },
+        "north": {
+          "texture": "#crystal"
+        },
+        "south": {
+          "texture": "#crystal"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          8,
+          -16,
+          8
+        ]
+      },
+      "shade": false,
+      "forge_data": {
+        "block_light": 12,
+        "sky_light": 12
+      }
+    },
+    {
+      "from": [
+        8.32,
+        5.312,
+        6.9333
+      ],
+      "to": [
+        10.72,
+        9.456,
+        9.0667
+      ],
+      "faces": {
+        "west": {
+          "texture": "#crystal"
+        },
+        "east": {
+          "texture": "#crystal"
+        },
+        "down": {
+          "texture": "#crystal"
+        },
+        "up": {
+          "texture": "#crystal"
+        },
+        "north": {
+          "texture": "#crystal"
+        },
+        "south": {
+          "texture": "#crystal"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          8,
+          -16,
+          8
+        ]
+      },
+      "shade": false,
+      "forge_data": {
+        "block_light": 12,
+        "sky_light": 12
+      }
+    },
+    {
+      "from": [
+        8.8,
+        9.456,
+        7.0667
+      ],
+      "to": [
+        9.76,
+        11.824,
+        8.9333
+      ],
+      "faces": {
+        "west": {
+          "texture": "#crystal"
+        },
+        "east": {
+          "texture": "#crystal"
+        },
+        "down": {
+          "texture": "#crystal"
+        },
+        "up": {
+          "texture": "#crystal"
+        },
+        "north": {
+          "texture": "#crystal"
+        },
+        "south": {
+          "texture": "#crystal"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          8,
+          -16,
+          8
+        ]
+      },
+      "shade": false,
+      "forge_data": {
+        "block_light": 12,
+        "sky_light": 12
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false
+}

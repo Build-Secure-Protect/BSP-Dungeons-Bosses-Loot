@@ -1,0 +1,341 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "edge": "bsp_dungeons_bosses_loot:block/crumbling_tiles_edge",
+    "under": "bsp_dungeons_bosses_loot:block/crumbling_tiles_under",
+    "ledge": "bsp_dungeons_bosses_loot:block/crumbling_tiles_ledge",
+    "drip": "minecraft:block/dripstone_block",
+    "top": "bsp_dungeons_bosses_loot:block/crumbling_tiles_top_3",
+    "particle": "bsp_dungeons_bosses_loot:block/crumbling_tiles_top_3"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        9,
+        1
+      ],
+      "to": [
+        8,
+        12.5,
+        6.5
+      ],
+      "faces": {
+        "west": {
+          "texture": "#edge"
+        },
+        "east": {
+          "texture": "#edge"
+        },
+        "down": {
+          "texture": "#under"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "north": {
+          "texture": "#edge"
+        },
+        "south": {
+          "texture": "#edge"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "z",
+        "origin": [
+          4.5,
+          10.5,
+          4
+        ]
+      }
+    },
+    {
+      "from": [
+        8.5,
+        10,
+        1.5
+      ],
+      "to": [
+        15,
+        13.5,
+        6
+      ],
+      "faces": {
+        "west": {
+          "texture": "#edge"
+        },
+        "east": {
+          "texture": "#edge"
+        },
+        "down": {
+          "texture": "#under"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "north": {
+          "texture": "#edge"
+        },
+        "south": {
+          "texture": "#edge"
+        }
+      },
+      "rotation": {
+        "angle": -45,
+        "axis": "x",
+        "origin": [
+          12,
+          12,
+          4
+        ]
+      }
+    },
+    {
+      "from": [
+        1.5,
+        4,
+        7
+      ],
+      "to": [
+        6,
+        7.5,
+        11.5
+      ],
+      "faces": {
+        "west": {
+          "texture": "#edge"
+        },
+        "east": {
+          "texture": "#edge"
+        },
+        "down": {
+          "texture": "#under"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "north": {
+          "texture": "#edge"
+        },
+        "south": {
+          "texture": "#edge"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "x",
+        "origin": [
+          4,
+          6,
+          9
+        ]
+      }
+    },
+    {
+      "from": [
+        6.5,
+        5.5,
+        6.5
+      ],
+      "to": [
+        15,
+        9,
+        11
+      ],
+      "faces": {
+        "west": {
+          "texture": "#edge"
+        },
+        "east": {
+          "texture": "#edge"
+        },
+        "down": {
+          "texture": "#under"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "north": {
+          "texture": "#edge"
+        },
+        "south": {
+          "texture": "#edge"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "x",
+        "origin": [
+          11,
+          7,
+          9
+        ]
+      }
+    },
+    {
+      "from": [
+        1,
+        0.5,
+        11
+      ],
+      "to": [
+        9.5,
+        4,
+        15.5
+      ],
+      "faces": {
+        "west": {
+          "texture": "#edge"
+        },
+        "east": {
+          "texture": "#edge"
+        },
+        "down": {
+          "texture": "#under"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "north": {
+          "texture": "#edge"
+        },
+        "south": {
+          "texture": "#edge"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "z",
+        "origin": [
+          5,
+          2,
+          13
+        ]
+      }
+    },
+    {
+      "from": [
+        10,
+        1,
+        11.5
+      ],
+      "to": [
+        15,
+        4.5,
+        15.5
+      ],
+      "faces": {
+        "west": {
+          "texture": "#edge"
+        },
+        "east": {
+          "texture": "#edge"
+        },
+        "down": {
+          "texture": "#under"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "north": {
+          "texture": "#edge"
+        },
+        "south": {
+          "texture": "#edge"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [
+          12.5,
+          3,
+          13.5
+        ]
+      }
+    },
+    {
+      "from": [
+        7,
+        11,
+        7
+      ],
+      "to": [
+        9,
+        15,
+        9
+      ],
+      "faces": {
+        "west": {
+          "texture": "#drip"
+        },
+        "east": {
+          "texture": "#drip"
+        },
+        "down": {
+          "texture": "#drip"
+        },
+        "up": {
+          "texture": "#drip"
+        },
+        "north": {
+          "texture": "#drip"
+        },
+        "south": {
+          "texture": "#drip"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [
+          8,
+          13,
+          8
+        ]
+      }
+    },
+    {
+      "from": [
+        3,
+        12.5,
+        12
+      ],
+      "to": [
+        4.5,
+        15,
+        13.5
+      ],
+      "faces": {
+        "west": {
+          "texture": "#drip"
+        },
+        "east": {
+          "texture": "#drip"
+        },
+        "down": {
+          "texture": "#drip"
+        },
+        "up": {
+          "texture": "#drip"
+        },
+        "north": {
+          "texture": "#drip"
+        },
+        "south": {
+          "texture": "#drip"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "z",
+        "origin": [
+          3.75,
+          13.5,
+          12.75
+        ]
+      }
+    }
+  ]
+}

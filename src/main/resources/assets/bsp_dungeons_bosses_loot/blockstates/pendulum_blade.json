@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=z": {
+      "model": "bsp_dungeons_bosses_loot:block/pendulum_blade"
+    },
+    "axis=x": {
+      "model": "bsp_dungeons_bosses_loot:block/pendulum_blade",
+      "y": 90
+    }
+  }
+}

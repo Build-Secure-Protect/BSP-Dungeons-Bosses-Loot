@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overworld dungeon concepts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a designer's board of concepts for the owner to pick from
+   IDEA a mason's survey of two buried sites: cutaway plates, a legend of chest tiers, puzzle studies on the bench
+   PICTURE one large turning voxel cutaway per dungeon, A / B / C on one viewer; six working puzzles below
+   COLOUR BSP dark board: ground #0F1115, panels #10151C, slots #0C0E12; teal, violet, gold, red as the tiers and marks
+   TYPE Silkscreen for labels and keys, IBM Plex Sans for text
+   LAYOUT title band; per dungeon: viewer left with its card right (stacked under 900px), puzzles in a three-up row */
+:root{color-scheme:dark;--bg:#0F1115;--panel:#10151C;--slot:#0C0E12;--dim:#2A2F3A;--muted:#9AA3B5;--ink:#E6E9F0;--teal:#19D3B0;--violet:#B58CFF;--gold:#FFD23A;--red:#FF6B5C}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(4vw,16px)}
+.px{font-family:Silkscreen,monospace;letter-spacing:0}
+h1{font:400 clamp(30px,4.4vw,46px)/1.05 Silkscreen,monospace;margin:0 0 10px;text-wrap:balance}
+h2{font:400 clamp(24px,3vw,32px)/1.1 Silkscreen,monospace;margin:0 0 6px}
+h3{font:400 18px/1.2 Silkscreen,monospace;margin:0 0 6px}
+p{margin:0 0 10px;max-width:70ch}
+.lede{color:var(--muted);max-width:80ch}
+.note{color:var(--muted);font-size:14px}
+.wrap{max-width:1240px;margin:0 auto}
+.dg{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:stretch}
+@media(max-width:900px){.dg{grid-template-columns:minmax(0,1fr)}}
+.view{position:relative;background:var(--slot);border:1px solid var(--dim);min-height:600px}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.lbl{position:absolute;transform:translate(-50%,-100%);font:400 11px/1 Silkscreen,monospace;color:var(--ink);background:rgba(12,14,18,.82);border:1px solid var(--dim);padding:3px 5px;white-space:nowrap;pointer-events:none}
+.lbl.b{border-color:var(--red);color:#ffd2cc}.lbl.v{border-color:var(--violet)}.lbl.e{border-color:var(--teal)}.lbl.p{border-color:var(--gold)}.lbl.s{border-color:#ff2a1a;color:#ffc7bf}
+.bar{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.top{position:absolute;left:8px;top:8px;display:flex;gap:6px}
+.key{font:400 13px/1 Silkscreen,monospace;background:var(--panel);color:var(--ink);border:1px solid var(--dim);min-height:36px;min-width:36px;padding:0 10px;cursor:pointer}
+.key:hover{border-color:var(--muted)}.key:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.key[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}
+.key.big{min-height:44px;min-width:44px;font-size:16px}
+.range{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--dim);padding:0 8px;min-height:36px;font:400 12px Silkscreen,monospace}
+input[type=range]{accent-color:var(--teal);width:86px}
+.card{background:var(--panel);border:1px solid var(--dim);padding:16px;display:flex;flex-direction:column;gap:8px}
+.card ul{margin:0;padding-left:18px}.card li{margin:2px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:6px}
+.stat{background:var(--slot);border:1px solid var(--dim);padding:6px 8px}
+.stat b{display:block;font:400 18px/1.1 Silkscreen,monospace}.stat span{font-size:13px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--muted)}
+.sw{display:inline-block;width:11px;height:11px;margin-right:5px;vertical-align:-1px;border:1px solid #000}
+.pz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;margin-top:18px}
+.pc{background:var(--panel);border:1px solid var(--dim);padding:12px;display:flex;flex-direction:column;gap:8px}
+.pc canvas{width:100%;aspect-ratio:200/130;image-rendering:pixelated;background:var(--slot);border:1px solid var(--dim);display:block;touch-action:manipulation;cursor:pointer}
+.pc .row{display:flex;flex-wrap:wrap;gap:6px}
+.st{font:400 12px/1.4 Silkscreen,monospace;color:var(--muted);min-height:2.8em}
+.st.ok{color:var(--gold)}.st.bad{color:var(--red)}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+hr{border:0;border-top:1px solid var(--dim);margin:0}
+code{font-size:14px;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="band wrap">
+  <h1>Overworld dungeons: three concepts each</h1>
+  <p class="lede">The First Reliquary and the Carvers' Deep, the two overworld places of the Shardwright story. Each concept is the full form (about 64 by 64 blocks, up to three floors) drawn block by block as it would generate. One roll of its rooms is shown; every copy in a world rolls its own. Drag to turn, scroll or use + and − to zoom, CUT opens each concept down the middle (slide it right to close it) and PEEL lifts away the floors above a level. The puzzles under each dungeon work: try them.</p>
+  <div class="legend" id="legend"></div>
+</header>
+
+<section class="band wrap" id="reliquary">
+  <h2>The First Reliquary</h2>
+  <p class="lede">A half-buried temple where the shards were kept. Rare: about one per 1,500 by 1,500 blocks. All three designs are kept: each has an overworld form of about 120 by 120 blocks, three levels deep, with dressed rooms, seven kinds of corridor and redstone secrets, and the smaller arena form drawn before (ARENA). OPEN SECRETS opens every piston door, hatch, hidden stair and trap.</p>
+  <div class="dg">
+    <div class="view" id="v-rel"></div>
+    <div class="card" id="c-rel"></div>
+  </div>
+  <h3 style="margin-top:22px">Its secret puzzle: three concepts</h3>
+  <p class="note">Solving it opens the Legendary chest for everyone until the boss comes back. NEW ANSWER rolls a fresh solution, as each copy and each return of the boss would.</p>
+  <div class="pz" id="pz-rel"></div>
+</section>
+
+<section class="band wrap" id="carvers">
+  <h2>The Carvers' Deep</h2>
+  <p class="lede">An ancient quarry and workshop sunk into the ground where totem stone was cut. Uncommon: about one per 1,000 by 1,000 blocks. Unfinished totems, chains, wooden cranes and scaffolds, stairs down a cliff face.</p>
+  <div class="dg">
+    <div class="view" id="v-car"></div>
+    <div class="card" id="c-car"></div>
+  </div>
+  <h3 style="margin-top:22px">Its secret puzzle: three concepts</h3>
+  <p class="note">Each is drawn as the player would meet it, at a glance from above. The real one is built from blocks in the dungeon.</p>
+  <div class="pz" id="pz-car"></div>
+</section>
+
+<section class="band wrap">
+  <h2>How each part would be made</h2>
+  <div class="picks">
+    <div class="card"><h3>Blocks in templates</h3><p class="note">Every wall, stair, pillar, plinth, chain, bone pile, lantern and mural is an ordinary block (vanilla or from the pack) written into the structure's templates by the generator script. Nothing here is a renderer.</p></div>
+    <div class="card"><h3>New blocks (DBL-2d)</h3><p class="note">The sealed vault door, the boss altar and the marked floor tiles are drawn here as stand-ins (dark slab with a red ember, dark door, teal tiles). Their own looks come with three concepts each in DBL-2d.</p></div>
+    <div class="card"><h3>Rules on the server</h3><p class="note">Chests are Lootr per-player chests with their tier's loot table. Red marks are guard spots (our own markers, never spawners). The puzzle's answer, the seal on the Legendary chest and the boss are server rules with GameTests.</p></div>
+  </div>
+</section>
+
+<section class="band wrap">
+  <h2>Your picks</h2>
+  <p class="note">Answer in chat by number; anything left out takes its default.</p>
+  <ol>
+    <li>The First Reliquary: A, B or C (default A).</li>
+    <li>The Carvers' Deep: A, B or C (default A).</li>
+    <li>The Reliquary's puzzle: A, B or C (default A).</li>
+    <li>The Carvers' Deep's puzzle: A, B or C (default B).</li>
+  </ol>
+  <p class="note">Sample rolls, sample answers and stand-in blocks throughout; nothing on this page is generated by the mod yet.</p>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+/* ---------- palette: block kinds ---------- */
+const K = {
+  stone:['#7c7e84'], brick:['#6e7178'], mossy:['#5e7254'], cracked:['#64666c'], deep:['#4a4b52'], deeptile:['#3c3d44'],
+  chis:['#8d8a7c'], polish:['#9b9a92'], calc:['#cfcdc2'], gold:['#c9a227'], tet:['#6B4FA3'], ill:['#19D3B0',1],
+  wood:['#7a5a36'], dwood:['#4f3a22'], iron:['#8e9096'], chain:['#3c3f46'], bone:['#e3dcc5'], soil:['#6b4f35'],
+  gravel:['#8a8478'], mural:['#9c7b55'], glyph:['#7ff0d8',1], lantern:['#ffcf6b',1], candle:['#ffe2a0',1], banner:['#8b2f2f'],
+  rope:['#b59a6a'], leaf:['#3f6b35'], grass:['#4f7a3a'], water:['#3a6fb0'], plinth:['#a8a69b'], sand:['#d8c99a'],
+  chB:['#9AA3B5',1], chM:['#19D3B0',1], chE:['#B58CFF',1], chL:['#FFD23A',1], guard:['#FF6B5C',1], boss:['#ff3b2b',1],
+  altar:['#26222a'], ember:['#ff5a3a',1], redstone:['#ff2a1a',1], door:['#2b2730'], tile:['#3fd9bb',1], mirror:['#cfe9ff',1], lever:['#b0b4bc']
+};
+const LEG = [['chB','Basic chest'],['chM','Mid chest'],['chE','Epic chest'],['chL','Legendary chest'],['guard','Guard spot'],['boss','Boss'],['tile','Puzzle piece'],['altar','New block (stand-in)'],['redstone','Redstone and pistons']];
+document.getElementById('legend').innerHTML = LEG.map(([k,t]) => `<span><i class="sw" style="background:${K[k][0]}"></i>${t}</span>`).join('');
+
+/* ---------- seeded random ---------- */
+function rng(seed){ let s = seed % 2147483647; if (s <= 0) s += 2147483646; return () => (s = s * 16807 % 2147483647) / 2147483647; }
+
+/* ---------- a block builder: what a template generator would write ---------- */
+class Builder {
+  constructor(seed){ this.v = new Map(); this.air = new Set(); this.r = rng(seed); this.anchors = []; this.minY = 0; }
+  key(x,y,z){ return x + ',' + y + ',' + z; }
+  set(x,y,z,t,s){ this.v.set(this.key(x,y,z), {x,y,z,t,s:s||null}); this.air.delete(this.key(x,y,z)); if (y < this.minY) this.minY = y; }
+  get(x,y,z){ const e = this.v.get(this.key(x,y,z)); return e ? e.t : null; }
+  del(x,y,z){ this.v.delete(this.key(x,y,z)); this.air.add(this.key(x,y,z)); if (y < this.minY) this.minY = y; }
+  fill(x0,y0,z0,x1,y1,z1,t){ for (let x=Math.min(x0,x1); x<=Math.max(x0,x1); x++) for (let y=Math.min(y0,y1); y<=Math.max(y0,y1); y++) for (let z=Math.min(z0,z1); z<=Math.max(z0,z1); z++) this.set(x,y,z,t); }
+  carve(x0,y0,z0,x1,y1,z1){ for (let x=Math.min(x0,x1); x<=Math.max(x0,x1); x++) for (let y=Math.min(y0,y1); y<=Math.max(y0,y1); y++) for (let z=Math.min(z0,z1); z<=Math.max(z0,z1); z++) this.del(x,y,z); }
+  /* a room: walls, floor, ceiling, air inside */
+  room(x0,y0,z0,x1,y1,z1,wall,floor,ceil){
+    for (let x=x0; x<=x1; x++) for (let z=z0; z<=z1; z++) for (let y=y0; y<=y1; y++){
+      const edge = x===x0||x===x1||z===z0||z===z1;
+      if (y===y0) this.set(x,y,z,floor||wall); else if (y===y1){ if (ceil) this.set(x,y,z,ceil); else this.del(x,y,z); }
+      else if (edge) this.set(x,y,z,wall); else this.del(x,y,z);
+    }
+  }
+  /* a round room with a dome */
+  round(cx,y0,cz,r,h,wall,floor,dome){
+    for (let x=cx-r-1; x<=cx+r+1; x++) for (let z=cz-r-1; z<=cz+r+1; z++){
+      const d = Math.hypot(x-cx,z-cz);
+      if (d > r+0.5) continue;
+      this.set(x,y0,z,floor||wall);
+      for (let y=y0+1; y<=y0+h; y++){ if (d > r-0.5) this.set(x,y,z,wall); else this.del(x,y,z); }
+      if (dome){ const top = y0+h+Math.round((r - d) / r * 3); for (let y=y0+h+1; y<=top; y++) this.del(x,y,z); this.set(x,top+1,z,wall); }
+      else this.set(x,y0+h+1,z,wall);
+    }
+  }
+  door(x,y,z,dx,dz){ this.carve(x,y+1,z,x+dx,y+3,z+dz); }
+  mix(x0,y0,z0,x1,y1,z1,from,to,p){ for (const e of this.v.values()) if (e.t===from && e.x>=x0&&e.x<=x1&&e.y>=y0&&e.y<=y1&&e.z>=z0&&e.z<=z1 && this.r()<p) e.t = to; }
+  /* broken tops: blocks open to the sky above go with chance p, twice over */
+  crumble(x0,y0,z0,x1,y1,z1,p){ for (let pass=0; pass<2; pass++) for (const e of [...this.v.values()]) if (e.x>=x0&&e.x<=x1&&e.y>=y0&&e.y<=y1&&e.z>=z0&&e.z<=z1 && !this.get(e.x,e.y+1,e.z) && this.r()<p) this.v.delete(this.key(e.x,e.y,e.z)); }
+  pillar(x,z,y0,y1,t){ for (let y=y0; y<=y1; y++) this.set(x,y,z,t); }
+  /* a straight stair going down from (x,yTop,z) along (dx,dz), width w across */
+  stairs(x,z,yTop,dx,dz,n,w,t,head){
+    for (let i=0; i<n; i++){
+      const sx = x+dx*i, sz = z+dz*i, y = yTop-i;
+      for (let k=-(w>>1); k<=((w-1)>>1); k++){
+        const px = dz ? sx+k : sx, pz = dx ? sz+k : sz;
+        for (let hy=y; hy<=y+(head||4); hy++) this.del(px,hy,pz);
+        this.set(px,y-1,pz,t);
+      }
+    }
+  }
+  /* a spiral stair down a round shaft */
+  spiral(cx,cz,r,yTop,yBot,wall,step){
+    for (let y=yBot; y<=yTop; y++) for (let x=cx-r-1; x<=cx+r+1; x++) for (let z=cz-r-1; z<=cz+r+1; z++){
+      const d = Math.hypot(x-cx,z-cz);
+      if (d <= r+0.5 && d > r-0.6) this.set(x,y,z,wall); else if (d <= r-0.6) this.del(x,y,z);
+    }
+    this.pillar(cx,cz,yBot,yTop,wall);
+    for (let y=yTop, a=0; y>=yBot; y--, a+=Math.PI/4){
+      for (let s=1; s<r; s++) this.set(Math.round(cx+Math.cos(a)*s), y, Math.round(cz+Math.sin(a)*s), step);
+    }
+  }
+  chest(x,y,z,tier){ this.set(x,y,z,'ch'+tier,[0.8,0.8,0.8,0,-0.1,0]); }
+  guard(x,y,z){ this.set(x,y,z,'guard',[0.35,0.9,0.35,0,0,0]); }
+  boss(x,y,z){ this.set(x,y,z,'boss',[1.4,2.6,1.4,0,0.8,0]); }
+  bones(x,y,z){ this.set(x,y,z,'bone',[0.7,0.25,0.5,0,-0.38,0]); }
+  candle(x,y,z){ this.set(x,y,z,'candle',[0.2,0.45,0.2,0,-0.27,0]); }
+  lantern(x,y,z){ this.set(x,y,z,'lantern',[0.45,0.5,0.45,0,0.1,0]); }
+  chain(x,y0,y1,z){ for (let y=y0; y<=y1; y++) this.set(x,y,z,'chain',[0.18,1,0.18,0,0,0]); }
+  banner(x,y,z,face){ const s = face==='x' ? [0.12,1.8,0.9,0,-0.4,0] : [0.9,1.8,0.12,0,-0.4,0]; this.set(x,y,z,'banner',s); }
+  plinth(x,y,z,shard){ this.set(x,y,z,'plinth'); this.set(x,y+1,z,'polish',[0.7,0.5,0.7,0,-0.25,0]); if (shard) this.set(x,y+2,z,'tet',[0.35,0.9,0.35,0,-0.05,0]); }
+  mural(x,y,z,face){ const s = face==='x' ? [0.15,1,1,0,0,0] : [1,1,0.15,0,0,0]; for (let a=0; a<2; a++) for (let b=0; b<2; b++){ const px = face==='x' ? x : x+a, pz = face==='x' ? z+a : z; this.set(px,y+b,pz,(a+b)%2 ? 'glyph' : 'mural', s); } }
+  vein(x0,y0,z0,x1,y1,z1,n){ for (let i=0; i<n; i++){ const x = x0+Math.floor(this.r()*(x1-x0+1)), y = y0+Math.floor(this.r()*(y1-y0+1)), z = z0+Math.floor(this.r()*(z1-z0+1)); const t = this.get(x,y,z); if (t && t!=='glyph') this.set(x,y,z,this.r()<0.8 ? 'tet' : 'ill'); } }
+  totem(x,y,z,h,lying,axis){ /* an unfinished totem: drums of polished stone, carved part chiselled, a shard vein inside */
+    for (let i=0; i<h; i++){ const t = i < h*0.45 ? 'chis' : (i%3===0 ? 'cracked' : 'polish');
+      for (let a=-1; a<=1; a++) for (let b=-1; b<=1; b++){ if (Math.abs(a)+Math.abs(b)===2 && i%2) continue;
+        if (lying){ if (axis==='x') this.set(x+i,y+1+a,z+b,t); else this.set(x+a,y+1+b,z+i,t); } else this.set(x+a,y+i,z+b,t); } }
+    if (!lying) this.set(x,y+Math.floor(h*0.3),z,'ill');
+  }
+  anchor(text,x,y,z,cls){ this.anchors.push({text,x,y,z,cls:cls||''}); }
+}
+
+/* ======================= THE FIRST RELIQUARY ======================= */
+function relA(b){ /* Sunken Nave: a portico at the surface, a grand stair to a long nave, chapels, vault, round boss crypt below */
+  // portico: three-step stylobate, columns, a fallen column, a broken architrave
+  b.fill(-12,0,17,12,0,30,'brick'); b.fill(-11,1,18,11,1,29,'brick'); b.fill(-10,2,19,10,2,28,'polish');
+  b.mix(-12,0,17,12,2,30,'brick','mossy',0.35);
+  for (const x of [-8,-4,4,8]) for (const z of [20,27]){ const h = 3 + Math.floor(b.r()*7); b.pillar(x,z,3,3+h,'calc'); if (h>=8){ b.set(x,3+h+1,z,'chis'); } }
+  b.fill(-9,12,19,-3,12,21,'chis'); b.fill(-9,13,20,-5,13,21,'brick');
+  for (let i=0;i<7;i++) b.set(-1+i,3,24,'calc',[1,0.9,0.9,0,0,0]);
+  b.banner(-8,9,21,'z'); b.lantern(4,3,23); b.lantern(-4,3,23);
+  // the buried nave roof rising out of the grass
+  b.fill(-7,0,-26,7,0,14,'cracked'); b.crumble(-7,0,-26,7,0,14,0.45); b.mix(-7,0,-26,7,0,14,'cracked','mossy',0.5);
+  // the grand stair down through the stylobate to the nave
+  b.stairs(0,25,3,0,-1,13,5,'deeptile',4);
+  b.chest(-2,2,22,'B'); b.chest(2,2,22,'B'); b.anchor('Entrance',0,6,24,'e');
+  // the nave
+  b.room(-6,-11,-18,6,-3,13,'brick','deeptile','deep'); b.mix(-6,-11,-18,6,-3,13,'brick','mossy',0.18); b.mix(-6,-11,-18,6,-3,13,'brick','cracked',0.15);
+  b.carve(-2,-10,12,2,-6,13);
+  for (let z=10; z>=-14; z-=4){ for (const x of [-4,4]){ b.pillar(x,z,-10,-4,'chis'); } b.plinth(-5,-10,z-2,b.r()<0.4); b.plinth(5,-10,z-2,b.r()<0.4); }
+  b.chest(-3,-10,9,'B'); b.chest(3,-10,9,'B');
+  b.guard(0,-10,4); b.guard(0,-10,-6); b.guard(-2,-10,-12); b.guard(2,-10,-16);
+  for (let z=8; z>=-16; z-=6) b.lantern(0,-4,z);
+  b.vein(-6,-11,-18,6,-3,13,40);
+  // four chapels, a mural and a Mid chest in each
+  const chapels = [[-17,-7,3,12],[-17,-7,-13,-4],[7,17,3,12],[7,17,-13,-4]];
+  chapels.forEach(([x0,x1,z0,z1],i) => {
+    b.room(x0,-11,z0,x1,-4,z1,'brick','deeptile','deep'); b.mix(x0,-11,z0,x1,-4,z1,'brick','mossy',0.3);
+    const wx = x0 < 0 ? -6 : 6, mz = (z0+z1)>>1; b.carve(wx,-10,mz-1,wx,-8,mz+1); b.carve(x0<0?-7:7,-10,mz-1,x0<0?-7:7,-8,mz+1);
+    const far = x0 < 0 ? x0+1 : x1-1; b.mural(far,-8,mz-1,'x');
+    b.chest(far,-10,z0+2,'M'); b.bones(x0+3,-10,z1-2); b.candle(x0+2,-10,z0+2); b.candle(x1-2,-10,z1-2); b.guard((x0+x1)>>1,-10,mz);
+    if (i===0) b.anchor('Mural',far,-6,mz,'p');
+  });
+  // apse at the nave's far end, a spiral down to the antechamber
+  b.round(0,-11,-24,5,6,'brick','deeptile',true); b.carve(-2,-10,-19,2,-6,-18);
+  // vault east of the apse, behind a sealed door
+  b.room(6,-11,-29,15,-5,-19,'deeptile','deeptile','deep'); b.carve(5,-10,-25,6,-8,-23); b.fill(6,-10,-25,6,-8,-23,'door');
+  b.chest(14,-10,-28,'E'); b.chest(14,-10,-20,'E'); b.chest(9,-10,-28,'E'); b.plinth(11,-10,-24,true); b.anchor('Vault',11,-5,-24,'v');
+  b.room(-6,-23,-31,6,-17,-21,'deep','deeptile','deep');
+  b.spiral(3,-26,2,-10,-22,'deep','deeptile');
+  for (let a=-1;a<=1;a++) for (let c=-1;c<=1;c++) b.set(-3+a*2,-23,-26+c*2,'tile');
+  b.anchor('Puzzle tiles',-3,-18,-26,'p');
+  // corridor into the boss crypt
+  b.room(-2,-23,-21,2,-18,-12,'deep','deeptile','deep'); b.carve(-1,-22,-21,1,-19,-21); b.carve(-1,-22,-12,1,-19,-12);
+  // the round boss crypt under the nave
+  b.round(0,-25,-1,11,7,'deep','deeptile',true); b.mix(-12,-25,-13,12,-15,11,'deep','deeptile',0.3);
+  b.carve(-1,-24,-12,1,-21,-11);
+  b.fill(-1,-24,-2,1,-24,0,'altar'); b.set(0,-23,-1,'ember',[0.8,0.3,0.8,0,-0.35,0]);
+  b.boss(0,-23,3); b.chest(0,-24,8,'L'); for (const [x,z] of [[-8,-6],[8,-6],[-8,5],[8,5]]) b.chain(x,-20,-17,z);
+  for (const [x,z] of [[-6,6],[6,6],[-9,0],[9,0]]) b.bones(x,-24,z);
+  b.anchor('Boss crypt',0,-15,-1,'b'); b.anchor('Legendary',0,-22,8,'p');
+}
+function relB(b){ /* Ring of Plinths: a stone circle over a round well; a ring corridor of shrines; a round vault; the boss chamber at the bottom */
+  for (let i=0;i<12;i++){ const a = i/12*Math.PI*2, x = Math.round(Math.cos(a)*15), z = Math.round(Math.sin(a)*15), h = 3+Math.floor(b.r()*5);
+    b.fill(x,0,z,x,h,z,'calc'); b.set(x+(i%2),0,z,'calc'); if (h>6 && i%3===0){ const a2 = (i+1)/12*Math.PI*2; b.fill(x,h+1,z,Math.round(Math.cos(a2)*15),h+1,Math.round(Math.sin(a2)*15),'chis'); } }
+  b.fill(-6,0,-6,6,0,6,'polish'); b.mix(-6,0,-6,6,0,6,'polish','mossy',0.4); b.crumble(-6,0,-6,6,0,6,0.15);
+  b.lantern(-4,1,-4); b.lantern(4,1,4); b.chest(-4,1,4,'B'); b.chest(4,1,-4,'B'); b.anchor('Entrance',0,6,0,'e');
+  // the well: a wide spiral to the ring floor
+  b.spiral(0,0,4,0,-10,'brick','deeptile');
+  b.chest(3,-10,3,'B'); b.chest(-3,-10,-3,'B');
+  // the ring corridor and six shrines
+  for (let x=-19; x<=19; x++) for (let z=-19; z<=19; z++){ const d = Math.hypot(x,z);
+    if (d<=19.5 && d>=11.5){ b.set(x,-11,z,'deeptile'); b.set(x,-5,z,'deep'); for (let y=-10;y<=-6;y++){ if (d>18.5||d<12.5) b.set(x,y,z,'brick'); else b.del(x,y,z); } } }
+  for (let r=5; r<=12; r++) b.carve(r,-10,-1,r,-7,1);
+  b.mix(-20,-11,-20,20,-5,20,'brick','mossy',0.25);
+  for (let i=0;i<6;i++){ const a = i/6*Math.PI*2+0.5, cx = Math.round(Math.cos(a)*24), cz = Math.round(Math.sin(a)*24);
+    b.room(cx-3,-11,cz-3,cx+3,-6,cz+3,'brick','deeptile','deep');
+    const mx = Math.round(Math.cos(a)*19), mz = Math.round(Math.sin(a)*19); b.carve(mx-1,-10,mz-1,mx+1,-8,mz+1); b.carve(Math.round(Math.cos(a)*20.5)-1,-10,Math.round(Math.sin(a)*20.5)-1,Math.round(Math.cos(a)*20.5)+1,-8,Math.round(Math.sin(a)*20.5)+1);
+    if (i<4) b.chest(cx,-10,cz,'M'); else b.plinth(cx,-10,cz,true);
+    b.mural(cx+(cx>0?2:-2),-9,cz,'x'); b.candle(cx-1,-10,cz+1); b.guard(Math.round(Math.cos(a)*15),-10,Math.round(Math.sin(a)*15)); }
+  b.anchor('Shrine ring',19,-5,0,'');
+  b.vein(-20,-11,-20,20,-5,20,50);
+  // the round vault below the well, a sealed door from the ring
+  b.spiral(0,0,4,-11,-14,'brick','deeptile');
+  b.round(0,-20,0,6,5,'deeptile','deeptile',false);
+  for (let i=0;i<3;i++){ const a=i/3*Math.PI*2; b.chest(Math.round(Math.cos(a)*4),-19,Math.round(Math.sin(a)*4),'E'); }
+  b.fill(-1,-14,-1,1,-14,1,'door'); b.anchor('Vault',0,-13,0,'v');
+  // the boss chamber, reached down a side stair from the ring
+  b.stairs(-15,3,-10,0,1,12,3,'deeptile',4);
+  b.room(-18,-23,14,-12,-17,22,'deep','deeptile','deep'); for (let a=-1;a<=1;a++) for (let c=-1;c<=1;c++) b.set(-15+a*2,-23,18+c*2,'tile'); b.anchor('Puzzle tiles',-15,-17,18,'p');
+  b.round(2,-31,14,12,8,'deep','deeptile',true); b.carve(-12,-30,15,-9,-25,17); b.carve(-12,-30,15,-12,-24,17); b.stairs(-13,16,-23,1,0,6,3,'deeptile',4);
+  b.fill(1,-31,13,3,-31,15,'altar'); b.set(2,-30,14,'ember',[0.8,0.3,0.8,0,-0.35,0]); b.boss(2,-30,19); b.chest(2,-31,24,'L');
+  for (let i=0;i<6;i++){ const a=i/6*Math.PI*2; b.plinth(2+Math.round(Math.cos(a)*8),-31,14+Math.round(Math.sin(a)*8),i%2===0); }
+  b.anchor('Boss chamber',2,-20,14,'b'); b.anchor('Legendary',2,-28,24,'p');
+}
+function relC(b){ /* Buried Ziggurat: the top tiers of a stepped temple out of the ground; three terraces inside, each wider and deeper; a pillared boss hall at the base */
+  for (let t=0;t<4;t++){ const r = 6+t*3, y = 6-t*2; b.fill(-r,y-1,-r,r,y,r,t%2?'brick':'polish'); }
+  b.fill(-4,7,-4,4,8,4,'calc'); b.fill(-2,9,-2,2,11,2,'chis'); b.carve(-1,7,2,1,10,4);
+  b.mix(-15,-1,-15,15,11,15,'brick','mossy',0.35); b.mix(-15,-1,-15,15,11,15,'polish','cracked',0.2); b.crumble(-15,0,-15,15,11,15,0.12);
+  b.lantern(-3,9,3); b.lantern(3,9,3); b.chest(-3,7,-3,'B'); b.chest(3,7,-3,'B'); b.anchor('Entrance',0,12,0,'e');
+  const ter = [[-10,-4,10],[-17,-11,16],[-26,-18,24]];
+  ter.forEach(([yb,yt,R]) => {
+    b.room(-R,yb,-R,R,yt,R,'brick','deeptile','deep'); b.mix(-R,yb,-R,R,yt,R,'brick','mossy',0.2);
+    for (let x=-R+4; x<=R-4; x+=6) for (let z=-R+4; z<=R-4; z+=6){ if (Math.abs(x)<6&&Math.abs(z)<6) continue; if (R===24 && x>12 && z>12) continue; b.pillar(x,z,yb+1,yt-1,'chis'); }
+    b.vein(-R,yb,-R,R,yt,R,22);
+  });
+  b.spiral(0,0,2,8,-9,'brick','deeptile');
+  b.spiral(7,-7,2,-10,-16,'brick','deeptile');
+  b.spiral(-12,12,2,-17,-25,'brick','deeptile');
+  b.chest(-7,-9,-7,'B'); b.chest(7,-9,7,'B'); b.guard(-5,-9,5); b.guard(5,-9,-3);
+  for (const [x,z] of [[-13,0],[13,0],[0,-13],[0,13]]){ b.chest(x,-16,z,'M'); b.guard(x>0?x-3:x+3,-16,z); }
+  b.mural(-15,-15,4,'x'); b.mural(15,-15,-6,'x'); b.anchor('Murals',-15,-12,4,'p');
+  // vault in the deepest terrace's corner, behind a sealed door
+  b.room(14,-26,14,23,-20,23,'deeptile','deeptile','deep'); b.fill(14,-25,17,14,-23,19,'door');
+  for (const [x,z] of [[22,22],[22,16],[16,22]]) b.chest(x,-25,z,'E'); b.anchor('Vault',18,-19,18,'v');
+  for (let a=-1;a<=1;a++) for (let c=-1;c<=1;c++) b.set(a*2,-26,-16+c*2,'tile'); b.anchor('Puzzle tiles',0,-21,-16,'p');
+  b.fill(-1,-25,-1,1,-25,1,'altar'); b.set(0,-24,0,'ember',[0.8,0.3,0.8,0,-0.35,0]); b.boss(0,-24,5); b.chest(0,-25,10,'L');
+  for (const [x,z] of [[-7,-5],[7,-5],[-7,6],[7,6]]){ b.chain(x,-22,-19,z); b.bones(x+1,-25,z); }
+  b.anchor('Boss hall',0,-17,2,'b'); b.anchor('Legendary',0,-23,10,'p');
+}
+
+/* ======================= THE CARVERS' DEEP ======================= */
+function carA(b){ /* Open Pit: a stepped quarry pit with a crane; galleries cut into its walls; a shaft to the cavern of the unfinished colossus */
+  for (let s=0;s<4;s++){ const r = 17-s*3, y = -1-s*5; b.carve(-r,y-4,-r,r,y+ (s===0?1:0),r); b.fill(-r,y-5,-r,r,y-5,r,'stone'); }
+  for (let s=0;s<4;s++){ const r = 17-s*3, y = -6-s*5; for (let x=-r;x<=r;x++) for (const z of [-r,r]){ b.set(x,y,z,'stone'); b.set(z,y,x,'stone'); } }
+  for (let s=0;s<4;s++){ const r = 17-s*3, y = -1-s*5; for (let yy=y-4; yy<=y; yy++) for (let x=-r-1;x<=r+1;x++){ b.set(x,yy,-r-1,'stone'); b.set(x,yy,r+1,'stone'); b.set(-r-1,yy,x,'stone'); b.set(r+1,yy,x,'stone'); } }
+  b.mix(-18,-26,-18,18,0,18,'stone','gravel',0.15); b.mix(-18,-26,-18,18,0,18,'stone','cracked',0.15);
+  b.vein(-18,-26,-18,18,-1,18,60);
+  // cliff stair down the south face, ledge to ledge
+  for (let s=0;s<4;s++){ const r = 17-s*3; b.stairs(-r+1,r-1,-1-s*5,1,0,5,2,'dwood',3); }
+  // scaffolding on the east wall and a crane on the north rim
+  for (let y=-5;y<=0;y++) for (const z of [-6,-2,2,6]){ b.set(16,y,z,'dwood',[0.25,1,0.25,0,0,0]); if (y%3===0) b.fill(14,y,z-1,16,y,z+1,'wood'); }
+  b.pillar(0,-20,0,14,'dwood'); b.fill(0,14,-20,0,14,-5,'wood'); b.fill(-1,0,-21,1,1,-19,'dwood'); b.chain(0,6,13,-6); b.set(0,5,-6,'polish'); b.set(-1,15,-20,'rope');
+  b.anchor('Crane',0,16,-20,'');
+  b.chest(-14,-5,-14,'B'); b.chest(12,-10,-12,'B'); b.chest(-9,-15,-3,'B'); b.anchor('Entrance',-16,3,16,'e');
+  // unfinished totems lying on the benches
+  b.totem(-12,-11,-12,7,true,'x'); b.totem(9,-16,4,6,true,'z'); b.totem(-6,-21,-6,5,true,'x');
+  // galleries cut into the pit walls, a Mid chest in each
+  const gal = [[-22,-6,-4,-18,-1,4],[15,-11,-4,20,-6,4],[-4,-16,-16,4,-11,-12],[-4,-21,9,4,-16,14]];
+  gal.forEach(([x0,y0,z0,x1,y1,z1],i) => { b.room(x0,y0,z0,x1,y1,z1,'stone','gravel',null); b.carve(x0,y0+1,z0,x1,y1,z1); b.fill(x0,y1,z0,x1,y1,z1,'stone');
+    const cx=(x0+x1)>>1, cz=(z0+z1)>>1; b.chest(cx,y0+1,cz,'M'); b.lantern(cx,y1-1,cz); b.guard(cx+1,y0+1,cz+1); if (i===2) b.totem(cx-2,y0+1,cz,4,false); });
+  // the sealed vault gallery on the pit floor
+  b.room(-4,-27,-4,4,-22,4,'deeptile','deeptile','deep'); b.stairs(0,8,-20,0,-1,4,3,'stone',3); b.fill(-1,-26,4,1,-24,4,'door');
+  for (const [x,z] of [[-2,-2],[2,-2]]) b.chest(x,-26,z,'E'); b.anchor('Vault',0,-21,0,'v');
+  // the weights puzzle beside the vault: a crane arm with two pans over the pit floor
+  b.pillar(6,-5,-20,-14,'dwood'); b.fill(3,-14,-5,9,-14,-5,'wood'); b.chain(3,-18,-15,-5); b.chain(9,-18,-15,-5); b.set(3,-19,-5,'tile'); b.set(9,-19,-5,'tile');
+  b.anchor('Puzzle',6,-12,-5,'p');
+  // shaft to the cavern of the colossus
+  b.round(-2,-44,10,12,9,'deep','gravel',true);
+  b.spiral(-10,10,2,-15,-43,'stone','dwood');
+  b.totem(-2,-43,4,16,false); b.vein(-14,-44,-2,10,-33,22,40);
+  b.fill(-3,-43,13,-1,-43,15,'altar'); b.set(-2,-42,14,'ember',[0.8,0.3,0.8,0,-0.35,0]); b.boss(3,-42,12); b.chest(-2,-43,19,'L');
+  for (const [x,z] of [[-9,4],[5,4],[-9,16],[5,16]]){ b.chain(x,-38,-36,z); b.bones(x,-43,z+1); }
+  b.anchor('Cavern of the colossus',-2,-27,10,'b'); b.anchor('Legendary',-2,-41,19,'p');
+}
+function carB(b){ /* Slanted Mine: a timber headframe over an incline; rails down; cut chambers off it; a grand stair into the carving hall */
+  for (const [x,z] of [[-26,-4],[-26,4],[-20,-4],[-20,4]]) for (let y=0;y<=12;y++) b.set(x+(y>>2)*(x<-23?1:-1),y,z,'dwood',[0.4,1,0.4,0,0,0]);
+  b.fill(-24,13,-4,-22,13,4,'wood'); b.set(-23,14,0,'iron',[1.6,1.6,0.4,0,0,0]); b.chain(-23,2,12,0); b.fill(-28,0,-6,-18,0,6,'wood'); b.crumble(-28,0,-6,-18,0,6,0.2);
+  b.chest(-27,1,5,'B'); b.lantern(-19,1,-5); b.anchor('Entrance',-23,16,0,'e');
+  // the incline: one down for every two along, five wide, timbered every four
+  for (let i=0;i<36;i++){ const x = -22+i, y = -Math.floor(i/2);
+    for (let z=-2;z<=2;z++){ for (let h=0;h<=4;h++) b.del(x,y+h,z); b.set(x,y-1,z,'gravel'); }
+    if (i%2===0) b.set(x,y,0,'iron',[1,0.12,0.25,0,-0.44,0]);
+    if (i%4===0){ b.pillar(x,-3,y-1,y+4,'dwood'); b.pillar(x,3,y-1,y+4,'dwood'); b.fill(x,y+5,-3,x,y+5,3,'dwood'); } }
+  b.vein(-22,-20,-4,14,0,4,40);
+  // five chambers off the incline, alternating sides; the middle one is the vault
+  for (let k=0;k<5;k++){ const x = -16+k*7, y = -Math.floor((x+22)/2), side = k%2 ? 1 : -1, z0 = side>0 ? 4 : -13, z1 = side>0 ? 13 : -4;
+    b.room(x-3,y-1,z0,x+3,y+4,z1,'stone','gravel','stone'); b.carve(x-1,y,side>0?3:-3,x+1,y+3,side>0?4:-4);
+    b.mix(x-3,y-1,z0,x+3,y+4,z1,'stone','cracked',0.2);
+    if (k===2){ b.fill(x-1,y,side>0?4:-4,x+1,y+2,side>0?4:-4,'door'); for (const dx of [-1,1]) b.chest(x+dx,y,side>0?z1-1:z0+1,'E'); b.anchor('Vault',x,y+6,(z0+z1)>>1,'v'); }
+    else { b.chest(x,y,side>0?z1-1:z0+1,k<2?'B':'M'); b.totem(x-2,y,(z0+z1)>>1,5,true,'z'); }
+    b.guard(x+2,y,(z0+z1)>>1); b.lantern(x,y+3,side>0?z0+1:z1-1); }
+  b.mural(-16,-3,8,'z');
+  // the carving hall: a grand stair down from the incline's foot, the colossus still half in the rock
+  b.room(14,-40,-14,31,-22,14,'deep','gravel','deep'); b.carve(14,-17,-2,14,-14,2);
+  for (let i=0;i<13;i++){ const x = 14+i, y = -18-i; b.fill(x,y,-2,x,y,2,'deeptile'); b.carve(x,y+1,-2,x,y+4,2); }
+  b.totem(28,-39,0,14,false); for (let y=-39;y<=-24;y++) b.fill(30,y,-2,31,y,2,'deep');
+  b.fill(19,-39,-8,21,-39,-6,'altar'); b.set(20,-38,-7,'ember',[0.8,0.3,0.8,0,-0.35,0]); b.boss(24,-38,7); b.chest(28,-39,-9,'L'); b.chest(16,-39,12,'M');
+  for (const z of [-11,11]) for (const x of [17,26]){ b.pillar(x,z,-39,-23,'dwood'); b.chain(x,-30,-24,z>0?z-2:z+2); }
+  for (let a=0;a<3;a++) b.set(16+a*2,-40,-11,'tile'); b.anchor('Puzzle',18,-35,-11,'p');
+  b.anchor('Carving hall',23,-20,0,'b'); b.anchor('Legendary',28,-37,-9,'p');
+}
+function carC(b){ /* Workshop Terraces: a ruined stoneyard with a mason's hut; a round shaft through three stacked workshop floors; a cistern for the boss */
+  b.fill(-24,0,-24,24,0,24,'gravel'); b.mix(-24,0,-24,24,0,24,'gravel','stone',0.3);
+  for (let x=-24;x<=24;x++) for (const z of [-24,24]){ b.fill(x,1,z,x,1+Math.floor(b.r()*3),z,'brick'); b.fill(z,1,x,z,1+Math.floor(b.r()*3),x,'brick'); }
+  b.crumble(-24,1,-24,24,4,24,0.35); b.mix(-24,1,-24,24,4,24,'brick','mossy',0.4);
+  b.room(12,0,12,20,5,20,'wood','wood','dwood'); b.carve(12,1,15,12,3,17); b.crumble(12,4,12,20,5,20,0.3);
+  b.totem(-18,0,-14,8,true,'x'); b.totem(-14,0,10,7,true,'z'); b.totem(8,1,-16,6,false);
+  b.chest(16,1,18,'B'); b.chest(-20,1,-20,'B'); b.lantern(14,1,14); b.anchor('Entrance',0,6,0,'e');
+  // the round shaft: a wide spiral with a crane chain down the middle
+  b.spiral(0,0,5,1,-37,'brick','dwood'); b.fill(-1,5,-1,1,5,1,'dwood'); b.chain(2,-20,4,2);
+  // three workshop floors, a ring of rooms each
+  [-8,-16,-24].forEach((yf,fi) => {
+    for (let x=-20;x<=20;x++) for (let z=-20;z<=20;z++){ const d = Math.hypot(x,z); if (d<=20.5 && d>=6){ b.set(x,yf,z,'deeptile'); for (let y=yf+1;y<=yf+5;y++){ if (d>19.5) b.set(x,y,z,'brick'); else b.del(x,y,z);} b.set(x,yf+6,z,'deep'); } }
+    for (let i=0;i<8;i++){ const a = i/8*Math.PI*2, wx = Math.round(Math.cos(a)*12), wz = Math.round(Math.sin(a)*12);
+      for (let r=7;r<=19;r++){ const x = Math.round(Math.cos(a+0.39)*r), z = Math.round(Math.sin(a+0.39)*r); b.pillar(x,z,yf+1,yf+5,'brick'); }
+      if ((i+fi)%3===0) b.chest(wx,yf+1,wz,fi===0?'B':'M'); else if ((i+fi)%3===1) b.totem(wx,yf+1,wz,3,false); else b.guard(wx,yf+1,wz); }
+    for (let k=0;k<3;k++) b.carve(5+k,yf+1,-1,5+k,yf+3,1);
+    b.lantern(10,yf+4,10); b.lantern(-10,yf+4,-10); b.vein(-20,yf,-20,20,yf+6,20,20);
+  });
+  b.mural(-19,-15,-1,'x'); b.mural(19,-23,-1,'x'); b.anchor('Puzzle',-14,-10,-14,'p');
+  // vault on the second floor behind a sealed door
+  b.room(21,-16,-5,29,-10,5,'deeptile','deeptile','deep'); b.fill(20,-15,-1,21,-13,1,'door'); for (const z of [-3,3]) b.chest(28,-15,z,'E'); b.anchor('Vault',25,-9,0,'v');
+  for (const [x,z] of [[-12,6],[6,-12],[12,6]]){ b.plinth(x,-24,z,false); b.set(x,-22,z,'tile',[0.6,0.4,0.6,0,-0.3,0]); }
+  // the cistern at the bottom: water channels, a bridge, the boss on the dais
+  b.round(0,-38,0,14,7,'deep','deeptile',true); b.spiral(0,0,5,-24,-37,'brick','dwood');
+  for (let x=-13;x<=13;x++) for (let z=-13;z<=13;z++){ const d = Math.hypot(x,z); if (d>9&&d<12) b.set(x,-38,z,'water'); }
+  b.fill(-1,-38,-13,1,-38,13,'deeptile');
+  b.fill(-3,-37,-11,3,-37,-6,'polish'); b.fill(-1,-36,-10,1,-36,-8,'altar'); b.set(0,-35,-9,'ember',[0.8,0.3,0.8,0,-0.35,0]);
+  b.boss(6,-36,-6); b.chest(0,-37,10,'L'); for (const [x,z] of [[-7,-7],[7,7],[-7,7],[7,-7]]){ b.pillar(x,z,-37,-31,'chis'); b.bones(x+1,-37,z); }
+  b.anchor('Cistern',0,-28,0,'b'); b.anchor('Legendary',0,-35,10,'p');
+}
+
+/* ======================= KITS: dressed rooms, corridor styles, redstone secrets ======================= */
+Object.assign(K, { books:['#6b4a2b'], lectern:['#8a6a3e'], table:['#6f5232'], web:['#e8eef2'], skull:['#ece6d2'], sarc:['#9b9a92'],
+  carpet:['#7d2a2a'], moss:['#5d8a3a'], root:['#6b4b2b'], barrel:['#5e4426'], pot:['#9c5a3c'], slab:['#8c8b84'],
+  piston:['#8f8a7c'], phead:['#b89a62'], redstone:['#ff2a1a',1], lev:['#c4c7cc'], trapdoor:['#5a4128'], ladder:['#8a6a3e'],
+  plate:['#a7a59c'], string:['#f2f2f2'], dispenser:['#6f6f70'] });
+const BP = Builder.prototype;
+BP.isAir = function(x,y,z){ return this.air.has(this.key(x,y,z)); };
+BP.has = function(x,y,z){ return this.v.has(this.key(x,y,z)); };
+/* walls and floors only go where nothing has been built or carved, so a corridor that meets a room opens into it */
+BP.solid = function(x,y,z,t){ const k = this.key(x,y,z); if (!this.v.has(k) && !this.air.has(k)) this.set(x,y,z,t); };
+BP.put = function(x,y,z,t,s){ if (this.isAir(x,y,z)) this.set(x,y,z,t,s); };
+BP.note = function(kind,name){ const s = this.st || (this.st = {rooms:0, cor:{}, sec:[]}); if (kind==='room') s.rooms++; else if (kind==='cor') s.cor[name] = (s.cor[name]||0)+1; else s.sec.push(name); };
+/* a room: walls, floor and ceiling where free, air inside, then dressed by kind */
+BP.hall = function(x0,y0,z0,x1,y1,z1,kind,wall,floor){
+  wall = wall||'brick'; floor = floor||'deeptile';
+  for (let x=x0;x<=x1;x++) for (let z=z0;z<=z1;z++) for (let y=y0;y<=y1;y++){
+    const edge = x===x0||x===x1||z===z0||z===z1;
+    if (y===y0) this.solid(x,y,z,floor); else if (y===y1) this.solid(x,y,z,'deep'); else if (edge) this.solid(x,y,z,wall); else this.del(x,y,z);
+  }
+  this.mix(x0,y0,z0,x1,y1,z1,wall,'mossy',0.16); this.mix(x0,y0,z0,x1,y1,z1,wall,'cracked',0.1);
+  if (kind) this.decor(x0,y0,z0,x1,y1,z1,kind);
+  this.note('room');
+};
+BP.opening = function(x,y,z,axis,w){ for (let i=0;i<(w||3);i++) for (let h=1;h<=3;h++) axis==='x' ? this.del(x+i-((w||3)>>1),y+h,z) : this.del(x,y+h,z+i-((w||3)>>1)); };
+BP.statue = function(x,y,z){ this.put(x,y,z,'chis'); this.put(x,y+1,z,'chis',[0.8,1,0.8,0,0,0]); this.put(x,y+2,z,'polish',[0.6,0.6,0.6,0,-0.2,0]); };
+BP.decor = function(x0,y0,z0,x1,y1,z1,kind){
+  const r = this.r, xa=x0+1, xb=x1-1, za=z0+1, zb=z1-1, f=y0+1, top=y1-1, H=y1-y0-1, cx=(xa+xb)>>1, cz=(za+zb)>>1;
+  const wallCells = [];
+  for (let x=xa;x<=xb;x++) for (let z=za;z<=zb;z++){ const nx = x===xa?-1:x===xb?1:0, nz = z===za?-1:z===zb?1:0; if (!nx&&!nz) continue;
+    const ok = this.isAir(x,f,z) && (!nx || (this.has(x+nx,f,z)&&this.has(x+nx,f+1,z))) && (!nz || (this.has(x,f,z+nz)&&this.has(x,f+1,z+nz)));
+    if (ok) wallCells.push([x,z,nx,nz]); }
+  const thin = (nx) => nx ? [0.25,1,0.9,0,0,0] : [0.9,1,0.25,0,0,0];
+  switch (kind){
+    case 'library': wallCells.forEach(([x,z],i) => { if (i%6===5){ this.put(x,f,z,'candle',[0.2,0.45,0.2,0,-0.27,0]); return; } for (let h=0;h<Math.min(3,H-2);h++) if (r()<0.9) this.put(x,f+h,z,'books'); });
+      this.put(cx,f,cz,'lectern',[0.7,0.9,0.7,0,-0.05,0]); for (const d of [-3,3]){ this.put(cx+d,f,cz,'table',[0.9,0.6,0.9,0,-0.2,0]); this.put(cx+d,f+1,cz,'candle',[0.2,0.4,0.2,0,-0.3,0]); } break;
+    case 'scriptorium': for (let x=xa+2;x<=xb-2;x+=3) for (let z=za+2;z<=zb-2;z+=3){ this.put(x,f,z,'table',[0.9,0.6,0.9,0,-0.2,0]); if (r()<0.6) this.put(x,f+1,z,'candle',[0.2,0.4,0.2,0,-0.3,0]); }
+      wallCells.forEach(([x,z]) => { if (r()<0.5) this.put(x,f,z,'books'); }); this.put(xa+1,f,za+1,'lectern',[0.7,0.9,0.7,0,-0.05,0]); break;
+    case 'ossuary': wallCells.forEach(([x,z],i) => { this.put(x,f,z,'bone',[0.8,0.35,0.8,0,-0.32,0]); if (i%2) this.put(x,f+1,z,'skull',[0.45,0.45,0.45,0,-0.27,0]); else this.put(x,f+1,z,'bone',[0.6,0.6,0.6,0,0,0]); if (H>4 && r()<0.5) this.put(x,f+2,z,'skull',[0.45,0.45,0.45,0,-0.27,0]); });
+      for (let i=0;i<8;i++) this.put(xa+1+Math.floor(r()*(xb-xa-1)),f,za+1+Math.floor(r()*(zb-za-1)),'bone',[0.7,0.25,0.5,0,-0.38,0]); break;
+    case 'crypt': for (let z=za+2;z<=zb-2;z+=3) for (let x=xa+1;x+2<=xb-1;x+=4){ for (let k=0;k<3;k++) this.put(x+k,f,z,'sarc',[1,0.8,0.9,0,-0.1,0]); this.put(x-1>xa?x-1:x,f,z,'candle',[0.2,0.45,0.2,0,-0.27,0]); } break;
+    case 'shrine': { const alongX = (xb-xa) >= (zb-za); for (let i=1;;i+=2){ const x = alongX ? xa+i : cx, z = alongX ? cz : za+i; if (x>xb-1||z>zb-1) break; if (this.isAir(x,f,z)) this.plinth(x,f,z,r()<0.5); }
+      wallCells.forEach(([x,z,nx],i) => { if (i%4===2) this.put(x,f+1,z,'banner',thin(nx).map((v,j)=>j===1?1.8:v)); }); break; }
+    case 'statues': wallCells.forEach(([x,z],i) => { if (i%3===0) this.statue(x,f,z); }); for (let x=xa+1;x<=xb-1;x++) this.put(x,f,cz,'carpet',[1,0.08,1,0,-0.46,0]); break;
+    case 'garden': for (let x=xa;x<=xb;x++) for (let z=za;z<=zb;z++) if (r()<0.55) this.put(x,f,z,'moss',[1,0.1,1,0,-0.45,0]);
+      for (let i=0;i<14;i++){ const x = xa+Math.floor(r()*(xb-xa+1)), z = za+Math.floor(r()*(zb-za+1)), n = 1+Math.floor(r()*3); for (let k=0;k<n;k++) this.put(x,top-k,z,'root',[0.15,1,0.15,0,0,0]); }
+      for (let a=-1;a<=1;a++) for (let b=-1;b<=1;b++) this.set(cx+a,y0,cz+b,'water'); for (let i=0;i<6;i++) this.put(xa+Math.floor(r()*(xb-xa+1)),f,za+Math.floor(r()*(zb-za+1)),'leaf',[0.8,0.6,0.8,0,-0.2,0]); break;
+    case 'storeroom': for (let i=0;i<16;i++){ const c = wallCells[Math.floor(r()*wallCells.length)]; if (!c) break; const t = r(); this.put(c[0],f,c[1], t<0.45?'barrel':t<0.75?'pot':'wood', t<0.45?[0.85,1,0.85,0,0,0]:t<0.75?[0.6,0.7,0.6,0,-0.15,0]:null); } break;
+    case 'barracks': wallCells.forEach(([x,z,nx],i) => { if (i%3===0) this.put(x,f,z,'slab',[1,0.5,1,0,-0.25,0]); else if (i%7===1) { this.put(x,f,z,'iron',[0.15,1,0.15,0,0,0]); this.put(x,f+1,z,'iron',[0.15,0.6,0.15,0,-0.2,0]); } }); break;
+    case 'treasury': for (let i=0;i<14;i++) this.put(xa+1+Math.floor(r()*(xb-xa-1)),f,za+1+Math.floor(r()*(zb-za-1)),'gold',[0.8,0.25+r()*0.5,0.8,0,-0.3,0]); this.plinth(cx,f,cz,true); break;
+    case 'murals': wallCells.forEach(([x,z,nx],i) => { if (i%2===0) this.put(x,f+1,z,i%4?'glyph':'mural',thin(nx)); }); for (let a=-1;a<=1;a++) for (let b=-1;b<=1;b++) this.put(cx+a*2,f,cz+b*2,'tile',[0.9,0.15,0.9,0,-0.43,0]); break;
+  }
+  if (H>=5){ this.put(cx,top,cz,'chain',[0.18,1,0.18,0,0,0]); this.put(cx,top-1,cz,'lantern',[0.45,0.5,0.45,0,0.1,0]); }
+  if ((xb-xa)>=12) for (const dx of [-5,5]){ this.put(cx+dx,top,cz,'chain',[0.18,1,0.18,0,0,0]); this.put(cx+dx,top-1,cz,'lantern',[0.45,0.5,0.45,0,0.1,0]); }
+  for (const [x,z] of [[xa,za],[xb,za],[xa,zb],[xb,zb]]) if (r()<0.7) this.put(x,top,z,'web',[0.9,0.9,0.9,0,0,0]);
+};
+/* a straight corridor from (x0,z0) to (x1,z1) on one axis, floor at y, in a style */
+const CSTYLE = { vault:[3,5,'brick'], collapsed:[3,5,'cracked'], colonnade:[5,6,'brick'], narrow:[1,3,'deeptile'], ossuary:[3,4,'deep'], flooded:[3,4,'brick'], bridge:[7,7,'brick'] };
+BP.seg = function(x0,z0,x1,z1,y,style){
+  const [w,h,wall] = CSTYLE[style], alongX = z0===z1, lo = -(w>>1), hi = w>>1, r = this.r;
+  const a0 = alongX ? Math.min(x0,x1) : Math.min(z0,z1), a1 = alongX ? Math.max(x0,x1) : Math.max(z0,z1);
+  const P = (t,k) => alongX ? [t, z0+k] : [x0+k, t];
+  for (let t=a0;t<=a1;t++){
+    const i = t-a0;
+    for (let k=lo-1;k<=hi+1;k++) for (let yy=y;yy<=y+h+1;yy++){ const [x,z] = P(t,k);
+      if (yy===y || yy===y+h+1 || k<lo || k>hi) this.solid(x,yy,z, yy===y ? 'deeptile' : wall); else this.del(x,yy,z); }
+    const edgeL = P(t,lo-1), edgeR = P(t,hi+1), mid = P(t,0);
+    if ((style==='vault'||style==='collapsed'||style==='bridge') && w>=3){ const [ax,az] = P(t,lo), [bx,bz] = P(t,hi); if (this.isAir(ax,y+h,az)) this.set(ax,y+h,az,wall); if (this.isAir(bx,y+h,bz)) this.set(bx,y+h,bz,wall);
+      if (i%4===0){ for (let yy=y+1;yy<=y+h;yy++){ if (this.has(edgeL[0],yy,edgeL[1])) this.set(edgeL[0],yy,edgeL[1],'chis'); if (this.has(edgeR[0],yy,edgeR[1])) this.set(edgeR[0],yy,edgeR[1],'chis'); }
+        for (let k=lo;k<=hi;k++){ const [x,z] = P(t,k); if (this.has(x,y+h+1,z)) this.set(x,y+h+1,z,'chis'); } }
+      if (i%8===4){ this.put(mid[0],y+h-1,mid[1],'chain',[0.18,1,0.18,0,0,0]); this.put(mid[0],y+h-2,mid[1],'lantern',[0.45,0.5,0.45,0,0.1,0]); } }
+    if (style==='collapsed'){ for (let k=lo;k<=hi;k++){ const [x,z] = P(t,k); if (r()<0.28) this.put(x,y+1,z,r()<0.5?'gravel':'cracked'); if (r()<0.08) this.put(x,y+2,z,'gravel'); }
+      if (r()<0.12){ this.del(mid[0],y+h+1,mid[1]); this.put(mid[0],y+1,mid[1],'gravel'); this.put(mid[0],y+2,mid[1],'gravel',[0.8,0.6,0.8,0,-0.2,0]); }
+      if (r()<0.1) this.put(edgeL[0]+(alongX?0:1),y+h-1,edgeL[1]+(alongX?1:0),'web',[0.9,0.9,0.9,0,0,0]); }
+    if (style==='colonnade' && i%3===0) for (const k of [lo,hi]){ const [x,z] = P(t,k); for (let yy=y+1;yy<=y+h;yy++) this.put(x,yy,z,'chis'); }
+    if (style==='colonnade' && i%9===4){ this.put(mid[0],y+h,mid[1],'chain',[0.18,1,0.18,0,0,0]); this.put(mid[0],y+h-1,mid[1],'lantern',[0.45,0.5,0.45,0,0.1,0]); }
+    if (style==='narrow' && r()<0.15) this.put(mid[0],y+2,mid[1],'web',[0.9,0.9,0.9,0,0,0]);
+    if (style==='ossuary' && i%2===0) for (const k of [lo,hi]){ const [x,z] = P(t,k); this.put(x,y+2,z,'bone',[0.6,0.5,0.6,0,0,0]); if (r()<0.5) this.put(x,y+1,z,'skull',[0.45,0.45,0.45,0,-0.27,0]); }
+    if (style==='flooded'){ for (let k=lo;k<=hi;k++){ const [x,z] = P(t,k); this.set(x,y,z,'water'); } if (i%2===0) this.set(mid[0],y,mid[1],'polish'); }
+    if (style==='bridge'){ for (let k=lo;k<=hi;k++){ if (Math.abs(k)<=1) continue; const [x,z] = P(t,k); for (let d=0;d<=10;d++) this.del(x,y-d,z); this.set(x,y-11,z,'gravel'); if (r()<0.12) this.set(x,y-10,z,'bone',[0.7,0.25,0.5,0,-0.38,0]); }
+      for (let k=-1;k<=1;k++){ const [x,z] = P(t,k); this.set(x,y,z,'polish'); } if (i%2===0) for (const k of [-2,2]){ const [x,z] = P(t,k); this.set(x,y+1,z,'chain',[0.15,1,0.15,0,0,0]); } }
+  }
+  this.note('cor', style);
+};
+/* a narrow passage on any line, for diagonals */
+BP.line = function(x0,z0,x1,z1,y,h){ const n = Math.max(Math.abs(x1-x0),Math.abs(z1-z0)); for (let i=0;i<=n;i++){ const x = Math.round(x0+(x1-x0)*i/n), z = Math.round(z0+(z1-z0)*i/n);
+  for (let dx=-1;dx<=1;dx++) for (let dz=-1;dz<=1;dz++) for (let yy=y;yy<=y+(h||3)+1;yy++){ if (!dx&&!dz&&yy>y&&yy<=y+(h||3)) this.del(x,yy,z); else this.solid(x+dx,yy,z+dz,'deeptile'); }
+  this.solid(x,y,z,'deeptile'); } this.note('cor','narrow'); };
+/* a ring corridor between two radii */
+BP.ringHall = function(cx,cz,r0,r1,y,h,wall,deco){ for (let x=cx-r1-1;x<=cx+r1+1;x++) for (let z=cz-r1-1;z<=cz+r1+1;z++){ const d = Math.hypot(x-cx,z-cz); if (d<r0-0.5||d>r1+0.5) continue;
+  this.solid(x,y,z,'deeptile'); this.solid(x,y+h+1,z,'deep'); for (let yy=y+1;yy<=y+h;yy++){ if (d<r0+0.5||d>r1-0.5) this.solid(x,yy,z,wall); else this.del(x,yy,z); } }
+  if (deco==='ossuary') for (let a=0;a<Math.PI*2;a+=0.12){ const x = Math.round(cx+Math.cos(a)*(r1-1)), z = Math.round(cz+Math.sin(a)*(r1-1)); this.put(x,y+1,z,'bone',[0.7,0.4,0.7,0,-0.3,0]); this.put(x,y+2,z,'skull',[0.45,0.45,0.45,0,-0.27,0]); }
+  for (let a=0;a<Math.PI*2;a+=0.35){ const rr = (r0+r1)/2, x = Math.round(cx+Math.cos(a)*rr), z = Math.round(cz+Math.sin(a)*rr); this.put(x,y+h,z,'chain',[0.18,1,0.18,0,0,0]); this.put(x,y+h-1,z,'lantern',[0.45,0.5,0.45,0,0.1,0]); }
+  this.note('cor', deco==='ossuary' ? 'ossuary ring' : 'ring'); };
+
+/* ---- secrets: drawn closed, or open when the viewer's OPEN SECRETS is on ---- */
+/* a 2 by 2 sticky piston door in a wall plane: i runs along the wall, d across it; vis is the side the players stand on */
+BP.pistonDoor = function(x,y,z,axis,wall,vis,name){
+  const at = (i,yy,d) => axis==='x' ? [x+i,yy,z+d] : [x+d,yy,z+i];
+  for (let d=-2;d<=2;d++) for (const yy of [y+1,y+2]) if (d) { this.del(...at(0,yy,d)); this.del(...at(1,yy,d)); }
+  for (const yy of [y+1,y+2]){
+    this.set(...at(-2,yy,0),'piston'); this.set(...at(3,yy,0),'piston');
+    const hs = axis==='x' ? [1,0.9,0.9,0,0,0] : [0.9,0.9,1,0,0,0];
+    if (this.open){ this.set(...at(-1,yy,0),wall); this.set(...at(2,yy,0),wall); this.del(...at(0,yy,0)); this.del(...at(1,yy,0)); }
+    else { this.set(...at(-1,yy,0),'phead',hs); this.set(...at(0,yy,0),wall); this.set(...at(1,yy,0),wall); this.set(...at(2,yy,0),'phead',hs); }
+  }
+  for (let i=-2;i<=4;i++) this.set(...at(i,y-1,0),'redstone',[1,0.12,1,0,0.44,0]);
+  this.set(...at(2,y+2,vis),'lev',[0.3,0.5,0.3,0,0,0]);
+  this.note('sec', name||'Piston door'); const a = at(0.5,y+4,0); this.anchor('Hidden: '+(name||'piston door').toLowerCase(), a[0],a[1],a[2],'s');
+};
+/* a trapdoor in a floor over a ladder shaft */
+BP.hatch = function(x,y,z,depth,name){
+  for (let d=0;d<=depth;d++) this.del(x,y-d,z);
+  for (let d=1;d<=depth;d++) this.set(x,y-d,z,'ladder',[0.9,1,0.12,0,0,0.44]);
+  if (this.open) this.set(x,y+1,z,'trapdoor',[0.9,0.9,0.15,0,0,-0.42]); else this.set(x,y,z,'trapdoor',[1,0.18,1,0,0.41,0]);
+  this.note('sec', name||'Trapdoor hatch'); this.anchor('Hidden: '+(name||'trapdoor hatch').toLowerCase(),x,y+3,z,'s');
+};
+/* the first steps of a stair hidden under floor blocks that pistons pull down */
+BP.pistonStair = function(x,y,z,dx,dz,n,name){
+  for (let i=1;i<=n;i++) for (const w of [-1,0]){ const px = x+dx*i+(dz?w:0), pz = z+dz*i+(dx?w:0);
+    if (!this.open) this.set(px,y,pz,'deeptile'); this.set(px,y-1-i,pz,'piston',[0.9,0.9,0.9,0,0,0]); }
+  for (let i=-1;i<=n;i++) this.set(x+dx*i+(dz?-2:0),y-1,z+dz*i+(dx?-2:0),'redstone',[1,0.12,1,0,0.44,0]);
+  this.set(x-dx-(dz?2:0),y+1,z-dz-(dx?2:0),'plate',[0.8,0.08,0.8,0,-0.46,0]);
+  this.note('sec', name||'Hidden stair'); this.anchor('Hidden: '+(name||'hidden stair').toLowerCase(),x,y+3,z,'s');
+};
+/* a pit under trapdoors, opened by pressure plates before it */
+BP.trapPit = function(x0,z0,x1,z1,y,depth,plateDir){
+  for (let x=x0;x<=x1;x++) for (let z=z0;z<=z1;z++){ for (let d=0;d<=depth;d++) this.del(x,y-d,z); this.set(x,y-depth-1,z,'gravel'); if (this.r()<0.35) this.set(x,y-depth,z,this.r()<0.5?'skull':'bone',[0.5,0.4,0.5,0,-0.3,0]);
+    if (this.open) this.set(x,y-1,z,'trapdoor',[0.15,0.9,0.9,0.42,0,0]); else this.set(x,y,z,'trapdoor',[1,0.18,1,0,0.41,0]); }
+  const [px,pz] = plateDir==='x' ? [x0-2,(z0+z1)>>1] : [(x0+x1)>>1, z0-2]; this.set(px,y+1,pz,'plate',[0.8,0.08,0.8,0,-0.46,0]);
+  for (let x=Math.min(px,x0);x<=x1;x++) this.set(x,y-1,(z0+z1)>>1,'redstone',[1,0.12,1,0,0.44,0]);
+  this.note('sec','Trap pit'); this.anchor('Trap: pit',(x0+x1)/2,y+3,(z0+z1)/2,'s');
+};
+/* tripwire across a corridor with dispensers in both walls */
+BP.arrowTrap = function(x,y,z,axis,len,kw){ kw = kw||2;
+  const at = (t,k) => axis==='x' ? [x+t,z+k] : [x+k,z+t];
+  for (let k=1-kw;k<=kw-1;k++){ const [a,b] = at(0,k); this.set(a,y+1,b,'string',axis==='x'?[0.12,0.05,1,0,-0.3,0]:[1,0.05,0.12,0,-0.3,0]); }
+  for (let t=1;t<=len;t+=2) for (const k of [-kw,kw]){ const [a,b] = at(t,k); this.set(a,y+1+(t%4===1?0:1),b,'dispenser'); }
+  this.note('sec','Arrow trap'); const [a,b] = at(len>>1,0); this.anchor('Trap: arrows',a,y+4,b,'s');
+};
+/* a stone circle */
+BP.henge = function(cx,cz,r,n,hmin,hmax,lintel){ for (let i=0;i<n;i++){ const a = i/n*Math.PI*2, x = Math.round(cx+Math.cos(a)*r), z = Math.round(cz+Math.sin(a)*r), h = hmin+Math.floor(this.r()*(hmax-hmin+1));
+  if (this.r()<0.15){ this.fill(x,1,z,x+2,1,z,'calc'); continue; }
+  this.fill(x,0,z,x,h,z,'calc'); this.set(x+(i%2),0,z,'calc'); if (lintel && h>=hmax-1 && i%2===0){ const a2 = (i+1)/n*Math.PI*2; this.fill(x,h+1,z,Math.round(cx+Math.cos(a2)*r),h+1,Math.round(cz+Math.sin(a2)*r),'chis'); } } };
+
+/* ======================= THE FIRST RELIQUARY: overworld forms ======================= */
+function relWA(b){ /* the Sunken Nave as a cathedral */
+  // forecourt, statues, obelisks
+  b.fill(-26,0,43,26,0,62,'polish'); b.mix(-26,0,43,26,0,62,'polish','mossy',0.35); b.mix(-26,0,43,26,0,62,'polish','cracked',0.2); b.crumble(-26,0,43,26,0,62,0.18);
+  for (const [x,z] of [[-14,48],[14,48],[-14,56],[14,56]]) if (b.r()<0.75){ b.fill(x,1,z,x,2,z,'chis'); b.set(x,3,z,'polish',[0.7,0.7,0.7,0,-0.15,0]); } else b.fill(x,1,z,x+3,1,z,'chis');
+  for (const x of [-22,22]){ const h = 6+Math.floor(b.r()*6); b.pillar(x,60,1,h,'chis'); b.set(x,h+1,60,'gold',[0.5,0.5,0.5,0,-0.2,0]); }
+  // stylobate and portico
+  b.fill(-22,0,28,22,0,42,'brick'); b.fill(-21,1,29,21,1,41,'brick'); b.fill(-20,2,30,20,2,40,'polish'); b.mix(-22,0,28,22,2,42,'brick','mossy',0.35);
+  for (const x of [-18,-13,-8,8,13,18]) for (const z of [31,39]){ const h = 4+Math.floor(b.r()*10); b.pillar(x,z,3,3+h,'calc'); if (h>=12) b.set(x,4+h,z,'chis'); }
+  b.fill(-19,16,30,-7,16,32,'chis'); b.fill(8,15,38,19,15,40,'chis'); for (let i=0;i<9;i++) b.set(-4+i,3,35,'calc',[1,0.9,0.9,0,0,0]);
+  b.banner(-13,12,31,'z'); b.banner(13,11,39,'z'); b.lantern(-6,3,36); b.lantern(6,3,36);
+  b.chest(-16,3,34,'B'); b.chest(16,3,36,'B'); b.anchor('Entrance',0,8,36,'e');
+  // ruined bell towers; the east one is a second way in
+  for (const x of [-30,26]){ const h = x<0 ? 9 : 15; for (let y=0;y<=h;y++) for (let a=0;a<7;a++) for (let c=0;c<7;c++) if (a===0||a===6||c===0||c===6) b.set(x+a,y,29+c,'brick'); else b.del(x+a,y,29+c);
+    b.crumble(x,h-4,29,x+6,h,35,0.5); b.mix(x,0,29,x+6,h,35,'brick','mossy',0.3); }
+  b.spiral(29,32,2,0,-11,'brick','deeptile'); b.seg(29,29,29,20,-12,'narrow'); b.seg(29,20,20,20,-12,'narrow');
+  // the nave roof ridge, broken, with two light shafts and a broken dome over the crossing
+  b.fill(-10,-1,-46,10,1,28,'cracked'); b.mix(-10,-1,-46,10,1,28,'cracked','mossy',0.5); b.crumble(-10,-1,-46,10,1,28,0.5);
+  for (const z of [-32,6]) b.carve(-1,-2,z-1,1,1,z+1);
+  // the nave: pillars, aisles, plinths, a carpet, lanterns
+  b.stairs(0,41,3,0,-1,15,7,'deeptile',5);
+  b.hall(-8,-12,-46,8,-2,28,null);
+  for (let z=24;z>=-42;z-=4){ for (const x of [-5,5]){ b.pillar(x,z,-11,-3,'chis'); b.set(x,-3,z,'polish'); } if (z%8===0){ b.plinth(-7,-11,z,b.r()<0.4); b.plinth(7,-11,z,b.r()<0.4); } else { b.banner(-7,-8,z,'x'); b.banner(7,-8,z,'x'); } }
+  for (let z=26;z>=-44;z--) for (const x of [-1,0,1]) b.put(x,-11,z,'carpet',[1,0.08,1,0,-0.46,0]);
+  for (let z=20;z>=-40;z-=10){ b.put(0,-3,z,'chain',[0.18,1,0.18,0,0,0]); b.put(0,-4,z,'lantern',[0.45,0.5,0.45,0,0.1,0]); }
+  b.chest(-3,-11,22,'B'); b.chest(3,-11,22,'B'); for (const z of [14,-2,-26,-38]) b.guard(b.r()<0.5?-3:3,-11,z);
+  b.vein(-8,-12,-46,8,-2,28,60);
+  // transept and the broken dome
+  b.hall(-30,-12,-20,30,-3,-8,null);
+  for (let x=-22;x<=-12;x+=5) for (const z of [-19,-9]) b.pillar(x,z,-11,-4,'chis'); for (let x=12;x<=22;x+=5) for (const z of [-19,-9]) b.pillar(x,z,-11,-4,'chis');
+  for (let x=-9;x<=9;x++) for (let z=-23;z<=-5;z++){ const d = Math.hypot(x,z+14); if (d>9.5) continue; const top = -2+Math.round((9-d)/9*4); for (let y=-2;y<=top;y++) b.del(x,y,z); b.set(x,top+1,z,'chis'); }
+  b.crumble(-9,0,-23,9,3,-5,0.55);
+  // eight chapels, each dressed differently
+  const L = [[18,26,'library'],[6,14,'scriptorium'],[-34,-26,'shrine'],[-44,-36,'crypt']], R = [[18,26,'statues'],[6,14,'storeroom'],[-34,-26,'ossuary'],[-44,-36,'barracks']];
+  L.forEach(([z0,z1,k],i) => { b.hall(-21,-12,z0,-9,-4,z1,k); b.opening(-8,-12,(z0+z1)>>1,'z',3); b.opening(-9,-12,(z0+z1)>>1,'z',3); b.chest(-19,-11,z0+1,i===0?'B':'M'); b.guard(-15,-11,(z0+z1)>>1); });
+  R.forEach(([z0,z1,k],i) => { b.hall(9,-12,z0,21,-4,z1,k); b.opening(8,-12,(z0+z1)>>1,'z',3); b.opening(9,-12,(z0+z1)>>1,'z',3); b.chest(19,-11,z1-1,i===0?'B':'M'); b.guard(15,-11,(z0+z1)>>1); });
+  // hall of murals at the west end of the transept
+  b.hall(-42,-12,-24,-30,-4,-4,'murals'); b.opening(-30,-12,-14,'z',3); b.chest(-40,-11,-22,'M');
+  // the cloister: a colonnade round a sunken garden open to the sky
+  b.hall(34,-12,-2,54,-5,14,'garden'); b.carve(36,-5,0,52,0,12); for (const [x,z] of [[40,4],[48,9]]){ b.pillar(x,z,-11,-6,'dwood'); b.fill(x-2,-5,z-2,x+2,-4,z+2,'leaf'); }
+  b.seg(31,-5,57,-5,-12,'colonnade'); b.seg(31,17,57,17,-12,'colonnade'); b.seg(31,-5,31,17,-12,'colonnade'); b.seg(57,-5,57,17,-12,'colonnade');
+  b.opening(44,-12,-2,'x',3); b.opening(44,-12,14,'x',3); b.opening(34,-12,6,'z',3); b.opening(54,-12,6,'z',3);
+  b.seg(30,-14,31,-14,-12,'colonnade'); b.seg(31,-14,31,-5,-12,'colonnade');
+  for (let i=0;i<12;i++){ const a = i/12*Math.PI*2, x = Math.round(44+Math.cos(a)*14), z = Math.round(6+Math.sin(a)*14); b.fill(x,0,z,x,1+Math.floor(b.r()*5),z,'calc'); }
+  b.chest(55,-11,16,'M'); b.guard(44,-11,-5); b.guard(44,-11,17);
+  // the apse and the spiral down to the catacombs
+  b.round(0,-12,-52,7,7,'brick','deeptile',true); b.opening(0,-12,-46,'x',5); b.spiral(0,-53,2,-11,-25,'deep','deeptile');
+  // the true reliquary, behind a piston door in the library
+  b.hall(-33,-12,16,-21,-5,28,'shrine'); b.pistonDoor(-21,-12,21,'z','brick',1,'Piston door'); b.chest(-31,-11,18,'E'); b.chest(-31,-11,26,'M');
+  // a trapdoor in the scriptorium down to the catacombs
+  b.hatch(-17,-12,10,13,'Trapdoor hatch');
+  // a stair hidden under the shrine chapel's floor, down to a secret crypt
+  b.stairs(-15,-29,-11,0,-1,14,2,'deeptile',3); b.pistonStair(-15,-12,-29,0,-1,3,'Hidden stair');
+  b.hall(-24,-26,-46,-8,-19,-36,'crypt'); b.chest(-10,-25,-44,'E'); b.chest(-22,-25,-38,'M');
+  // the catacombs
+  b.seg(0,-52,0,20,-26,'ossuary');
+  b.seg(-40,10,40,10,-26,'collapsed'); b.seg(-44,-10,30,-10,-26,'vault'); b.seg(-40,-30,20,-30,-26,'flooded');
+  b.hall(-38,-26,12,-26,-19,24,'crypt'); b.opening(-32,-26,12,'x',3); b.chest(-36,-25,22,'M');
+  b.hall(24,-26,12,36,-19,24,'storeroom'); b.opening(30,-26,12,'x',3); b.chest(34,-25,22,'B');
+  b.hall(-24,-26,-8,-12,-19,8,'library'); b.opening(-18,-26,8,'x',3); b.opening(-18,-26,-8,'x',3); b.chest(-14,-25,6,'M');
+  b.hall(-46,-26,-8,-32,-19,4,'ossuary'); b.opening(-38,-26,-8,'x',3);
+  b.hall(8,-26,-8,20,-19,4,'barracks'); b.opening(14,-26,-8,'x',3); b.chest(18,-25,2,'M');
+  b.hall(-40,-26,-46,-28,-19,-32,'shrine'); b.opening(-34,-26,-32,'x',3);
+  for (const [x,z] of [[-20,10],[20,10],[-30,-10],[10,-30],[0,-40]]) b.guard(x,-25,z);
+  b.trapPit(17,9,19,11,-26,14,'x'); b.hall(14,-41,6,22,-34,14,'ossuary');
+  // the bridge over the chasm, its arrow trap, and the vault
+  b.seg(20,-30,46,-30,-26,'bridge'); b.arrowTrap(23,-26,-30,'x',4,4);
+  b.hall(46,-26,-40,60,-18,-20,'treasury'); b.fill(46,-25,-31,46,-23,-29,'door'); for (const [x,z] of [[58,-38],[58,-22],[52,-38]]) b.chest(x,-25,z,'E'); b.anchor('Vault',53,-17,-30,'v');
+  // the antechamber of the puzzle and the boss crypt
+  b.spiral(0,-46,2,-25,-43,'deep','deeptile'); b.hall(-10,-44,-58,10,-36,-38,'murals'); b.anchor('Puzzle',0,-34,-48,'p');
+  b.seg(0,-38,0,-30,-44,'vault');
+  b.round(0,-46,-14,16,9,'deep','deeptile',true); b.carve(-1,-45,-31,1,-42,-29);
+  for (let i=0;i<10;i++){ const a = i/10*Math.PI*2; b.plinth(Math.round(Math.cos(a)*11),-45,-14+Math.round(Math.sin(a)*11),i%2===0); }
+  b.fill(-1,-45,-15,1,-45,-13,'altar'); b.set(0,-44,-14,'ember',[0.8,0.3,0.8,0,-0.35,0]); b.boss(0,-44,-8); b.chest(0,-45,-1,'L');
+  for (const [x,z] of [[-9,-22],[9,-22],[-9,-6],[9,-6]]){ b.chain(x,-40,-38,z); b.bones(x,-45,z); }
+  b.anchor('Boss crypt',0,-34,-14,'b'); b.anchor('Legendary',0,-42,-1,'p');
+}
+
+function relWB(b){ /* the Ring of Plinths as a great henge with avenues, two rings below and a buried vault */
+  b.henge(0,0,52,24,4,9,true); b.henge(0,0,24,12,4,8,true);
+  for (let x=-10;x<=10;x++) for (let z=-10;z<=10;z++) if (Math.hypot(x,z)<=10.5) b.set(x,0,z,'polish'); b.mix(-10,0,-10,10,0,10,'polish','mossy',0.4); b.crumble(-10,0,-10,10,0,10,0.12);
+  for (const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]) for (let r=30;r<=46;r+=6) for (const s of [-4,4]){ const x = dx*r+(dz?s:0), z = dz*r+(dx?s:0); b.fill(x,0,z,x,2+Math.floor(b.r()*4),z,'calc'); }
+  for (const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){ const cx = dx*58, cz = dz*58; for (let x=-4;x<=4;x++) for (let z=-4;z<=4;z++){ const d = Math.hypot(x,z); if (d>4.5) continue; for (let y=0;y<=Math.round(3-d*0.6);y++) b.set(cx+x,y,cz+z,b.r()<0.4?'mossy':'stone'); } }
+  b.chest(-6,1,6,'B'); b.chest(6,1,-6,'B'); b.lantern(-4,1,-4); b.lantern(4,1,4); b.anchor('Entrance',0,6,0,'e');
+  // the well down to the inner ring, and a hidden hatch in the west cairn down to the outer ring
+  b.spiral(0,0,5,0,-11,'brick','deeptile');
+  b.hatch(-58,3,0,14,'Trapdoor hatch in the cairn'); b.seg(-58,0,-44,0,-12,'narrow');
+  // level one: an inner ring, an outer ring, radials of four styles, four rooms between, twelve shrines outside
+  b.ringHall(0,0,16,20,-12,6,'brick'); b.ringHall(0,0,40,45,-12,6,'brick');
+  for (let r=5;r<=16;r++) b.carve(r,-11,-1,r,-8,1);
+  b.seg(20,0,40,0,-12,'vault'); b.seg(-20,0,-40,0,-12,'collapsed'); b.seg(0,20,0,40,-12,'flooded'); b.seg(0,-20,0,-40,-12,'ossuary');
+  for (const [sx,sz,k] of [[1,1,'library'],[-1,1,'crypt'],[1,-1,'statues'],[-1,-1,'garden']]){ const cx = sx*24, cz = sz*24;
+    b.hall(cx-6,-12,cz-6,cx+6,-5,cz+6,k); b.line(sx*14,sz*14,cx,cz,-12,3); b.line(cx,cz,sx*31,sz*31,-12,3); b.chest(cx+4*sx,-11,cz-4*sz,'M'); b.guard(cx,-11,cz+2); }
+  const kinds = ['shrine','ossuary','storeroom','scriptorium','barracks','statues','crypt','library','shrine','ossuary','storeroom','barracks'];
+  for (let i=0;i<12;i++){ const a = (i+0.5)/12*Math.PI*2, cx = Math.round(Math.cos(a)*51), cz = Math.round(Math.sin(a)*51);
+    b.hall(cx-4,-12,cz-4,cx+4,-5,cz+4,kinds[i]); b.line(Math.round(Math.cos(a)*43),Math.round(Math.sin(a)*43),cx,cz,-12,3); if (i%3===0) b.chest(cx,-11,cz,i<6?'B':'M'); else if (i%3===1) b.guard(cx,-11,cz); }
+  b.vein(-46,-12,-46,46,-5,46,80);
+  // the hidden reliquary behind a piston door at the end of a blind alcove
+  b.seg(0,-45,0,-47,-12,'vault'); b.hall(-7,-12,-60,7,-5,-48,'shrine'); b.pistonDoor(-1,-12,-48,'x','brick',1,'Piston door'); b.chest(-5,-11,-58,'E'); b.chest(5,-11,-58,'M');
+  // a hidden stair in the eastern shrine of the inner rooms, down to a secret crypt
+  b.stairs(24,20,-11,0,1,14,2,'deeptile',3); b.pistonStair(24,-12,20,0,1,3,'Hidden stair'); b.hall(18,-26,32,32,-19,44,'crypt'); b.chest(30,-25,42,'E');
+  // level two: a bone ring, its rooms, the sealed round vault under the well
+  b.spiral(0,18,2,-11,-25,'deep','deeptile'); b.seg(0,16,0,26,-26,'flooded');
+  b.ringHall(0,0,26,30,-26,5,'deep','ossuary');
+  for (const [x0,z0,k,t] of [[34,-6,'crypt','M'],[-46,-6,'storeroom','B'],[-6,34,'barracks','M'],[-6,-46,'ossuary',null]]){ b.hall(x0,-26,z0,x0+12,-19,z0+12,k); if (t) b.chest(x0+6,-25,z0+6,t); }
+  b.seg(30,0,34,0,-26,'vault'); b.seg(-30,0,-34,0,-26,'vault'); b.seg(0,30,0,34,-26,'vault'); b.seg(0,-30,0,-34,-26,'vault');
+  b.seg(-26,0,-10,0,-26,'vault'); b.arrowTrap(-22,-26,0,'x',5); b.round(0,-27,0,9,6,'deeptile','deeptile',false); b.fill(-9,-25,-1,-9,-23,1,'door');
+  for (let i=0;i<3;i++){ const a = i/3*Math.PI*2; b.chest(Math.round(Math.cos(a)*5),-26,Math.round(Math.sin(a)*5),'E'); } b.plinth(0,-26,0,true); b.anchor('Vault',0,-18,0,'v');
+  b.trapPit(-1,-29,1,-27,-26,15,'z'); b.hall(-5,-42,-33,5,-35,-23,'ossuary');
+  for (const [x,z] of [[20,20],[-20,-20],[20,-20],[-20,20]]) b.guard(x,-25,z);
+  // level three: the puzzle and the boss chamber ringed with plinths
+  b.spiral(-28,10,2,-25,-43,'deep','deeptile'); b.hall(-36,-44,2,-20,-37,18,'murals'); b.anchor('Puzzle',-28,-35,10,'p');
+  b.seg(-20,10,-14,10,-44,'vault'); b.round(2,-46,10,18,9,'deep','deeptile',true); b.carve(-17,-45,9,-14,-42,11);
+  for (let i=0;i<12;i++){ const a = i/12*Math.PI*2; b.plinth(2+Math.round(Math.cos(a)*13),-45,10+Math.round(Math.sin(a)*13),i%2===0); }
+  b.fill(1,-45,9,3,-45,11,'altar'); b.set(2,-44,10,'ember',[0.8,0.3,0.8,0,-0.35,0]); b.boss(2,-44,16); b.chest(2,-45,24,'L');
+  b.anchor('Boss chamber',2,-34,10,'b'); b.anchor('Legendary',2,-42,24,'p');
+}
+
+function relWC(b){ /* the Buried Ziggurat inside a walled precinct; hidden rooms inside the pyramid's body */
+  // the precinct wall, its gatehouses and corner towers
+  for (let s=-58;s<=58;s++) for (const e of [-58,58]){ const h = 3+Math.floor(b.r()*4); for (let y=0;y<=h;y++){ b.set(s,y,e,'brick'); b.set(e,y,s,'brick'); } }
+  for (const [x,z] of [[0,-58],[0,58],[-58,0],[58,0]]){ b.fill(x-4,0,z-2,x+4,9,z+2,'brick'); b.carve(x-2,1,z-2,x+2,5,z+2); }
+  for (const [x,z] of [[-58,-58],[58,-58],[-58,58],[58,58]]){ b.fill(x-3,0,z-3,x+3,11,z+3,'brick'); }
+  b.crumble(-61,3,-61,61,11,61,0.4); b.mix(-61,0,-61,61,11,61,'brick','mossy',0.35);
+  for (let i=0;i<30;i++){ const x = -54+Math.floor(b.r()*108), z = -54+Math.floor(b.r()*108); if (Math.max(Math.abs(x),Math.abs(z))<34) continue; b.set(x,0,z,b.r()<0.5?'gravel':'cracked'); if (b.r()<0.3) b.fill(x,1,z,x+2,1,z,'chis'); }
+  for (const [x,z] of [[-44,-40],[44,42]]){ b.pillar(x,z,0,6,'dwood'); b.set(x+1,5,z,'dwood'); b.set(x-1,6,z,'dwood'); }
+  // the pyramid above ground: eight tiers, four ramps, a shrine on top
+  for (let t=0;t<8;t++){ const r = Math.round(30-t*3.5), y = t*2; b.fill(-r,y,-r,r,y+1,r,t%2?'brick':'polish'); }
+  for (const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]) for (let d=0;d<=25;d++){ const y = Math.min(15,Math.floor(d*16/25)), rr = 31-d; for (let k=-2;k<=2;k++){ const x = dx ? dx*rr : k, z = dz ? dz*rr : k; b.fill(x,0,z,x,y,z,'polish'); } }
+  b.fill(-4,16,-4,4,16,4,'calc'); for (const [x,z] of [[-4,-4],[4,-4],[-4,4],[4,4]]) b.pillar(x,z,17,21,'chis'); b.fill(-4,22,-4,4,22,4,'chis'); b.crumble(-4,22,-4,4,22,4,0.4);
+  b.mix(-31,0,-31,31,22,31,'polish','cracked',0.2); b.mix(-31,0,-31,31,22,31,'brick','mossy',0.3); b.crumble(-31,0,-31,31,15,31,0.08);
+  b.chest(-2,17,2,'B'); b.chest(2,17,-2,'B'); b.anchor('Entrance',0,24,0,'e');
+  // the shaft through the body, and two hidden rooms off it
+  b.spiral(0,0,2,16,-11,'brick','deeptile');
+  b.hall(6,1,-5,14,8,5,'crypt'); b.seg(3,0,6,0,1,'narrow'); b.pistonDoor(4,1,-1,'z','polish',-1,'Piston door to the false tomb'); b.trapPit(9,-1,11,1,1,12,'x'); b.chest(13,2,4,'M');
+  b.hall(-14,1,-5,-6,8,5,'shrine'); b.seg(-3,0,-6,0,1,'narrow'); b.pistonDoor(-5,1,-1,'z','polish',1,'Piston door to the true reliquary'); b.chest(-13,2,-4,'E'); b.chest(-13,2,4,'M');
+  // level one: a pillared hall in a ring of rooms
+  b.hall(-12,-12,-12,12,-3,12,null); for (let x=-8;x<=8;x+=8) for (let z=-8;z<=8;z+=8) if (x||z){ b.pillar(x,z,-11,-4,'chis'); }
+  for (const s of [[-18,-18,18,-18],[-18,18,18,18],[-18,-18,-18,18],[18,-18,18,18]]) b.seg(s[0],s[1],s[2],s[3],-12,'vault');
+  b.opening(0,-12,-12,'x',3); b.opening(0,-12,12,'x',3); b.opening(-12,-12,0,'z',3); b.opening(12,-12,0,'z',3);
+  b.seg(0,-12,0,-18,-12,'vault'); b.seg(0,12,0,18,-12,'vault'); b.seg(-12,0,-18,0,-12,'vault'); b.seg(12,0,18,0,-12,'vault');
+  const L1 = [[-30,-30,'library'],[-6,-30,'scriptorium'],[18,-30,'statues'],[-30,-6,'storeroom'],[18,-6,'barracks'],[-30,18,'ossuary'],[-6,18,'garden'],[18,18,'shrine']];
+  L1.forEach(([x0,z0,k],i) => { b.hall(x0,-12,z0,x0+12,-4,z0+12,k); const cx = x0+6, cz = z0+6; if (Math.abs(cz)>Math.abs(cx)) b.opening(cx,-12,cz>0?z0:z0+12,'x',3); else b.opening(cx>0?x0:x0+12,-12,cz,'z',3);
+    if (i%2===0) b.chest(cx+3,-11,cz+3,i<4?'B':'M'); else b.guard(cx,-11,cz); });
+  b.chest(-6,-11,6,'B'); b.chest(6,-11,-6,'B');
+  // level two: two square rings and the rooms between
+  b.stairs(8,6,-11,0,1,14,3,'deeptile',4); b.seg(8,20,8,24,-26,'vault');
+  b.hall(-14,-26,-14,14,-17,14,null); for (let x=-9;x<=9;x+=6) for (const z of [-9,9]) b.pillar(x,z,-25,-18,'chis');
+  for (const s of [[-24,-24,24,-24],[-24,24,24,24],[-24,-24,-24,24],[24,-24,24,24]]) b.seg(s[0],s[1],s[2],s[3],-26,'colonnade');
+  for (const s of [[-40,-40,40,-40],[-40,40,40,40],[-40,-40,-40,40],[40,-40,40,40]]) b.seg(s[0],s[1],s[2],s[3],-26,'collapsed');
+  b.seg(0,-14,0,-24,-26,'vault'); b.seg(0,14,0,24,-26,'vault'); b.seg(-24,0,-40,0,-26,'flooded'); b.seg(24,0,40,0,-26,'ossuary'); b.seg(0,24,0,40,-26,'narrow'); b.seg(0,-24,0,-40,-26,'vault');
+  const L2 = [[-36,-36,'crypt','M'],[26,-36,'library','M'],[-36,26,'storeroom','B'],[26,26,'scriptorium','M'],[-36,-14,'ossuary',null],[26,-14,'shrine','M'],[-36,6,'barracks',null],[26,6,'statues',null]];
+  L2.forEach(([x0,z0,k,t]) => { b.hall(x0,-26,z0,x0+10,-19,z0+10,k); b.opening(x0>0?x0:x0+10,-26,z0+5,'z',3); if (t) b.chest(x0+5,-25,z0+5,t); else b.guard(x0+5,-25,z0+5); });
+  b.trapPit(-31,-41,-29,-39,-26,15,'x'); b.hall(-34,-42,-46,-24,-35,-36,'ossuary');
+  b.arrowTrap(40,-26,-20,'z',5);
+  // the vault in the far corner, behind a sealed door
+  b.hall(44,-26,44,58,-18,58,'treasury'); b.seg(40,40,51,40,-26,'vault'); b.seg(51,40,51,44,-26,'vault'); b.fill(50,-25,44,52,-23,44,'door');
+  for (const [x,z] of [[56,56],[56,46],[46,56]]) b.chest(x,-25,z,'E'); b.anchor('Vault',51,-17,51,'v');
+  // level three: the puzzle and the great pillared boss hall
+  b.stairs(-8,-12,-25,0,-1,19,3,'deeptile',4); b.hall(-14,-44,-46,14,-36,-30,'murals'); b.anchor('Puzzle',0,-34,-38,'p');
+  b.hall(-24,-46,-28,24,-32,24,null); b.seg(0,-31,0,-27,-44,'vault');
+  for (let x=-18;x<=18;x+=6) for (const z of [-22,-10,6,18]) { b.pillar(x,z,-45,-33,'chis'); }
+  b.fill(-2,-45,-2,2,-45,2,'polish'); b.fill(-1,-44,-1,1,-44,1,'altar'); b.set(0,-43,0,'ember',[0.8,0.3,0.8,0,-0.35,0]); b.boss(0,-44,7); b.chest(0,-45,16,'L');
+  for (const [x,z] of [[-12,-4],[12,-4],[-12,12],[12,12]]){ b.chain(x,-38,-34,z); b.bones(x,-45,z); }
+  for (const [x,z] of [[-20,-20],[20,-20],[-20,20],[20,20],[0,-20]]) b.guard(x,-45,z);
+  b.anchor('Boss hall',0,-30,0,'b'); b.anchor('Legendary',0,-43,16,'p');
+}
+
+const SETS = {
+  rel: { el:'v-rel', card:'c-rel', concepts:[
+    {id:'A', name:'Sunken Nave', build:relWA, arena:relA, seed:11, axis:'x',
+      floors:'3 levels: nave, catacombs, crypt', arenaFloors:'3 (nave, antechamber, crypt)',
+      text:'A cathedral sunk in the hill. A forecourt of statues and obelisks, a portico and two broken bell towers (the east one a second way in) above a long nave of pillars, aisles and shard plinths, with eight chapels each dressed as its own room, a transept under a broken dome, a hall of murals, and a cloister round a sunken garden open to the sky. Below: catacombs of four corridor styles, crypt rooms, a chasm crossed by a bridge to the vault, and the boss crypt at the bottom.',
+      arenaText:'The arena form: a temple front over a stair to a nave of plinths, four chapels with murals, a vault behind a sealed door, and a spiral past the puzzle to a round crypt under the nave.'},
+    {id:'B', name:'Ring of Plinths', build:relWB, arena:relB, seed:23, axis:'x',
+      floors:'3 levels: two rings, catacomb ring, chamber', arenaFloors:'3 (ring, vault, chamber)',
+      text:'A great henge: an outer circle of 24 stones and an inner circle of 12, four avenues out to burial cairns, a paved well at the centre. Below: an inner and an outer ring joined by four radials of different styles and diagonal crawls, four rooms between them and twelve shrines round the outside; a bone ring with four rooms under that, a sealed round vault under the well, and the boss chamber ringed with plinths at the bottom.',
+      arenaText:'The arena form: twelve standing stones round a well, a ring of six shrines, a round vault under the well and a domed chamber at the bottom.'},
+    {id:'C', name:'Buried Ziggurat', build:relWC, arena:relC, seed:37, axis:'x',
+      floors:'pyramid + 3 terraces', arenaFloors:'3 terraces',
+      text:'A walled precinct with gatehouses and corner towers round an eight-tier pyramid with four grand ramps and a shrine on top. A shaft runs down through its body past two hidden rooms. Below: a pillared hall in a ring of eight rooms, then two square rings with eight more rooms between, a vault in the far corner, and a great pillared hall where the boss waits.',
+      arenaText:'The arena form: the top of a stepped temple with a shrine, three terraces stepping down and widening, a vault in the deepest corner and a pillared boss hall.'} ]},
+  car: { el:'v-car', card:'c-car', concepts:[
+    {id:'A', name:'Open Pit', build:carA, floors:'4 benches and a cavern', seed:41,
+      text:'A stepped quarry pit open to the sky, a timber crane on its rim and scaffolds down one wall. Cliff stairs zig-zag ledge to ledge past galleries cut into the rock; a sealed vault and the weights puzzle sit on the pit floor; a shaft drops to the cavern where a colossal totem was never finished.'},
+    {id:'B', name:'Slanted Mine', build:carB, floors:'1 long incline and a hall', seed:53, axis:'z',
+      text:'A timber headframe over a rail incline that runs down through the rock, timbered every four blocks. Six cut chambers open off it, one of them the vault; the incline ends in a great carving hall where the colossus is still half in the wall.'},
+    {id:'C', name:'Workshop Terraces', build:carC, floors:'3 ring floors and a cistern', seed:67,
+      text:'A ruined stoneyard with lying totems and a mason\'s hut round a round shaft. A spiral and a crane chain go down through three ring floors of workshops; the vault opens off the second; the boss waits on a dais in a flooded cistern at the bottom.'} ]}
+};
+
+/* ---------- the viewer ---------- */
+const TIERS = {chB:'Basic', chM:'Mid', chE:'Epic', chL:'Legendary'};
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function makeViewer(setKey){
+  const set = SETS[setKey], host = document.getElementById(set.el), card = document.getElementById(set.card);
+  const hasArena = set.concepts.some(c => c.arena);
+  if (typeof THREE === 'undefined'){ host.innerHTML = '<p class="note" style="padding:16px">The 3D viewer needs three.js from cdnjs, which did not load.</p>'; return; }
+  const canvas = document.createElement('canvas'); host.appendChild(canvas);
+  const top = document.createElement('div'); top.className = 'top'; host.appendChild(top);
+  const bar = document.createElement('div'); bar.className = 'bar'; host.appendChild(bar);
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio||1, 2));
+  const scene = new THREE.Scene(); scene.background = new THREE.Color('#0C0E12');
+  const cam = new THREE.PerspectiveCamera(38, 1, 0.5, 1200);
+  scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x2a2018, 0.85));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.75); sun.position.set(40,80,55); scene.add(sun);
+  const box = new THREE.BoxGeometry(1,1,1);
+  let meshes = [], earth = null, labels = [], cur = null;
+  const st = {i:0, cut:1, peel:99, ground:true, turn:!reduced, yaw:0.65, pitch:0.42, dist:115, form:'world', open:false, labels:true, axis:'x'};
+  const caches = {};
+  function build(c){
+    const arena = st.form==='arena' && c.arena, key = c.id + (arena ? 'a' : 'w') + (st.open ? 'o' : 'c');
+    if (caches[key]) return caches[key];
+    const b = new Builder(c.seed); b.open = st.open; (arena ? c.arena : c.build)(b);
+    let minX=999,maxX=-999,minZ=999,maxZ=-999,minY=0,maxY=0;
+    for (const e of b.v.values()){ minX=Math.min(minX,e.x);maxX=Math.max(maxX,e.x);minZ=Math.min(minZ,e.z);maxZ=Math.max(maxZ,e.z);minY=Math.min(minY,e.y);maxY=Math.max(maxY,e.y); }
+    const vox = [...b.v.values()], g0x = Math.min(-34,minX-4), g1x = Math.max(33,maxX+4), g0z = Math.min(-34,minZ-4), g1z = Math.max(33,maxZ+4);
+    for (let x=g0x; x<=g1x; x++) for (let z=g0z; z<=g1z; z++){ const k = b.key(x,-1,z); if (!b.v.has(k) && !b.air.has(k)) vox.push({x,y:-1,z,t:'grass',s:null}); }
+    const counts = {chB:0,chM:0,chE:0,chL:0,guard:0};
+    for (const e of vox) if (counts[e.t] !== undefined) counts[e.t]++;
+    return caches[key] = {vox, anchors:b.anchors, counts, arena:!!arena, sts:b.st||null, size:[maxX-minX+1, maxZ-minZ+1], depth:-minY, height:maxY+1, g:[g0x,g1x,g0z,g1z], b:[minX,maxX,minZ,maxZ]};
+  }
+  function shade(x,y,z){ const h = Math.sin(x*12.9898+y*78.233+z*37.719)*43758.5453; return 0.86 + (h - Math.floor(h))*0.2; }
+  const mats = {lit:new THREE.MeshLambertMaterial({color:0xffffff}), glow:new THREE.MeshBasicMaterial({color:0xffffff}), grass:new THREE.MeshLambertMaterial({color:0xffffff, transparent:true, opacity:0.16, depthWrite:false})};
+  function show(i, keepView){
+    st.i = i; const c = set.concepts[i], d = build(c); cur = d; st.axis = c.axis || 'x';
+    meshes.forEach(m => { scene.remove(m); m.dispose && m.dispose(); }); meshes = [];
+    const groups = {lit:[], glow:[], grass:[]};
+    for (const e of d.vox){ const k = K[e.t] || ['#ff00ff']; (e.t==='grass' ? groups.grass : (k[1] ? groups.glow : groups.lit)).push(e); }
+    for (const g of ['lit','glow','grass']){ const arr = groups[g]; if (!arr.length) continue;
+      const m = new THREE.InstancedMesh(box, mats[g], arr.length); m.userData.vox = arr; m.renderOrder = g==='grass' ? 2 : 0; meshes.push(m); scene.add(m); }
+    if (earth) scene.remove(earth);
+    const [g0x,g1x,g0z,g1z] = d.g, ew = g1x-g0x+1, ed = g1z-g0z+1;
+    earth = new THREE.Mesh(new THREE.BoxGeometry(ew, d.depth+4, ed), new THREE.MeshLambertMaterial({color:0x5b4630, transparent:true, opacity:0.08, depthWrite:false}));
+    earth.userData = {cx:(g0x+g1x)/2, cz:(g0z+g1z)/2, w:ew, d:ed, lo:st.axis==='x'?g0x-0.5:g0z-0.5}; earth.position.set(earth.userData.cx, -1.5-(d.depth+4)/2, earth.userData.cz); earth.renderOrder = 1; scene.add(earth);
+    labels.forEach(l => l.el.remove()); labels = d.anchors.map(a => { const el = document.createElement('div'); el.className = 'lbl ' + a.cls; el.textContent = a.text; host.appendChild(el); return {a, el}; });
+    const [b0x,b1x,b0z,b1z] = d.b, lo = st.axis==='x' ? b0x : b0z, hi = st.axis==='x' ? b1x : b1z;
+    cutR.min = lo-1; cutR.max = hi+1; if (!keepView){ st.cut = (lo<0 && hi>0) ? 1 : Math.round((lo+hi)/2)+1; st.dist = Math.min(340, Math.max(90, Math.max(d.size[0], d.size[1], d.depth)*1.75)); }
+    cutR.value = st.cut; peelR.min = -d.depth-1; peelR.max = d.height+1; if (!keepView){ st.peel = d.height+1; } peelR.value = st.peel;
+    if (!keepView) st.yaw = st.axis==='x' ? 1.2 : 0.35;
+    aim(); apply(); renderCard(c, d);
+    [...top.children].forEach((k,j) => k.setAttribute('aria-pressed', j===i));
+  }
+  const m4 = new THREE.Matrix4(), col = new THREE.Color(), v3 = new THREE.Vector3(), target = new THREE.Vector3(0,-12,0);
+  function aim(){ const d = cur, [b0x,b1x,b0z,b1z] = d.b, cx = st.axis==='x' ? (b0x+Math.min(b1x,st.cut))/2 : (b0x+b1x)/2, cz = st.axis==='z' ? (b0z+Math.min(b1z,st.cut))/2 : (b0z+b1z)/2; target.set(cx, (d.height - d.depth)/2, cz); }
+  function apply(){
+    for (const m of meshes){ let n = 0;
+      for (const e of m.userData.vox){ if ((st.axis==='z' ? e.z : e.x) > st.cut || e.y > st.peel) continue; if (e.t==='grass' && !st.ground) continue;
+        const s = e.s; if (s){ m4.makeScale(s[0],s[1],s[2]); m4.setPosition(e.x+s[3], e.y+s[4], e.z+s[5]); } else { m4.makeTranslation(e.x, e.y, e.z); }
+        m.setMatrixAt(n, m4); col.set((K[e.t]||['#ff00ff'])[0]); if (!(K[e.t]||[])[1]) col.multiplyScalar(shade(e.x,e.y,e.z)); m.setColorAt(n, col); n++; }
+      m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+    if (earth){ const u = earth.userData, full = st.axis==='x' ? u.w : u.d, hi = Math.min(st.cut+0.5, u.lo+full), f = Math.max(0.01,(hi-u.lo)/full), mid = (hi+u.lo)/2;
+      earth.visible = st.ground; earth.scale.set(st.axis==='x'?f:1, 1, st.axis==='z'?f:1); earth.position.x = st.axis==='x' ? mid : u.cx; earth.position.z = st.axis==='z' ? mid : u.cz; }
+  }
+  function renderCard(c, d){
+    const n = d.counts, S = d.sts;
+    const cors = S ? Object.entries(S.cor).map(([k,v]) => `${k} ${v}`).join(', ') : '';
+    const secs = S && S.sec.length ? [...new Set(S.sec)].join(', ') : 'none';
+    card.innerHTML = `<h3>${c.id}: ${c.name}${d.arena ? ' (arena form)' : ' (overworld form)'}</h3><p>${d.arena ? c.arenaText : c.text}</p>
+      <div class="stats"><div class="stat"><b>${d.size[0]} × ${d.size[1]}</b><span>footprint, blocks</span></div><div class="stat"><b>${d.depth}</b><span>deepest, blocks down</span></div>
+      <div class="stat"><b>${d.height}</b><span>landmark, blocks up</span></div><div class="stat"><b style="font:600 15px/1.25 'IBM Plex Sans',sans-serif">${d.arena ? c.arenaFloors : c.floors}</b><span>levels</span></div></div>
+      <div class="stats"><div class="stat"><b style="color:${K.chB[0]}">${n.chB}</b><span>Basic</span></div><div class="stat"><b style="color:${K.chM[0]}">${n.chM}</b><span>Mid</span></div><div class="stat"><b style="color:${K.chE[0]}">${n.chE}</b><span>Epic</span></div><div class="stat"><b style="color:${K.chL[0]}">${n.chL}</b><span>Legendary</span></div><div class="stat"><b style="color:${K.guard[0]}">${n.guard}</b><span>guard spots</span></div></div>
+      ${S ? `<p class="note"><b>${S.rooms}</b> rooms. Corridors: ${cors}.<br>Secrets: ${secs}.</p>` : ''}
+      <p class="note">One roll of the room set (sample). ${d.arena ? 'This is the size for Region Guard\'s arenas.' : 'OPEN SECRETS shows every piston door, hatch, hidden stair and trap open; ARENA shows the small form for Region Guard\'s arenas.'}</p>`;
+  }
+  set.concepts.forEach((c,i) => { const k = document.createElement('button'); k.className = 'key big'; k.textContent = c.id; k.title = c.name; k.addEventListener('click', () => show(i)); top.appendChild(k); });
+  function key(text, fn, pressed){ const k = document.createElement('button'); k.className = 'key'; k.textContent = text; if (pressed !== undefined) k.setAttribute('aria-pressed', pressed); k.addEventListener('click', () => fn(k)); bar.appendChild(k); return k; }
+  function slider(text, min, max, val, fn){ const w = document.createElement('label'); w.className = 'range'; w.textContent = text; const r = document.createElement('input'); r.type = 'range'; r.min = min; r.max = max; r.value = val; r.addEventListener('input', () => fn(+r.value)); w.appendChild(r); bar.appendChild(w); return r; }
+  const cutR = slider('CUT', -70, 70, 1, v => { st.cut = v; aim(); apply(); });
+  const peelR = slider('PEEL', -60, 40, 40, v => { st.peel = v; apply(); });
+  key('GROUND', k => { st.ground = !st.ground; k.setAttribute('aria-pressed', st.ground); apply(); }, true);
+  if (hasArena){ key('ARENA', k => { st.form = st.form==='arena' ? 'world' : 'arena'; k.setAttribute('aria-pressed', st.form==='arena'); show(st.i); }, false);
+    key('OPEN SECRETS', k => { st.open = !st.open; k.setAttribute('aria-pressed', st.open); show(st.i, true); }, false); }
+  key('LABELS', k => { st.labels = !st.labels; k.setAttribute('aria-pressed', st.labels); }, true);
+  key('TURN', k => { st.turn = !st.turn; k.setAttribute('aria-pressed', st.turn); }, st.turn);
+  key('+', () => { st.dist = Math.max(30, st.dist*0.85); }); key('−', () => { st.dist = Math.min(380, st.dist/0.85); });
+  let drag = null;
+  canvas.addEventListener('pointerdown', e => { drag = {x:e.clientX, y:e.clientY}; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => { if (!drag) return; st.yaw -= (e.clientX-drag.x)*0.008; st.pitch = Math.max(-0.2, Math.min(1.45, st.pitch + (e.clientY-drag.y)*0.006)); drag = {x:e.clientX, y:e.clientY}; });
+  canvas.addEventListener('pointerup', () => { drag = null; });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); st.dist = Math.max(30, Math.min(380, st.dist * (e.deltaY > 0 ? 1.08 : 0.92))); }, {passive:false});
+  let W = 0, H = 0;
+  const ro = new ResizeObserver(() => { W = host.clientWidth; H = host.clientHeight; renderer.setSize(W, H, false); cam.aspect = W/Math.max(1,H); cam.updateProjectionMatrix(); });
+  ro.observe(host);
+  let last = performance.now(), visible = true;
+  const io = new IntersectionObserver(es => { visible = es[0].isIntersecting; }); io.observe(host);
+  function frame(t){
+    const dt = Math.min(0.05,(t-last)/1000); last = t;
+    if (visible){
+      if (st.turn && !drag) st.yaw += dt*0.15;
+      cam.position.set(target.x + Math.sin(st.yaw)*Math.cos(st.pitch)*st.dist, target.y + Math.sin(st.pitch)*st.dist, target.z + Math.cos(st.yaw)*Math.cos(st.pitch)*st.dist);
+      cam.lookAt(target); renderer.render(scene, cam);
+      for (const l of labels){ const a = l.a; if (!st.labels || (st.axis==='z' ? a.z : a.x) > st.cut+2 || a.y > st.peel+2){ l.el.style.display = 'none'; continue; }
+        v3.set(a.x, a.y, a.z).project(cam); if (v3.z > 1){ l.el.style.display = 'none'; continue; }
+        l.el.style.display = ''; l.el.style.left = ((v3.x+1)/2*W) + 'px'; l.el.style.top = ((1-v3.y)/2*H) + 'px'; }
+    }
+    requestAnimationFrame(frame);
+  }
+  show(0); requestAnimationFrame(frame);
+}
+
+/* ======================= PUZZLES ======================= */
+const PW = 200, PH = 130, PS = 2;
+function puzzleCard(host, title, how, P){
+  const d = document.createElement('div'); d.className = 'pc';
+  d.innerHTML = `<h3>${title}</h3><canvas width="${PW*PS}" height="${PH*PS}" aria-label="${title} puzzle"></canvas><div class="st"></div><div class="row"><button class="key">RESET</button><button class="key">NEW ANSWER</button><button class="key">SHOW ANSWER</button></div><p class="note">${how}</p>`;
+  host.appendChild(d);
+  const cv = d.querySelector('canvas'), ctx = cv.getContext('2d'), stEl = d.querySelector('.st'), [bReset, bNew, bShow] = d.querySelectorAll('button');
+  const api = {ctx, say(t, cls){ stEl.textContent = t; stEl.className = 'st ' + (cls||''); }, redraw(){ ctx.setTransform(PS,0,0,PS,0,0); ctx.imageSmoothingEnabled = false; ctx.fillStyle = '#0C0E12'; ctx.fillRect(0,0,PW,PH); P.draw(api); }};
+  cv.addEventListener('click', e => { const r = cv.getBoundingClientRect(); P.click(api, (e.clientX-r.left)/r.width*PW, (e.clientY-r.top)/r.height*PH); api.redraw(); });
+  bReset.addEventListener('click', () => { P.reset(api); api.redraw(); });
+  bNew.addEventListener('click', () => { P.roll(api); api.redraw(); });
+  bShow.addEventListener('click', () => { P.hint(api); api.redraw(); });
+  P.roll(api); api.redraw();
+  return api;
+}
+/* pixel text and shapes */
+function txt(c, s, x, y, col, size){ c.fillStyle = col||'#E6E9F0'; c.font = (size||8) + 'px Silkscreen, monospace'; c.textBaseline = 'top'; c.fillText(s, x, y); }
+function rect(c, x, y, w, h, col){ c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+function frameR(c, x, y, w, h, col){ rect(c,x,y,w,1,col); rect(c,x,y+h-1,w,1,col); rect(c,x,y,1,h,col); rect(c,x+w-1,y,1,h,col); }
+const GLYPHS = [ // 7x7 pixel glyphs: eye, hand, flame, shard, wave, crown
+  ['0011100','0100010','1001001','1011101','1001001','0100010','0011100'],
+  ['0101010','0101010','0101010','0111110','0111110','0011100','0011100'],
+  ['0001000','0011000','0011100','0111110','0110110','0111110','0011100'],
+  ['0001000','0011100','0011100','0111110','0011100','0011100','0001000'],
+  ['0000000','0110000','1001001','0000110','0110000','1001001','0000110'],
+  ['1001001','1101011','1111111','0111110','0111110','0111110','1111111']];
+function glyph(c, g, x, y, col, s){ s = s||1; const G = GLYPHS[g]; for (let j=0;j<7;j++) for (let i=0;i<7;i++) if (G[j][i]==='1') rect(c, x+i*s, y+j*s, s, s, col); }
+function chestIcon(c, x, y, open){ rect(c,x,y+4,14,9,'#7a5a36'); rect(c,x,y+4,14,1,'#FFD23A'); rect(c,x+6,y+7,2,3,'#FFD23A'); if (open){ rect(c,x,y-2,14,4,'#4f3a22'); rect(c,x+2,y+2,10,2,'#FFD23A'); } else rect(c,x,y,14,4,'#4f3a22'); }
+function shuffle(a, r){ for (let i=a.length-1;i>0;i--){ const j = Math.floor(r()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+let pseed = 1234;
+const prand = () => (pseed = pseed * 16807 % 2147483647) / 2147483647;
+
+/* --- Reliquary A: glyph murals and floor tiles --- */
+const relPA = { order:[], found:[], step:0, tiles:[], open:false, flash:0,
+  roll(a){ const gl = shuffle([0,1,2,3,4,5], prand).slice(0,4); this.order = gl; this.tiles = shuffle([...gl, ...shuffle([0,1,2,3,4,5].filter(g=>!gl.includes(g)), prand), gl[0], gl[1], gl[2]].slice(0,9), prand); this.found = [false,false,false,false]; this.reset(a); },
+  reset(a){ this.step = 0; this.open = false; this.flash = 0; this.pressed = []; a.say('Find the four murals in the chapels (top), then step on the tiles in their order.'); },
+  hint(a){ this.found = [true,true,true,true]; a.say('Answer: ' + this.order.map(g=>['EYE','HAND','FLAME','SHARD','WAVE','CROWN'][g]).join(' > ')); },
+  draw(a){ const c = a.ctx; txt(c,'CHAPELS',6,4,'#9AA3B5');
+    for (let i=0;i<4;i++){ const x = 6+i*24, y = 14; frameR(c,x,y,20,20,'#2A2F3A'); if (this.found[i]){ glyph(c,this.order[i],x+3,y+3,'#7ff0d8',2); txt(c,['I','II','III','IV'][i],x+1,y+21,'#FFD23A'); } else txt(c,'?',x+7,y+6,'#2A2F3A',10); }
+    txt(c,'ANTECHAMBER FLOOR',6,48,'#9AA3B5');
+    for (let i=0;i<9;i++){ const x = 6+(i%3)*22, y = 58+Math.floor(i/3)*22; const lit = this.flash>0 ? '#FF6B5C' : '#3fd9bb'; rect(c,x,y,20,20,'#1b2a2a'); frameR(c,x,y,20,20,'#2A2F3A'); glyph(c,this.tiles[i],x+3,y+3, this.pressed && this.pressed.includes(i) ? '#FFD23A' : lit,2); }
+    txt(c,'STEP '+this.step+' / 4',110,62,'#9AA3B5'); chestIcon(c,140,96,this.open); txt(c,'LEGENDARY',120,116,this.open?'#FFD23A':'#9AA3B5');
+    if (this.flash>0) this.flash--; },
+  click(a,x,y){ if (y>=14&&y<=34){ const i = Math.floor((x-6)/24); if (i>=0&&i<4){ this.found[i] = true; a.say('Mural '+['I','II','III','IV'][i]+' found.'); } return; }
+    if (this.open) return; const i = Math.floor((x-6)/22) + 3*Math.floor((y-58)/22); if (x<6||x>72||y<58||y>124||i<0||i>8) return;
+    if (!this.pressed || this.step===0) this.pressed = [];
+    if (this.tiles[i] === this.order[this.step]){ this.pressed.push(i); this.step++; if (this.step===4){ this.open = true; a.say('The seal breaks: the Legendary chest opens.','ok'); } else a.say('The tile glows gold.'); }
+    else { this.step = 0; this.pressed = []; this.flash = 1; a.say('Wrong tile: every tile goes dark and the order starts again.','bad'); } } };
+
+/* --- Reliquary B: light from the shard over mirror plinths --- */
+const relPB = { N:6, m:[], sol:[], mirrors:[], startRow:0, open:false, path:[],
+  roll(a){ /* lay a working path first, so an answer always exists, then add decoy mirrors and turn them all */
+    const N = this.N;
+    for (let tries=0; tries<400; tries++){
+      const sol = Array.from({length:N},()=>Array(N).fill(0)), row0 = Math.floor(prand()*N); let r = row0, c = 0, dir = 0, ok = false, n = 0;
+      while (n++ < 60){ if (r===N-1 && c===N-1 && dir===0){ ok = true; break; }
+        if (dir===0 && c<N-1 && r<N-1 && prand()<0.45){ sol[r][c] = 2; dir = 1; }
+        else if (dir===0 && c<N-1 && r>0 && prand()<0.15){ sol[r][c] = 1; dir = 3; }
+        else if (dir!==0 && prand()<0.6){ sol[r][c] = dir===1 ? 2 : 1; dir = 0; }
+        const nr = r+[0,1,0,-1][dir], nc = c+[1,0,-1,0][dir]; if (nr<0||nc<0||nr>=N||nc>=N||sol[nr][nc]) break; r = nr; c = nc; }
+      if (!ok) continue;
+      this.startRow = row0; const t = this.trace(sol); if (!this.reaches(t) || t.path.filter(([pr,pc]) => sol[pr][pc]).length < 2) continue;
+      this.sol = sol; this.mirrors = sol.map(rw => rw.map(v => v>0)); let d = 0, guard = 0;
+      while (d < 4 && guard++ < 200){ const rr = Math.floor(prand()*N), cc = Math.floor(prand()*N); if (!this.mirrors[rr][cc] && !t.path.some(([pr,pc])=>pr===rr&&pc===cc)){ this.mirrors[rr][cc] = true; sol[rr][cc] = 1+Math.floor(prand()*2); d++; } }
+      this.reset(a); return; }
+    this.reset(a); },
+  reset(a){ for (let k=0; k<20; k++){ this.m = this.sol.map((rw,r) => rw.map((v,c) => this.mirrors[r][c] ? 1+Math.floor(prand()*2) : 0)); this.open = false; this.check(null); if (!this.open) break; }
+    a.say('Click a mirror plinth to turn it. Lead the shard\'s light to the lens at the chest.'); },
+  hint(a){ this.m = this.sol.map(rw => rw.slice()); this.check(a); },
+  trace(m){ const N = this.N; let r = this.startRow, c = 0, dir = 0; const path = [];
+    for (let i=0;i<80;i++){ path.push([r,c]); const v = m[r][c]; if (v===1) dir = [3,2,1,0][dir]; else if (v===2) dir = [1,0,3,2][dir];
+      r += [0,1,0,-1][dir]; c += [1,0,-1,0][dir]; if (r<0||c<0||r>=N||c>=N) return {path, out:[r,c,dir]}; } return {path, out:null}; },
+  reaches(t){ return !!(t.out && t.out[0]===this.N-1 && t.out[1]===this.N && t.out[2]===0); },
+  check(a){ const t = this.trace(this.m); this.path = t.path; if (this.reaches(t)){ this.open = true; if (a) a.say('The lens catches the light: the Legendary chest opens.','ok'); } },
+  draw(a){ const c = a.ctx, N = this.N, x0 = 30, y0 = 8, s = 19, sy = y0+this.startRow*s;
+    rect(c,x0-14,sy+4,10,10,'#6B4FA3'); txt(c,'SHARD',2,sy+16,'#B58CFF');
+    for (let r=0;r<N;r++) for (let q=0;q<N;q++){ const x = x0+q*s, y = y0+r*s; rect(c,x,y,s-1,s-1,'#151a22');
+      if (this.mirrors[r][q]){ rect(c,x+3,y+3,s-7,s-7,'#2a2630'); c.strokeStyle = '#cfe9ff'; c.lineWidth = 2; c.beginPath(); if (this.m[r][q]===1){ c.moveTo(x+3,y+s-4); c.lineTo(x+s-4,y+3); } else { c.moveTo(x+3,y+3); c.lineTo(x+s-4,y+s-4); } c.stroke(); } }
+    c.strokeStyle = this.open ? '#FFD23A' : '#7ff0d8'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x0-4, sy+9);
+    for (const [r,q] of this.path) c.lineTo(x0+q*s+9, y0+r*s+9);
+    const last = this.path[this.path.length-1]; if (last){ const t = this.trace(this.m); if (t.out){ c.lineTo(x0+t.out[1]*s+9, y0+t.out[0]*s+9); } } c.stroke();
+    rect(c,x0+N*s+2,y0+(N-1)*s+4,6,10,'#7ff0d8'); chestIcon(c,x0+N*s+12,y0+(N-1)*s+2,this.open); txt(c,'LENS',x0+N*s+2,y0+(N-1)*s-8,'#9AA3B5'); },
+  click(a,x,y){ if (this.open) return; const q = Math.floor((x-30)/19), r = Math.floor((y-8)/19); if (r<0||q<0||r>=this.N||q>=this.N||!this.mirrors[r][q]) return; this.m[r][q] = this.m[r][q]===1 ? 2 : 1; this.check(a); if (!this.open) a.say('The light bends.'); } };
+
+/* --- Reliquary C: the five keepers' statues --- */
+const relPC = { n:5, f:[], open:false,
+  roll(a){ this.f = Array(this.n).fill(0); this.presses = []; for (let i=0;i<7;i++){ const k = Math.floor(prand()*this.n); this.presses.push(k); this.turn(k); } if (this.f.every(v=>v===0)) this.turn(0); this.start = this.f.slice(); this.reset(a); },
+  turn(k){ for (const d of [-1,0,1]){ const j = (k+d+this.n)%this.n; this.f[j] = (this.f[j]+1)%4; } },
+  reset(a){ this.f = this.start.slice(); this.open = false; a.say('Turn the keepers to face the empty plinth. Each one turns its two neighbours with it.'); },
+  hint(a){ /* solve by trying every count of presses per statue (4^5) */
+    for (let m=0;m<1024;m++){ const t = this.start.slice(); for (let k=0;k<5;k++){ const p = (m>>(2*k))&3; for (const d of [-1,0,1]){ const j=(k+d+5)%5; t[j]=(t[j]+p)%4; } }
+      if (t.every(v=>v===0)){ const s = []; for (let k=0;k<5;k++){ const p=(m>>(2*k))&3; if (p) s.push('statue '+(k+1)+' x'+p); } a.say('Answer: '+s.join(', ')); return; } } },
+  draw(a){ const c = a.ctx, cx = 78, cy = 66, R = 46; rect(c,cx-6,cy-6,12,12,'#a8a69b'); rect(c,cx-3,cy-3,6,6,this.open?'#FFD23A':'#2A2F3A');
+    for (let i=0;i<this.n;i++){ const ang = i/this.n*Math.PI*2-Math.PI/2, x = cx+Math.cos(ang)*R, y = cy+Math.sin(ang)*R; rect(c,x-8,y-8,16,16,'#3a3d46'); frameR(c,x-8,y-8,16,16,this.f[i]===0?'#3fd9bb':'#2A2F3A');
+      const face = ang + Math.PI + this.f[i]*Math.PI/2; rect(c,x+Math.cos(face)*5-2,y+Math.sin(face)*5-2,4,4,this.f[i]===0?'#7ff0d8':'#9AA3B5'); txt(c,String(i+1),x-2,y+9,'#9AA3B5'); }
+    chestIcon(c,160,96,this.open); txt(c,'LEGENDARY',140,116,this.open?'#FFD23A':'#9AA3B5'); },
+  click(a,x,y){ if (this.open) return; const cx = 78, cy = 66, R = 46; for (let i=0;i<this.n;i++){ const ang = i/this.n*Math.PI*2-Math.PI/2; if (Math.abs(x-(cx+Math.cos(ang)*R))<10 && Math.abs(y-(cy+Math.sin(ang)*R))<10){ this.turn(i); if (this.f.every(v=>v===0)){ this.open = true; a.say('All five keepers face the plinth: the Legendary chest opens.','ok'); } else a.say(this.f.filter(v=>v===0).length + ' of 5 face the plinth.'); return; } } } };
+
+/* --- Carvers A: three shard keys in six rooms --- */
+const carPA = { rooms:[], keys:[], hand:-1, placed:[], open:false,
+  roll(a){ const r = shuffle([0,1,2,3,4,5], prand); this.keyRoom = [r[0],r[1],r[2]]; this.reset(a); },
+  reset(a){ this.searched = [false,false,false,false,false,false]; this.have = [false,false,false]; this.placed = [-1,-1,-1]; this.hand = -1; this.open = false; a.say('Search the workshops for the three shard keys, then set each on the plinth of its shape.'); },
+  hint(a){ a.say('Answer: triangle in room '+(this.keyRoom[0]+1)+', square in room '+(this.keyRoom[1]+1)+', diamond in room '+(this.keyRoom[2]+1)+'.'); },
+  shape(c,k,x,y,col){ if (k===0){ for (let j=0;j<7;j++) rect(c,x+3-j/2,y+j,j+1,1,col); } else if (k===1) rect(c,x,y,7,7,col); else for (let j=0;j<7;j++){ const w = 7-Math.abs(3-j)*2; rect(c,x+(7-w)/2,y+j,w,1,col); } },
+  draw(a){ const c = a.ctx; txt(c,'WORKSHOPS',6,4,'#9AA3B5');
+    for (let i=0;i<6;i++){ const x = 6+(i%3)*30, y = 14+Math.floor(i/3)*30; rect(c,x,y,26,26,this.searched[i]?'#1a1f28':'#232833'); frameR(c,x,y,26,26,'#2A2F3A'); txt(c,String(i+1),x+2,y+2,'#9AA3B5');
+      const k = this.keyRoom.indexOf(i); if (this.searched[i] && k>=0 && !this.have[k]) this.shape(c,k,x+10,y+10,'#B58CFF'); else if (this.searched[i] && k<0) txt(c,'-',x+11,y+10,'#2A2F3A'); }
+    txt(c,'CARRIED',6,80,'#9AA3B5'); for (let k=0;k<3;k++){ const x = 6+k*16, y = 90; frameR(c,x,y,13,13,this.hand===k?'#FFD23A':'#2A2F3A'); if (this.have[k] && !this.placed.includes(k)) this.shape(c,k,x+3,y+3,'#B58CFF'); }
+    txt(c,'PLINTHS',108,4,'#9AA3B5'); const order = this.plinthOrder || (this.plinthOrder = [2,0,1]);
+    for (let p=0;p<3;p++){ const x = 108+p*30, y = 20; rect(c,x,y+18,24,10,'#a8a69b'); this.shape(c,order[p],x+8,y+30,'#2A2F3A'); if (this.placed[p]>=0) this.shape(c,this.placed[p],x+8,y+8,'#7ff0d8'); }
+    chestIcon(c,140,96,this.open); txt(c,'LEGENDARY',120,116,this.open?'#FFD23A':'#9AA3B5'); },
+  click(a,x,y){ if (this.open) return;
+    if (x>=6&&x<96&&y>=14&&y<74){ const i = Math.floor((x-6)/30)+3*Math.floor((y-14)/30); if (i>=0&&i<6){ this.searched[i] = true; const k = this.keyRoom.indexOf(i); if (k>=0 && !this.have[k]){ this.have[k] = true; a.say('A shard key lies in the rubble.'); } else a.say('Nothing here but stone dust.'); } return; }
+    if (y>=90&&y<=103&&x>=6&&x<54){ const k = Math.floor((x-6)/16); if (this.have[k] && !this.placed.includes(k)){ this.hand = k; a.say('Holding a key: choose a plinth.'); } return; }
+    if (y>=20&&y<=60&&x>=108&&x<198 && this.hand>=0){ const p = Math.floor((x-108)/30); if (this.placed[p]>=0) return; if (this.plinthOrder[p] !== this.hand){ a.say('The key will not seat in that plinth.','bad'); return; } this.placed[p] = this.hand; this.hand = -1;
+      if (this.placed.every(v=>v>=0)){ this.open = true; a.say('Three keys seated: the Legendary chest opens.','ok'); } else a.say('The key seats with a click.'); } } };
+
+/* --- Carvers B: counterweights on the crane --- */
+const carPB = { w:[1,2,3,5,8], on:[], target:0, open:false,
+  roll(a){ let s; do { s = this.w.filter(()=>prand()<0.5).reduce((p,v)=>p+v,0); } while (s<6||s>17); this.target = s; this.reset(a); },
+  reset(a){ this.on = this.w.map(()=>false); this.open = false; a.say('Hang stones on the pan until it matches the weight cut into the vault gate.'); },
+  hint(a){ for (let m=1;m<32;m++){ const s = this.w.reduce((p,v,i)=>p+((m>>i)&1?v:0),0); if (s===this.target){ a.say('Answer: ' + this.w.filter((v,i)=>(m>>i)&1).join(' + ') + ' = ' + s); return; } } },
+  draw(a){ const c = a.ctx, sum = this.w.reduce((p,v,i)=>p+(this.on[i]?v:0),0), tilt = Math.max(-1,Math.min(1,(sum-this.target)/8));
+    rect(c,96,10,4,70,'#4f3a22'); const ly = 26; c.strokeStyle = '#7a5a36'; c.lineWidth = 3; c.beginPath(); c.moveTo(56,ly-tilt*12); c.lineTo(140,ly+tilt*12); c.stroke();
+    const py = ly+30+tilt*12; rect(c,126,py,28,4,'#8e9096'); rect(c,139,ly+tilt*12,1,py-ly-tilt*12,'#3c3f46');
+    let sx = 128; this.w.forEach((v,i) => { if (this.on[i]){ const h = 3+v; rect(c,sx,py-h,5,h,'#9b9a92'); sx += 6; } });
+    rect(c,52,ly-tilt*12,8,14,'#2b2730'); txt(c,'GATE',44,ly+16-tilt*12,'#9AA3B5'); txt(c,String(this.target),46,ly-12-tilt*12,'#FFD23A',10);
+    txt(c,'STONES',6,92,'#9AA3B5'); this.w.forEach((v,i) => { const x = 6+i*22, y = 102; rect(c,x,y,18,18,this.on[i]?'#1a1f28':'#3a3d46'); frameR(c,x,y,18,18,this.on[i]?'#2A2F3A':'#9AA3B5'); txt(c,String(v),x+6,y+5,this.on[i]?'#2A2F3A':'#E6E9F0'); });
+    txt(c,'ON PAN '+sum,128,py+8,'#9AA3B5'); chestIcon(c,170,100,this.open); },
+  click(a,x,y){ if (this.open) return; if (y>=102&&y<=120){ const i = Math.floor((x-6)/22); if (i>=0&&i<this.w.length){ this.on[i] = !this.on[i]; const sum = this.w.reduce((p,v,j)=>p+(this.on[j]?v:0),0);
+      if (sum===this.target){ this.open = true; a.say('The gate rises with the pan: the vault and the Legendary chest open.','ok'); } else if (sum>this.target) a.say('The rope creaks: too heavy.','bad'); else a.say('The gate lifts a little. '+(this.target-sum)+' short.'); } } } };
+
+/* --- Carvers C: the unfinished totem's four drums --- */
+const carPC = { n:4, f:[], ref:[], open:false,
+  roll(a){ this.ref = Array.from({length:this.n},()=>Math.floor(prand()*4)); this.f = this.ref.slice(); for (let i=0;i<6;i++) this.spin(Math.floor(prand()*this.n)); if (this.f.join()===this.ref.join()) this.spin(1); this.start = this.f.slice(); this.reset(a); },
+  spin(i){ this.f[i] = (this.f[i]+1)%4; if (i+1<this.n) this.f[i+1] = (this.f[i+1]+1)%4; },
+  reset(a){ this.f = this.start.slice(); this.open = false; a.say('Turn the drums to match the carving on the wall. A drum turns the one below it too.'); },
+  hint(a){ const t = this.start.slice(), presses = []; for (let i=0;i<this.n;i++){ let p = 0; while (t[i]!==this.ref[i]){ t[i]=(t[i]+1)%4; if (i+1<this.n) t[i+1]=(t[i+1]+1)%4; p++; } if (p) presses.push('drum '+(i+1)+' x'+p); } a.say('Answer: '+presses.join(', ')); },
+  draw(a){ const c = a.ctx; txt(c,'WALL CARVING',6,4,'#9AA3B5'); for (let i=0;i<this.n;i++){ rect(c,10,16+i*24,22,22,'#8d8a7c'); glyph(c,[0,1,2,3][this.ref[i]],14,20+i*24,'#2b2730',2); }
+    txt(c,'TOTEM',78,4,'#9AA3B5'); for (let i=0;i<this.n;i++){ const ok = this.f[i]===this.ref[i]; rect(c,66,16+i*24,46,22,ok?'#9b9a92':'#7c7e84'); frameR(c,66,16+i*24,46,22,ok?'#3fd9bb':'#2A2F3A'); glyph(c,this.f[i],82,20+i*24,'#2b2730',2); txt(c,String(i+1),56,22+i*24,'#9AA3B5'); }
+    rect(c,86,112,6,6,'#19D3B0'); chestIcon(c,150,96,this.open); txt(c,'LEGENDARY',130,116,this.open?'#FFD23A':'#9AA3B5'); },
+  click(a,x,y){ if (this.open) return; if (x>=56&&x<=112){ const i = Math.floor((y-16)/24); if (i>=0&&i<this.n){ this.spin(i); if (this.f.join()===this.ref.join()){ this.open = true; a.say('The carving is finished: the Legendary chest opens.','ok'); } else a.say(this.f.filter((v,j)=>v===this.ref[j]).length+' of 4 drums match.'); } } } };
+
+/* ---------- wire everything ---------- */
+function start(){
+  makeViewer('rel'); makeViewer('car');
+  const R = document.getElementById('pz-rel'), C = document.getElementById('pz-car');
+  const all = [
+    puzzleCard(R,'A: Glyph murals','Four murals hidden in the chapels each show a glyph and a numeral; the marked floor tiles in the antechamber must be stepped on in that order. Tiles are our new block (DBL-2d); the order is a server rule.', relPA),
+    puzzleCard(R,'B: Light of the shard','A shard crystal throws a beam across a floor of mirror plinths. Turned right, the light reaches a lens at the Legendary chest. Mirrors are a new block; the beam is drawn by a renderer and checked on the server.', relPB),
+    puzzleCard(R,'C: The keepers\' statues','Five keeper statues stand round the empty plinth. Turning one turns its two neighbours with it; when all face the plinth the chest opens. Statues are a new block that turns on use.', relPC),
+    puzzleCard(C,'A: Shard keys','Three shard keys lie in rubble in the workshop rooms; each fits only the plinth of its shape. Keys are items that never leave the dungeon; plinths are a new block.', carPA),
+    puzzleCard(C,'B: Counterweights','The vault gate hangs from a crane with a weight cut into it. Hang the right stones on the crane\'s pan and the gate rises. Stones and the pan are new blocks; the sum is a server rule.', carPB),
+    puzzleCard(C,'C: The unfinished totem','Four carved drums of an unfinished totem must match the carving on the wall. Each drum turns the one below it. Drums are a new block that turns on use.', carPC) ];
+  const redrawAll = () => all.forEach(p => p.redraw());
+  if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === "function") document.fonts.ready.then(redrawAll);
+  setInterval(() => { if (relPA.flash) { all[0].redraw(); } }, 400);
+}
+start();
+}
+</script>
+</body>
+</html>

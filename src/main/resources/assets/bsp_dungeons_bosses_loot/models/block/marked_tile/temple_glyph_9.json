@@ -1,0 +1,8 @@
+{
+  "parent": "bsp_dungeons_bosses_loot:block/marked_tile/cut",
+  "textures": {
+    "side": "bsp_dungeons_bosses_loot:block/marked_tile/temple_side",
+    "top": "bsp_dungeons_bosses_loot:block/marked_tile/temple_top",
+    "cut": "bsp_dungeons_bosses_loot:block/marked_tile/temple_glyph_9"
+  }
+}

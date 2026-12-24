@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The puzzle set: three looks each</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a designer's board of the dungeons' four puzzle pieces, three looks each, for the owner to pick from
+   IDEA the Shardwrights' puzzle furniture, carved to match the vault door, the altar and the marked tiles already built
+   PICTURE one turning three.js viewer per piece: set in a puzzle room playing the puzzle, alone on the bench, or worked by hand (TRY IT), with the rule's plan beside it
+   COLOUR BSP dark board: ground #0F1115, panels #10151C, slots #0C0E12; teal player things, gold solved puzzles, red refusals, violet seals
+   TYPE Silkscreen for labels and keys, IBM Plex Sans for text
+   LAYOUT title band and a jump row; four bands, each a viewer and the rule's plan left with its card right (stacked under 900px); how they answer; rules; parts; picks */
+:root{color-scheme:dark;--bg:#0F1115;--panel:#10151C;--slot:#0C0E12;--dim:#2A2F3A;--muted:#9AA3B5;--ink:#E6E9F0;--teal:#19D3B0;--violet:#B58CFF;--gold:#FFD23A;--red:#FF6B5C}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.6vw,44px) max(4vw,16px)}
+h1{font:400 clamp(30px,4.4vw,46px)/1.05 Silkscreen,monospace;margin:0 0 10px;text-wrap:balance}
+h2{font:400 clamp(22px,2.8vw,30px)/1.1 Silkscreen,monospace;margin:0 0 6px;text-wrap:balance}
+h3{font:400 17px/1.2 Silkscreen,monospace;margin:0 0 4px}
+p{margin:0 0 10px;max-width:72ch}
+.lede{color:var(--muted);max-width:82ch}
+.note{color:var(--muted);font-size:14px}
+.wrap{max-width:1240px;margin:0 auto}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.jump a{font:400 12px/1 Silkscreen,monospace;color:var(--ink);text-decoration:none;background:var(--panel);border:1px solid var(--dim);padding:10px 10px;min-height:36px;display:inline-flex;align-items:center}
+.jump a:hover{border-color:var(--muted)}.jump a:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.tag{display:inline-block;font:400 11px/1 Silkscreen,monospace;padding:4px 6px;border:1px solid var(--dim);vertical-align:3px;margin-left:8px;color:var(--muted)}
+.tag.every{color:var(--teal);border-color:#1d5249}
+.dg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.dg{grid-template-columns:minmax(0,1fr)}}
+.lc{display:flex;flex-direction:column;gap:12px}
+.view{position:relative;background:var(--slot);border:1px solid var(--dim);height:clamp(460px,66vh,620px);overflow:hidden}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.view.try canvas{cursor:pointer}
+.lbl{position:absolute;transform:translate(-50%,-100%);font:400 11px/1 Silkscreen,monospace;color:var(--ink);background:rgba(12,14,18,.82);border:1px solid var(--dim);padding:3px 5px;white-space:nowrap;pointer-events:none}
+.lbl.s{border-color:var(--violet);color:#e2d2ff}.lbl.e{border-color:var(--teal)}.lbl.p{border-color:var(--gold)}.lbl.r{border-color:var(--red);color:#ffc7bf}
+.top{position:absolute;left:8px;top:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px}
+.top .gap{width:8px}
+.bar{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}
+.beat{font:600 13px/1.35 "IBM Plex Sans",sans-serif;color:var(--ink);background:rgba(12,14,18,.86);border:1px solid var(--dim);padding:6px 8px;min-height:2.9em}
+.beat b{font:400 11px/1 Silkscreen,monospace;color:var(--gold);margin-right:6px}
+.beat.ok{border-color:#6b5a1a}.beat.bad{border-color:#6b2c26}
+.tl{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--dim);padding:0 8px;min-height:36px;font:400 12px Silkscreen,monospace}
+.tl input{flex:1;accent-color:var(--teal);min-height:28px}
+.key{font:400 13px/1 Silkscreen,monospace;background:var(--panel);color:var(--ink);border:1px solid var(--dim);min-height:36px;min-width:36px;padding:0 10px;cursor:pointer}
+.key:hover{border-color:var(--muted)}.key:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.key[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}
+.key[hidden]{display:none}
+.rv{background:var(--panel);border:1px solid var(--dim);padding:10px 12px;display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:12px;align-items:center}
+@media(max-width:700px){.rv{grid-template-columns:minmax(0,1fr)}}
+.rv canvas{width:100%;aspect-ratio:2/1;image-rendering:pixelated;background:var(--slot);border:1px solid var(--dim);display:block;cursor:pointer}
+.rv h3{font-size:13px;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--dim);padding:16px;display:flex;flex-direction:column;gap:10px}
+.card ul{margin:0;padding-left:18px}.card li{margin:2px 0}
+.card table,.pt{border-collapse:collapse;width:100%;font-size:14px}
+.card td,.card th,.pt td,.pt th{border-top:1px solid var(--dim);padding:5px 8px 5px 0;vertical-align:top;text-align:left}
+.card th,.pt th{font:400 11px/1.3 Silkscreen,monospace;color:var(--muted);border-top:0}
+.tw{overflow-x:auto;background:var(--panel);border:1px solid var(--dim);padding:12px 16px}
+.how{font:400 11px/1.3 Silkscreen,monospace;white-space:nowrap}
+.how.model{color:var(--muted)}.how.renderer{color:var(--violet)}.how.anim{color:var(--teal)}.how.fx{color:var(--gold)}.how.rule{color:var(--red)}
+.eg{font:400 10px/1 Silkscreen,monospace;color:var(--gold);border:1px solid #5a4c1a;padding:2px 4px;margin-left:6px;vertical-align:2px}
+.sw{display:inline-block;width:11px;height:11px;margin-right:5px;vertical-align:-1px;border:1px solid #000}
+.ours{color:var(--teal)}.van{color:var(--muted)}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.steps ol{margin:0;padding-left:20px}.steps li{margin:3px 0}
+code{font-size:14px;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="band wrap">
+  <h1>The puzzle set: three looks each</h1>
+  <p class="lede">Four pieces the dungeons' puzzles are built from, beside the Marked Tile already made: the Turning Plinth, the Puzzle Lever, the Puzzle Piece and the Libation Basin. Each has three looks (A, B, C), carved in the same stone, bronze and glyph light as the vault door, the altar and the tiles. IN PLACE plays a puzzle that uses it; BLOCK ALONE shows it on the bench; TRY IT lets you work it by hand, by clicking the piece in the view or in the plan below it. STONE shows each dungeon's stone. Drag to turn; click the view, then the wheel zooms.</p>
+  <nav class="jump" aria-label="The four pieces">
+    <a href="#plinth">1 Turning Plinth</a><a href="#lever">2 Puzzle Lever</a><a href="#piece">3 Puzzle Piece</a><a href="#basin">4 Libation Basin</a><a href="#answers">How they answer</a><a href="#rules">Rules</a><a href="#made">How each part is made</a><a href="#picks">Your picks</a>
+  </nav>
+</header>
+<main id="blocks"></main>
+
+<section class="band wrap" id="answers">
+  <h2>How each piece answers a player</h2>
+  <p class="lede">Like the Marked Tile, no piece knows the answer. It tells its dungeon's puzzle rule "player P worked piece N", the rule decides, and the rule sets what every piece shows. So one set of blocks serves every puzzle, and the answer rolls again at each return of the boss.</p>
+  <div class="steps">
+    <div class="card"><h3 class="ours">Turn</h3><ol class="note"><li>A hand on a Turning Plinth's top.</li><li>The rule says how far: a quarter for mirrors and statues, or none for the shard's fixed plinth.</li><li>The top turns in half a second; a second hand while it turns is ignored.</li><li>The rule traces the light again, or checks the statues.</li></ol></div>
+    <div class="card"><h3 class="ours">Pull</h3><ol class="note"><li>A hand on a Puzzle Lever.</li><li>It moves one notch: left, both, right, then back the way it came (or between two notches, or springs back).</li><li>The pips show where it stands; the rule reads all the levers together.</li></ol></div>
+    <div class="card"><h3 class="ours">Set</h3><ol class="note"><li>A hand on a Puzzle Piece lifts it: it rises and glows. It is never an item and never leaves its spot until set.</li><li>A hand on a free spot of the same puzzle sets it there; it arcs over in 0.6 s.</li><li>A taken spot, or one blocked, refuses with a line.</li></ol></div>
+    <div class="card"><h3 class="ours">Pour</h3><ol class="note"><li>A hand on a Libation Basin chooses it; its rim glows.</li><li>A hand on another basin pours into it until one is empty or the other full.</li><li>The basins show their measures; the rule checks the one named on the wall.</li></ol></div>
+  </div>
+</section>
+
+<section class="band wrap" id="rules">
+  <h2>Rules for all four</h2>
+  <div class="picks">
+    <div class="card"><h3>Only from the dungeons</h3><p class="note">None of the four is ever crafted, none is an item in survival, and none drops anything, even to silk touch. Only staff in creative set one down; staff break them in creative.</p></div>
+    <div class="card"><h3>Protected spots</h3><p class="note">Each piece a dungeon set for its puzzle cannot be broken, blown up, pushed, drilled or chiselled by a survival player while the dungeon stands, and no block can be set into a piece's empty spot, as the tiles already are.</p></div>
+    <div class="card"><h3>Only the dungeon's own work</h3><p class="note">A piece answers only at a spot its dungeon registered for its puzzle. One set down anywhere else is decoration: it does not turn, pull, lift or pour.</p></div>
+    <div class="card"><h3>Hands, never machines</h3><p class="note">Only a player's hand works a piece: no redstone, no block placer, no mob, no arrow. Nothing here loads the world: the moving parts keep time by the world's clock.</p></div>
+  </div>
+</section>
+
+<section class="band wrap" id="made">
+  <h2>How each part would be made</h2>
+  <div class="picks">
+    <div class="card"><h3><span class="how model">Baked model</span></h3><p class="note">A block's JSON model, baked once by the game: the carved stone, frames and bronze that never move. Glowing parts are an emissive (full-bright) layer, changed by block state.</p></div>
+    <div class="card"><h3><span class="how renderer">Block-entity renderer</span></h3><p class="note">Drawn every frame by our code: what turns, swings, lifts or fills (a plinth's top and its light, a lever's handle, a piece moving between spots, a basin's water).</p></div>
+    <div class="card"><h3><span class="how fx">Particles</span> and <span class="how rule">server rules</span></h3><p class="note">The pour and the shard's motes are client particles. What each hand does, and when a puzzle is solved, is the puzzle's server rule, each with a GameTest.</p></div>
+  </div>
+</section>
+
+<section class="band wrap" id="picks">
+  <h2>Your picks</h2>
+  <p class="note">Answer in chat by number; anything left out takes its default. The questions cover the look of each piece (one letter, or parts of two), how far a plinth turns, how a lever moves, how a piece is moved, the weights, the basins' reset and the names.</p>
+  <p class="note">Example numbers and sample puzzles throughout; nothing on this page is made by the mod yet. The dungeon pages keep drawing these pieces as coloured stand-ins.</p>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+
+/* ---------- the stand-in kinds the dungeon pages draw for these pieces ---------- */
+const K = { plinth:['#a8a69b'], mirror:['#cfe9ff',1], lev:['#c4c7cc'], cutst:['#c2bba6'], gild:['#8f7633'], water:['#3a6fb0'], tile:['#3fd9bb',1], glyph:['#7ff0d8',1] };
+
+/* ---------- seeded random ---------- */
+function rng(seed){ let s = seed % 2147483647; if (s <= 0) s += 2147483646; return () => (s = s * 16807 % 2147483647) / 2147483647; }
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TAU = Math.PI * 2;
+
+/* ---------- timing helpers for the loops ---------- */
+const clamp = (v,a,b) => v<a ? a : v>b ? b : v;
+const ramp = (t,a,b) => clamp((t-a)/(b-a),0,1);
+const sm = (t,a,b) => { const u = ramp(t,a,b); return u*u*(3-2*u); };
+const pulse = (t,a,b,c,d) => Math.min(sm(t,a,b), 1-sm(t,c,d));
+const lerp = (a,b,u) => a + (b-a)*u;
+const wrapA = a => { while (a>Math.PI) a -= TAU; while (a<-Math.PI) a += TAU; return a; };
+/* a walk along keys [[t,x,z],...]: position, heading and whether moving */
+function track(keys, t){
+  if (t <= keys[0][0]) return {x:keys[0][1], z:keys[0][2], dx:1, dz:0, moving:false, speed:0};
+  for (let i=1;i<keys.length;i++){ const a = keys[i-1], b = keys[i];
+    if (t <= b[0]){ const u = (t-a[0])/(b[0]-a[0]||1), dx = b[1]-a[1], dz = b[2]-a[2], d = Math.hypot(dx,dz);
+      return {x:lerp(a[1],b[1],u), z:lerp(a[2],b[2],u), dx:d?dx/d:1, dz:d?dz/d:0, moving:d>0.001, speed:d/(b[0]-a[0]||1)}; } }
+  const l = keys[keys.length-1]; return {x:l[1], z:l[2], dx:1, dz:0, moving:false, speed:0};
+}
+/* the heading a figure faces; kept when it stops */
+function heading(keys, t){ let h = {dx:1,dz:0}; for (let i=1;i<keys.length;i++){ const a = keys[i-1], b = keys[i]; if (keys[i-1][0] > t) break;
+  const dx = b[1]-a[1], dz = b[2]-a[2], d = Math.hypot(dx,dz); if (d>0.001) h = {dx:dx/d, dz:dz/d}; } return h; }
+
+/* ---------- materials and pixel textures (16 px a block, as the game draws them) ---------- */
+function M(c,o){ o = o||{};
+  const m = new THREE.MeshStandardMaterial({color:new THREE.Color(c), roughness:o.r!=null?o.r:0.88, metalness:o.m||0, flatShading:!!o.f});
+  if (o.e){ m.emissive = new THREE.Color(o.ec||c); m.emissiveIntensity = o.e; }
+  if (o.op!=null){ m.transparent = true; m.opacity = o.op; m.depthWrite = !!o.dw; }
+  if (o.ds) m.side = THREE.DoubleSide;
+  if (o.map) m.map = o.map;
+  return m; }
+function GLOW(c,op){ const m = new THREE.MeshBasicMaterial({color:new THREE.Color(c), transparent:true, opacity:op==null?0.6:op, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide}); return m; }
+const TEX = {};
+function hexRGB(h){ const n = parseInt(h.slice(1),16); return [(n>>16)&255,(n>>8)&255,n&255]; }
+
+/* ---------- stone variants (NB11): the setting's blocks and the new blocks' stone ---------- */
+const PALS = [
+  {key:'TEMPLE', name:'temple stone', wall:['brick','mossy','cracked'], floor:'tile', under:'stone', deep:'deep', carve:'#b3ad9c', dark:'#6e695e', accent:'#cfc9b5', mos:['#4a5274','#5d4e8a','#3e6478','#6b5a9a','#2e3a58','#857a5e']},
+  {key:'BLACKSTONE', name:'blackstone (the Kiln)', wall:['bbrick','bbrick','bbrickc'], floor:'btile', under:'bstone', deep:'bstone', carve:'#5f5868', dark:'#2a252f', accent:'#b08f3e', mos:['#3d3742','#8f7633','#5d5766','#6e2c2c','#2b272f','#b5481d']},
+  {key:'BASALT', name:'basalt and bone (the Ossuary)', wall:['basalt','basalt','bone'], floor:'bonetile', under:'basalt', deep:'basalt', carve:'#77767d', dark:'#3a393f', accent:'#ddd6bd', mos:['#d6cfb6','#4d4b53','#2b6e6a','#8a8478','#3f332b','#a7a196']},
+  {key:'END STONE', name:'end stone (the Sanctum)', wall:['endbr','endbr','endst'], floor:'purp', under:'endst', deep:'obsid', carve:'#e3dea9', dark:'#9d976a', accent:'#b98fc0', mos:['#a679a6','#d9d5a0','#1d1630','#6a2fc0','#b994b9','#cfca8f']}
+];
+let PAL = PALS[0];
+
+function shade(h,d){ const [R,G,B] = hexRGB(h); const f = v => clamp(v+d,0,255)|0; return '#'+[f(R),f(G),f(B)].map(v => v.toString(16).padStart(2,'0')).join(''); }
+const BRICKY = new Set(['brick','mossy','cracked','bbrick','bbrickc','endbr','basalt']);
+const TILEY = new Set(['tile','btile','bonetile','purp']);
+function tex(kind){
+  if (TEX[kind]) return TEX[kind];
+  const c = document.createElement('canvas'); c.width = 16; c.height = 16; const g = c.getContext('2d');
+  let seed = 7; for (const ch of kind) seed = (seed*31 + ch.charCodeAt(0)) % 99991; const r = rng(seed);
+  const px = (x,y,h,j) => { const [R,G,B] = hexRGB(h), d = (r()-0.5)*(j==null?26:j); g.fillStyle = `rgb(${clamp(R+d,0,255)|0},${clamp(G+d,0,255)|0},${clamp(B+d,0,255)|0})`; g.fillRect(x,y,1,1); };
+  const base = {brick:'#7a7c82', mossy:'#74776f', cracked:'#6e7076', tile:'#44454c', stone:'#717278', deep:'#4b4c53', sand:'#d9c48e',
+    gravel:'#7f7a72', wood:'#6b4a2b', rough:'#8f8b7d', dark:'#2e2c33', bronze:'#9a6b33', iron:'#a4a8ae', obsid:'#1d1828', soil:'#5a4430',
+    grain:'#dedcd6', bbrick:'#3d3742', bbrickc:'#332e38', btile:'#2f2a35', bstone:'#2b272f', basalt:'#55565c', bone:'#d6cfb6', bonetile:'#bdb59c',
+    endbr:'#cfca8f', endst:'#d9d5a0', purp:'#a679a6'}[kind] || '#777777';
+  for (let y=0;y<16;y++) for (let x=0;x<16;x++) px(x,y,base, kind==='sand'?30:kind==='gravel'?60:kind==='grain'?18:24);
+  if (BRICKY.has(kind)){ const mo = shade(base,-34), hi = shade(base,14);
+    for (let x=0;x<16;x++){ px(x,0,mo,10); px(x,8,mo,10); }
+    for (let y=1;y<8;y++){ px(0,y,mo,10); } for (let y=9;y<16;y++){ px(8,y,mo,10); }
+    for (let x=1;x<16;x++){ px(x,1,hi,10); px(x,9,hi,10); } }
+  if (kind==='mossy') for (let i=0;i<34;i++){ const x = (r()*16)|0, y = (r()*16)|0; px(x,y,'#4f6b3c',30); if (r()<0.6) px(clamp(x+1,0,15),y,'#5f7c45',30); }
+  if (kind==='cracked' || kind==='bbrickc'){ let x = 3, y = 2; for (let i=0;i<14;i++){ px(x,y,shade(base,-40),8); x = clamp(x+((r()*3)|0)-1+ (i%2),0,15); y = clamp(y+1,0,15); } }
+  if (kind==='bone'){ for (let y=0;y<16;y+=4) for (let x=0;x<16;x++) px(x,y,'#b9b29a',10); }
+  if (TILEY.has(kind)){ const mo = shade(base,-26); for (let i=0;i<16;i++){ px(i,0,mo,8); px(i,8,mo,8); px(0,i,mo,8); px(8,i,mo,8); } }
+  if (kind==='wood'){ for (let x=0;x<16;x++){ px(x,4,'#4f3720',10); px(x,9,'#4f3720',10); px(x,14,'#4f3720',10); } }
+  if (kind==='obsid'){ for (let i=0;i<10;i++) px((r()*16)|0,(r()*16)|0,'#4a2f7a',20); }
+  const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter;
+  return TEX[kind] = t; }
+
+/* ---------- shape helpers: each adds a mesh to g and returns it ---------- */
+function place(o,g,x,y,z,rx,ry,rz){ o.position.set(x||0,y||0,z||0); if (rx||ry||rz) o.rotation.set(rx||0,ry||0,rz||0); g.add(o); return o; }
+const bx = (g,m,w,h,d,x,y,z,rx,ry,rz) => place(new THREE.Mesh(new THREE.BoxGeometry(w,h,d), m), g,x,y,z,rx,ry,rz);
+const cy = (g,m,rt,rb,h,x,y,z,seg,rx,ry,rz) => place(new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||16), m), g,x,y,z,rx,ry,rz);
+const co = (g,m,r,h,x,y,z,seg,rx,ry,rz) => place(new THREE.Mesh(new THREE.ConeGeometry(r,h,seg||12), m), g,x,y,z,rx,ry,rz);
+const sp = (g,m,r,x,y,z,sx,sy,sz,seg) => { const o = place(new THREE.Mesh(new THREE.SphereGeometry(r,seg||16,Math.max(6,(seg||16)>>1)), m), g,x,y,z); o.scale.set(sx||1,sy||1,sz||1); return o; };
+const to = (g,m,R,t,x,y,z,rx,ry,rz,arc,seg) => place(new THREE.Mesh(new THREE.TorusGeometry(R,t,8,seg||28,arc||TAU), m), g,x,y,z,rx,ry,rz);
+const oc = (g,m,r,x,y,z,sx,sy,sz) => { const o = place(new THREE.Mesh(new THREE.OctahedronGeometry(r,0), m), g,x,y,z); o.scale.set(sx||1,sy||1,sz||1); return o; };
+const ic = (g,m,r,x,y,z,sx,sy,sz,d) => { const o = place(new THREE.Mesh(new THREE.DodecahedronGeometry(r,d||0), m), g,x,y,z); o.scale.set(sx||1,sy||1,sz||1); return o; };
+const ex = (g,m,shape,depth,x,y,z,rx,ry,rz,bev) => place(new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth, bevelEnabled:!!bev, bevelThickness:bev||0, bevelSize:bev||0, bevelSegments:2, curveSegments:18}), m), g,x,y,z,rx,ry,rz);
+const lathe = (g,m,pts,x,y,z,seg) => place(new THREE.Mesh(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0],p[1])), seg||20), m), g,x,y,z);
+const grp = (g,x,y,z,rx,ry,rz) => place(new THREE.Group(), g,x,y,z,rx,ry,rz);
+/* a glyph drawn as short bars on a face: segs [[x0,y0,x1,y1],...] in a unit square, laid flat (y up) or upright */
+function glyph(g,m,segs,size,thick,x,y,z,upright){ const gg = grp(g,x,y,z); for (const [a,b,c,d] of segs){
+  const L = Math.hypot(c-a,d-b)*size, mx = ((a+c)/2-0.5)*size, my = ((b+d)/2-0.5)*size, ang = Math.atan2(d-b,c-a);
+  if (upright) bx(gg,m,L+thick,thick,thick*0.8,mx,my,0,0,0,ang); else bx(gg,m,L+thick,thick*0.8,thick,mx,0,-my,0,ang,0); } return gg; }
+const GLYPHS = [ [[0.2,0,0.2,1],[0.2,1,0.75,0.75],[0.75,0.75,0.2,0.5],[0.2,0.5,0.8,0]], [[0.5,0,0.5,1],[0.15,0.7,0.85,0.7],[0.2,0.2,0.5,0.5],[0.8,0.2,0.5,0.5]],
+  [[0.2,0,0.8,1],[0.8,0,0.2,1],[0.5,0,0.5,0.35]], [[0.2,1,0.2,0],[0.2,0,0.8,0],[0.8,0,0.8,0.6],[0.8,0.6,0.4,0.6]], [[0.5,0,0.5,1],[0.5,1,0.15,0.6],[0.5,1,0.85,0.6],[0.2,0.25,0.8,0.25]],
+  [[0.2,0,0.5,1],[0.5,1,0.8,0],[0.3,0.4,0.7,0.4]], [[0.15,0.5,0.85,0.5],[0.5,0.15,0.5,0.85],[0.25,0.25,0.75,0.75]], [[0.2,1,0.8,1],[0.8,1,0.2,0],[0.2,0,0.8,0]] ];
+/* the outline of one block's space, to show size on the bench */
+function cellBox(g,x,y,z,h){ const e = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1,h||1,1)), new THREE.LineBasicMaterial({color:0x3a4150, transparent:true, opacity:0.9}));
+  return place(e,g,x,y+(h||1)/2,z); }
+
+/* ---------- a flame: tongues of additive cones that flicker ---------- */
+function flame(g,o){ o = o||{}; const fg = grp(g,0,0,0), tongues = [], n = o.n||5, h = o.h||1.6, r = o.r||0.28;
+  const outer = GLOW(o.c1||'#ff6a1a',0.55), inner = GLOW(o.c2||'#ffd27a',0.8), core = o.c3 ? GLOW(o.c3,0.7) : null;
+  for (let i=0;i<n;i++){ const a = i/n*TAU, d = i===0 ? 0 : r*0.45, t = place(new THREE.Mesh(new THREE.ConeGeometry(r*(i===0?1:0.6),h*(i===0?1:0.7),10,1,true), i===0?outer:inner), fg, Math.cos(a)*d, 0, Math.sin(a)*d);
+    tongues.push({m:t, a, ph:i*1.7, base:i===0?1:0.7}); }
+  if (core) tongues.push({m:place(new THREE.Mesh(new THREE.ConeGeometry(r*0.35,h*0.8,8,1,true), core), fg,0,0,0), a:0, ph:0.4, base:0.8});
+  fg.visible = false;
+  return { g:fg, set(k,t){ fg.visible = k>0.02; if (!fg.visible) return;
+    for (const q of tongues){ const f = 0.82 + 0.18*Math.sin(t*23+q.ph) + 0.08*Math.sin(t*37+q.ph*2), hh = h*q.base*k*f;
+      q.m.scale.set(0.6+0.4*k, Math.max(0.01,k*f), 0.6+0.4*k); q.m.position.y = hh/2; q.m.rotation.z = 0.08*Math.sin(t*9+q.ph); } } }; }
+
+
+/* ---------- a player figure (and the boss, a dark stand-in) ---------- */
+function figure(o){ o = o||{};
+  const g = new THREE.Group(), mats = [];
+  const mk = (c,opt) => { const m = o.shade ? M(o.shade, {op:o.op==null?0.82:o.op, e:0.25, r:0.5}) : M(c,opt); mats.push(m); return m; };
+  const skin = mk('#c99d78'), shirt = mk(o.shirt||'#1d8f7c'), trim = mk('#e6d9b8'), pants = mk('#3b4152'), boot = mk('#2a2522'), hair = mk('#3a2a1c');
+  const legL = grp(g,0,0.72,-0.13), legR = grp(g,0,0.72,0.13);
+  for (const lg of [legL,legR]){ bx(lg,pants,0.24,0.6,0.24,0,-0.3,0); bx(lg,boot,0.26,0.14,0.26,0.01,-0.65,0); }
+  const body = grp(g,0,0.72,0);
+  bx(body,shirt,0.26,0.72,0.5,0,0.36,0); bx(body,trim,0.27,0.06,0.5,0,0.06,0); bx(body,mk('#5a3b22'),0.28,0.07,0.52,0,0.14,0);
+  const armL = grp(g,0,1.38,-0.37), armR = grp(g,0,1.38,0.37);
+  for (const ar of [armL,armR]){ bx(ar,shirt,0.22,0.3,0.22,0,-0.12,0); bx(ar,skin,0.21,0.4,0.21,0,-0.47,0); }
+  const head = grp(g,0,1.44,0);
+  bx(head,skin,0.44,0.44,0.44,0,0.22,0); bx(head,hair,0.46,0.12,0.46,0,0.42,0); bx(head,hair,0.18,0.3,0.46,-0.15,0.27,0);
+  const eyeM = o.shade ? M('#ff4a3a',{e:2.2}) : mk('#2b2b33'); if (o.shade) mats.push(eyeM);
+  bx(head,eyeM,0.02,0.06,0.08,0.225,0.24,-0.1); bx(head,eyeM,0.02,0.06,0.08,0.225,0.24,0.1);
+  if (o.horns){ const hm = M('#2a2228',{r:0.6}); mats.push(hm); for (const s of [-1,1]){ co(head,hm,0.07,0.36,-0.04,0.6,s*0.2,8,s*0.5,0,0); } bx(head,hm,0.5,0.06,0.5,0,0.48,0); }
+  let pickHead = null;
+  if (o.pick){ pickHead = M('#6fd6e0',{m:0.7,r:0.3}); mats.push(pickHead); const pk = grp(armR,0.05,-0.62,0);
+    bx(pk,mk('#6b4a2b'),0.06,0.95,0.06,0,0.38,0); const hg = grp(pk,0,0.84,0);
+    bx(hg,pickHead,0.08,0.09,0.5,0,0,0); co(hg,pickHead,0.045,0.18,0,-0.03,0.32,6,Math.PI/2+0.4,0,0); co(hg,pickHead,0.045,0.18,0,-0.03,-0.32,6,-Math.PI/2-0.4,0,0);
+    pk.rotation.z = -1.25; }
+  const api = { g, head, armL, armR,
+    at(x,y,z,dx,dz){ g.position.set(x,y,z); g.rotation.y = Math.atan2(-dz,dx); },
+    walk(ph,amp){ const s = Math.sin(ph)*amp; legL.rotation.z = s; legR.rotation.z = -s; armL.rotation.z = -s*0.8; armR.rotation.z = s*0.8; },
+    strike(k){ armR.rotation.z = lerp(armR.rotation.z, 1.9*Math.sin(k*Math.PI), clamp(k*4,0,1)); },
+    reach(k){ armR.rotation.z = lerp(armR.rotation.z, 1.35, k); },
+    glint(k){ if (pickHead){ pickHead.emissive.set('#B58CFF'); pickHead.emissiveIntensity = k*0.9; } },
+    opacity(a){ g.visible = a>0.02; for (const m of mats){ if (!m.userData.op0) m.userData.op0 = m.opacity; m.transparent = true; m.opacity = a*m.userData.op0; m.depthWrite = a>0.98 && !o.shade; } } };
+  return api; }
+
+/* ---------- the cutaway: a 3-wide, 4-high stretch running along x, open on the near (+z) side, in the chosen stone ---------- */
+function corridor(root,o){ o = o||{};
+  const x0 = o.x0==null?-7:o.x0, x1 = o.x1==null?7:o.x1, r = rng(o.seed||11), cells = new Map(), skip = new Set(o.skip||[]);
+  const key = (x,y,z) => x+','+y+','+z;
+  const wallKind = () => { const q = r(); return q<0.16 ? PAL.wall[1] : q<0.3 ? PAL.wall[2] : PAL.wall[0]; };
+  const put = (x,y,z,t) => { if (!skip.has(key(x,y,z))) cells.set(key(x,y,z),{x,y,z,t}); };
+  for (let x=x0;x<=x1;x++){
+    for (let z=-1;z<=1;z++) put(x,-1,z,PAL.floor);
+    for (let y=-1;y<=4;y++) put(x,y,-2,wallKind());
+    for (let z=-1;z<=1;z++) put(x,4,z,wallKind());
+    for (let y=-5;y<=-2;y++) for (let z=-2;z<=2;z++) put(x,y,z, y<-3 ? PAL.deep : PAL.under);
+    for (let y=-5;y<=-1;y++) put(x,y,2,PAL.under);
+  }
+  for (const [x,y,z,t] of (o.add||[])) if (!skip.has(key(x,y,z))) cells.set(key(x,y,z),{x,y,z,t:t==='W'?wallKind():t});
+  for (const k of skip) cells.delete(k);
+  const by = {}; for (const c of cells.values()) (by[c.t] || (by[c.t] = [])).push(c);
+  const box = new THREE.BoxGeometry(1,1,1), d = new THREE.Object3D();
+  for (const t in by){ const arr = by[t], m = new THREE.InstancedMesh(box, M('#ffffff',{map:tex(t), r:0.95}), arr.length);
+    arr.forEach((c,i) => { d.position.set(c.x, c.y+0.5, c.z); d.updateMatrix(); m.setMatrixAt(i, d.matrix); }); m.instanceMatrix.needsUpdate = true; root.add(m); }
+  const cut = M('#2c303a',{r:1}); bx(root,cut,x1-x0+1,0.04,0.02,(x0+x1)/2,-0.02,2.51); bx(root,cut,x1-x0+1,0.02,4.6,(x0+x1)/2,-5.0,0.2);
+  const lights = [];
+  for (const lx of (o.lanterns||[-4,4])){ const lg = grp(root,lx,2.75,-1.32); const iron = M('#3c3f46',{m:0.6,r:0.5});
+    bx(lg,iron,0.06,0.06,0.3,0,0.32,-0.08); bx(lg,iron,0.3,0.05,0.3,0,0.22,0); bx(lg,M('#ffcf6b',{e:1.6}),0.22,0.26,0.22,0,0.05,0); bx(lg,iron,0.3,0.05,0.3,0,-0.1,0);
+    for (const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]) bx(lg,iron,0.03,0.3,0.03,a*0.12,0.06,b*0.12);
+    const L = new THREE.PointLight(0xffc27a, 0.9, 9, 2); L.position.set(lx,2.6,-0.7); root.add(L); lights.push(L); }
+  return { has:(x,y,z) => cells.has(key(x,y,z)), lights };
+}
+
+/* ---------- the bench: a slot-coloured floor plate for BLOCK ALONE ---------- */
+function bench(root,w,d){ const m = M('#151922',{r:1}); bx(root,m,w,0.1,d,0,-0.05,0);
+  const grid = new THREE.GridHelper(Math.max(w,d), Math.max(w,d), 0x2a2f3a, 0x1d222c); grid.position.y = 0.002; root.add(grid); }
+/* the outline of a block's cells on the bench: w along local z, d along local x */
+function outline(g,w,h,d){ const e = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(d,h,w)), new THREE.LineBasicMaterial({color:0x3a4150, transparent:true, opacity:0.9}));
+  return place(e,g,0,h/2,0); }
+
+/* a glyph laid flat at height y: bars w wide and h high */
+function flatGlyph(g,m,segs,size,w,h,y){ const gg = grp(g,0,0,0); for (const [a,b,c,d] of segs){
+  const L = Math.hypot(c-a,d-b)*size, mx = ((a+c)/2-0.5)*size, my = ((b+d)/2-0.5)*size, ang = Math.atan2(d-b,c-a);
+  bx(gg,m,L+w,h,w,mx,y,-my,0,ang,0); } return gg; }
+/* a glyph standing on a face that looks toward +x */
+function wallGlyph(g,m,segs,size,thick,x,y,z){ const gl = glyph(g,m,segs,size,thick,x,y,z,true); gl.rotation.y = Math.PI/2; return gl; }
+/* a group whose +y is the block's face: up for a floor block, toward local +x for a wall, down for a ceiling; its origin is the block's centre */
+function faceGroup(g,face){ const fg = grp(g,0,0.5,0); if (face==='side') fg.rotation.z = -Math.PI/2; else if (face==='down') fg.rotation.x = Math.PI; return fg; }
+
+/* ---------- materials ---------- */
+const BLOCKS = [];
+const pStone = () => M(PAL.carve,{map:tex('grain'), r:0.93});
+const pDark = () => M(PAL.dark,{map:tex('grain'), r:0.97});
+const pAcc = () => M(PAL.accent,{map:tex('grain'), r:0.9});
+const bronze = () => M('#a8752f',{m:0.75,r:0.35});
+const dBronze = () => M('#6e4a22',{m:0.7,r:0.45});
+const goldM = () => M('#d4ab2c',{m:0.8,r:0.3});
+const ironM = () => M('#3c3f46',{m:0.6,r:0.5});
+const darkM = () => M('#0b0a0f',{r:1});
+const cutM = () => M('#121418',{r:1});
+const silver = () => M('#dfeaf6',{m:0.85,r:0.1,e:0.22,ec:'#8fb4d8'});
+const crystal = () => M('#c4a2ff',{e:0.7,ec:'#8a5cff',op:0.92,r:0.15});
+const woodM = () => M('#ffffff',{map:tex('wood'), r:0.8});
+const waterM = () => M('#3f76e4',{op:0.8,e:0.3,ec:'#2a5bd0',r:0.08,m:0.1});
+const fadeIn = (t,a,b) => sm(t,a,b);
+/* the glyph lights, as the Marked Tile shows them */
+const LC = { dim:'#59606c', lit:'#19D3B0', half:'#cfe6ff', wrong:'#FF6B5C', solved:'#FFD23A', seal:'#B58CFF' };
+let CT = null;
+function setL(m, s, k){ k = k==null ? 1 : k; CT = CT || new THREE.Color();
+  if (!s || s==='dim' || k<0.02){ m.color.set('#59606c'); m.emissive.set('#000000'); m.emissiveIntensity = 0; return; }
+  CT.set(LC[s]); m.color.copy(CT).multiplyScalar(0.3); m.emissive.copy(CT); m.emissiveIntensity = (s==='solved'?1.25:1.05)*k; }
+const lightM = () => M('#59606c',{e:0,r:0.4});
+/* an invisible box a click can find */
+function hitBox(g,w,h,d,y){ const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), new THREE.MeshBasicMaterial({visible:false})); m.position.y = y==null ? h/2 : y; g.add(m); return m; }
+/* worn corners on a square top of half-size s at height y */
+function worn(g,m,s,y,c){ for (const [a,b] of [[1,1],[-1,1],[1,-1],[-1,-1]]) bx(g,m,c||0.1,0.06,c||0.1,a*s,y,b*s,0,0.4*a*b,0); }
+
+/* ---------- the Marked Tile as built (look A, the carved flagstone): floor, wall and ceiling tiles round the pieces ---------- */
+function markedTile(g, face, gi){ const fg = faceGroup(g,face), st = pStone(), dk = pDark(), ch = cutM(), gm = lightM();
+  bx(fg,st,1,0.92,1,0,-0.04,0); bx(fg,st,0.94,0.08,0.94,0,0.46,0); worn(fg,dk,0.44,0.48,0.12);
+  for (const s of [-1,1]){ bx(fg,ch,0.8,0.012,0.025,0,0.501,s*0.4); bx(fg,ch,0.025,0.012,0.8,s*0.4,0.501,0); }
+  flatGlyph(fg,ch,GLYPHS[gi%8],0.6,0.1,0.01,0.501); flatGlyph(fg,gm,GLYPHS[gi%8],0.6,0.055,0.012,0.504);
+  return (s,k) => setL(gm,s,k); }
+
+/* ---------- a keeper statue, about h tall, facing local +z ---------- */
+function keeper(g,h,style){ const s = h/0.44, k = grp(g,0,0,0), robe = style==='C' ? pDark() : pAcc(), dk = darkM();
+  co(k,robe,0.15*s,0.34*s,0,0.17*s,0,10); sp(k,robe,0.1*s,0,0.33*s,0,1.35,0.6,1.1,10);
+  co(k,robe,0.09*s,0.16*s,0,0.45*s,-0.01*s,8); sp(k,dk,0.052*s,0,0.39*s,0.04*s,1,1.1,0.8,8);
+  bx(k,robe,0.07*s,0.05*s,0.12*s,-0.05*s,0.27*s,0.08*s); bx(k,robe,0.07*s,0.05*s,0.12*s,0.05*s,0.27*s,0.08*s);
+  const shard = oc(k,crystal(),0.035*s,0,0.3*s,0.15*s,1,1.6,1);
+  if (style==='B'){ const br = bronze(); to(k,br,0.06*s,0.012*s,0,0.47*s,0,Math.PI/2,0,0,TAU,14); bx(k,br,0.02*s,0.46*s,0.02*s,0.14*s,0.23*s,0.06*s); co(k,br,0.03*s,0.07*s,0.14*s,0.49*s,0.06*s,6); }
+  if (style==='C'){ for (const x of [-0.02,0.02]) bx(k,M('#B58CFF',{e:1.6}),0.012*s,0.01*s,0.01*s,x*s,0.395*s,0.085*s); }
+  return {k, shard}; }
+
+/* ---------- a pool of glowing beam pieces between points ---------- */
+function beamPool(root, n, r, c){ const core = GLOW(c||'#7ff0d8',0.9), halo = GLOW(c||'#19D3B0',0.25), segs = [], up = new THREE.Vector3(0,1,0), v = new THREE.Vector3();
+  for (let i=0;i<n;i++){ const a = new THREE.Mesh(new THREE.CylinderGeometry(r,r,1,8,1,true), core), b = new THREE.Mesh(new THREE.CylinderGeometry(r*2.6,r*2.6,1,10,1,true), halo); a.visible = b.visible = false; root.add(a); root.add(b); segs.push([a,b]); }
+  return { core, halo, set(pts, k){ segs.forEach(([a,b],i) => { const p = pts[i], q = pts[i+1], on = !!(p && q) && k>0.01; a.visible = b.visible = on; if (!on) return;
+      v.set(q[0]-p[0], q[1]-p[1], q[2]-p[2]); const L = v.length(); if (L < 0.001){ a.visible = b.visible = false; return; } v.normalize();
+      for (const m of [a,b]){ m.position.set((p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2); m.quaternion.setFromUnitVectors(up, v); m.scale.set(1, L, 1); } }); } }; }
+
+/* ---------- 2D plan helpers (the rule's view, drawn at 240 by 120 and shown doubled) ---------- */
+function prect(c,x,y,w,h,col){ c.fillStyle = col; c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h)); }
+function pframe(c,x,y,w,h,col){ c.strokeStyle = col; c.lineWidth = 1; c.strokeRect(Math.round(x)+0.5,Math.round(y)+0.5,Math.round(w)-1,Math.round(h)-1); }
+function ptxt(c,s,x,y,col,size){ c.fillStyle = col||'#E6E9F0'; c.font = (size||8)+'px Silkscreen, monospace'; c.textBaseline = 'top'; c.fillText(s,Math.round(x),Math.round(y)); }
+function pline(c,pts,col,w){ if (pts.length<2) return; c.strokeStyle = col; c.lineWidth = w||1; c.beginPath(); c.moveTo(pts[0][0],pts[0][1]); for (let i=1;i<pts.length;i++) c.lineTo(pts[i][0],pts[i][1]); c.stroke(); }
+
+/* replay a puzzle's script up to time t, so the loop and TRY IT share one rule */
+function replay(b, t){ const S = b.P.init(); for (const [ta, pk] of b.script){ if (ta > t) break; b.P.act(S, pk, ta, true); } return S; }
+
+/* ======================= 1. Turning Plinth ======================= */
+/* the light of the shard: a shard on a fixed plinth, mirror plinths, a lens (wall Marked Tile) in the back wall at x 2 */
+const PLC = [ {x:-3,z:1,top:'source',n:0}, {x:-1,z:1,top:'mirror',n:1}, {x:-1,z:-1,top:'mirror',n:3}, {x:2,z:-1,top:'mirror',n:1}, {x:1,z:1,top:'mirror',n:3}, {x:0,z:0,top:'mirror',n:1}, {x:1,z:0,top:'mirror',n:3} ];
+const LENS_X = 2, BEAM_Y = 0.8, TURN_S = 0.5;
+const PLP = {
+  init(){ return { pl:PLC.map(c => ({n:c.n, pn:c.n, at:-9})), turns:0, say:'Click a mirror plinth to turn its top a quarter. Lead the shard\'s light to the lens in the back wall.', tone:'' }; },
+  where(pk){ const c = PLC[pk]; return c ? [c.x,c.z] : null; },
+  trace(S, t){ const at = (x,z) => PLC.findIndex(c => c.x===x && c.z===z);
+    let x = -3, z = 1, dx = 1, dz = 0; const pts = [[x,z]];
+    for (let k=0;k<40;k++){ x += dx; z += dz;
+      if (z < -1){ pts.push([x,-1.5]); return {pts, hit:x===LENS_X}; }
+      if (z > 1){ pts.push([x,1.7]); return {pts, hit:false}; }
+      if (x < -6 || x > 6){ pts.push([x,z]); return {pts, hit:false}; }
+      const i = at(x,z); if (i < 0) continue;
+      pts.push([x,z]); const c = PLC[i], p = S.pl[i];
+      if (c.top!=='mirror' || t < p.at+TURN_S) return {pts, hit:false};
+      const a = (((p.n%8)+8)%8)*Math.PI/4, ca = Math.cos(a), sa = Math.sin(a), d = dx*ca + dz*sa;
+      const nx = Math.round(2*d*ca - dx), nz = Math.round(2*d*sa - dz); dx = nx; dz = nz; }
+    return {pts, hit:false}; },
+  act(S, pk, t){
+    if (pk==='roll'){ for (const i of [1,3]){ const p = S.pl[i]; p.pn = p.n; p.n += 2; p.at = t; } S.say = 'The boss returns: the mirrors turn to a new rolled start.'; S.tone = ''; return; }
+    if (this.trace(S,t).hit){ S.say = 'The lens holds the light: the seal stays broken until the keeper returns.'; S.tone = 'ok'; return; }
+    const c = PLC[pk], p = S.pl[pk]; if (!c) return;
+    if (c.top==='source'){ S.say = 'The shard\'s plinth is fixed: the light starts here.'; S.tone = 'bad'; return; }
+    if (t < p.at+TURN_S) return;
+    p.pn = p.n; p.n += 2; p.at = t; S.turns++; S.say = 'The top turns a quarter: two of its eight steps.'; S.tone = ''; },
+  ev(S, t){ const tr = this.trace(S,t); let gt = null;
+    if (tr.hit){ gt = Math.max(...S.pl.map(p => p.at+TURN_S)); }
+    const gold = gt==null ? 0 : sm(t, gt, gt+0.6);
+    const say = tr.hit ? 'The light reaches the lens: the puzzle is solved and the Legendary chest opens for everyone until the boss returns.' : S.say;
+    return { pl:S.pl.map(p => ({a:lerp(p.pn,p.n,sm(t,p.at,p.at+TURN_S))*Math.PI/4, moving:t<p.at+TURN_S})), beam:tr.pts, hit:tr.hit, gold, say, tone:tr.hit?'ok':S.tone, turns:S.turns }; },
+  draw2d(c, S, ev){ const ox = 8, oy = 34, s = 14;
+    ptxt(c,'PLAN: THE LIGHT OF THE SHARD',6,5,'#9AA3B5');
+    prect(c,ox,oy-9,8*s,9,'#2b2730'); ptxt(c,'BACK WALL',ox+2,oy-17,'#59606c');
+    const lx = ox+(LENS_X+4)*s; prect(c,lx+2,oy-8,s-4,7, ev.gold>0.5 ? '#FFD23A' : ev.hit ? '#7ff0d8' : '#3a6f66'); ptxt(c,'LENS',lx-3,oy-17,'#FFD23A');
+    for (let r=0;r<3;r++) for (let q=0;q<8;q++) prect(c,ox+q*s,oy+r*s,s-1,s-1,'#151a22');
+    PLC.forEach((pc,i) => { const x = ox+(pc.x+4)*s, y = oy+(pc.z+1)*s, cx = x+6.5, cy = y+6.5;
+      prect(c,x+1,y+1,s-3,s-3, pc.top==='source' ? '#3a2b52' : '#3a3d46');
+      if (pc.top==='source'){ prect(c,cx-2,cy-2,4,4,'#B58CFF'); return; }
+      const a = ev.pl[i].a; c.strokeStyle = '#cfe9ff'; c.lineWidth = 2; c.beginPath(); c.moveTo(cx-Math.cos(a)*5,cy-Math.sin(a)*5); c.lineTo(cx+Math.cos(a)*5,cy+Math.sin(a)*5); c.stroke(); });
+    pline(c, ev.beam.map(([x,z]) => [ox+(x+4)*s+6.5, z<-1 ? oy-1 : oy+(z+1)*s+6.5]), ev.gold>0.5 ? '#FFD23A' : '#19D3B0', 1.5);
+    const tx = 128; ptxt(c,'TURNS',tx,30,'#9AA3B5'); ptxt(c,String(ev.turns),tx+40,30,'#E6E9F0');
+    ptxt(c,'LIGHT',tx,46,'#9AA3B5'); ptxt(c, ev.hit ? 'AT LENS' : 'LOST', tx+40, 46, ev.hit ? '#FFD23A' : '#FF6B5C');
+    ptxt(c,'SEAL',tx,62,'#9AA3B5'); ptxt(c, ev.gold>0.5 ? 'BROKEN' : 'HOLDS', tx+40, 62, ev.gold>0.5 ? '#FFD23A' : '#B58CFF');
+    ptxt(c,'CLICK A MIRROR',8,96,'#59606c'); },
+  hit2d(S, x, y){ const ox = 8, oy = 34, s = 14, q = Math.floor((x-ox)/s), r = Math.floor((y-oy)/s); if (q<0||q>7||r<0||r>2) return null;
+    const i = PLC.findIndex(c => c.x===q-4 && c.z===r-1); return i<0 ? null : i; }
+};
+/* a plinth's step glyphs: the one facing the index lights */
+function stepMarks(top, n, r, y, upright){ const marks = [];
+  for (let k=0;k<n;k++){ const a = k/n*TAU, m = lightM(); marks.push({m,a});
+    if (upright){ const gg = grp(top,Math.sin(a)*r,y,Math.cos(a)*r,0,a,0); glyph(gg,m,GLYPHS[k%8],0.14,0.02,0,0,0.002,true); }
+    else { const gg = grp(top,Math.sin(a)*r,y,Math.cos(a)*r,0,a,0); flatGlyph(gg,m,GLYPHS[k%8],0.1,0.018,0.01,0); } }
+  return marks; }
+function lightMarks(marks, p, ev, src){ for (const q of marks){ const c = Math.cos(q.a - p.a), k = clamp((c-0.9)/0.1,0,1);
+  setL(q.m, src ? 'seal' : ev.gold>0.5 ? 'solved' : 'lit', k*(p.moving?0.45:1)); } }
+/* what sits on a plinth's top: built in tp (origin on the top), the mirror's plane along local x */
+function plinthTop(tp, kind, look){ const br = bronze(), st = pStone();
+  if (kind==='mirror'){
+    if (look==='A'){ for (const s of [-1,1]){ bx(tp,br,0.05,0.44,0.06,s*0.3,0.24,0); sp(tp,br,0.035,s*0.27,0.33,0,1,1,1,8); } bx(tp,br,0.66,0.05,0.09,0,0.03,0);
+      const mg = grp(tp,0,0.33,0); const d = cy(mg,silver(),0.24,0.24,0.024,0,0,0,28,Math.PI/2,0,0); d.scale.set(1,1,1.22);
+      const back = cy(mg,dBronze(),0.25,0.25,0.012,0,0,-0.02,28,Math.PI/2,0,0); back.scale.set(1,1,1.22);
+      const rim = to(mg,br,0.245,0.018,0,0,0); rim.scale.set(1,1.22,1); for (let k=0;k<6;k++){ const a = k/6*TAU; sp(mg,br,0.02,Math.cos(a)*0.245,Math.sin(a)*0.3,0.015,1,1,1,6); } }
+    else if (look==='B'){ bx(tp,st,0.16,0.1,0.12,0,0.05,0); const mg = grp(tp,0,0.29,0);
+      bx(mg,silver(),0.42,0.32,0.02,0,0,0); bx(mg,dBronze(),0.42,0.32,0.012,0,0,-0.018);
+      for (const s of [-1,1]){ bx(mg,st,0.06,0.42,0.07,s*0.24,0,0); bx(mg,st,0.54,0.06,0.07,0,s*0.19,0); }
+      for (const [a,b] of [[1,1],[-1,1],[1,-1],[-1,-1]]) sp(mg,br,0.025,a*0.24,b*0.19,0.035,1,1,1,6); }
+    else { cy(tp,br,0.03,0.04,0.12,0,0.06,0,10); bx(tp,br,0.34,0.03,0.05,0,0.12,0); for (const s of [-1,1]) bx(tp,br,0.03,0.2,0.05,s*0.16,0.22,0);
+      const mg = grp(tp,0,0.3,0); cy(mg,silver(),0.17,0.17,0.02,0,0,0,24,Math.PI/2,0,0); to(mg,br,0.17,0.016,0,0,0); cy(mg,dBronze(),0.17,0.17,0.01,0,0,-0.016,24,Math.PI/2,0,0); }
+    return null; }
+  if (kind==='statue'){ bx(tp,st,0.3,0.05,0.3,0,0.025,0); keeper(grp(tp,0,0.05,0),0.44,look); return null; }
+  const cup = lathe(tp,st,[[0.001,0],[0.15,0],[0.17,0.05],[0.15,0.11],[0.12,0.11],[0.11,0.05],[0.001,0.05]],0,0,0,16);
+  to(tp,br,0.145,0.014,0,0.11,0,Math.PI/2,0,0,TAU,20); cy(tp,darkM(),0.11,0.11,0.01,0,0.055,0,14);
+  if (kind==='source'){ const cm = crystal(), sh = grp(tp,0,0.06,0); oc(sh,cm,0.09,0,0.2,0,0.8,2.1,0.8); oc(sh,cm,0.05,0.06,0.1,0.03,0.8,1.6,0.8); oc(sh,cm,0.045,-0.05,0.09,-0.04,0.8,1.5,0.8);
+    const halo = sp(tp,GLOW('#B58CFF',0.18),0.22,0,0.26,0,1,1.3,1,12); return {sh, halo, cm}; }
+  return null; }
+
+BLOCKS.push({ id:'plinth', n:1, name:'Turning Plinth', where:'Reliquary, Shard Circle, Tomb, Ossuary', tag:'every', L:13, pal:0,
+  lede:'A carved plinth whose top a player turns by hand, in eight steps. Its top is a mirror (the light of the shard), a keeper statue (the keepers\' statues, the warden\'s game), an empty socket, or the shard\'s fixed holder that the light starts from.',
+  stand:[['plinth','plinth'],['mirror','mirror']],
+  does:['A hand on the top asks the puzzle\'s rule to turn it; the rule says how far (a quarter for mirrors and statues) or not at all (the shard\'s fixed plinth).','The top turns in half a second. A second hand while it turns is ignored.','Eight steps, so the same block serves the quarter-turn puzzles now and any eighth-turn puzzle later.','The glyph at the front lights teal with each step; gold when the puzzle is solved.','For mirrors, the rule traces the shard\'s light from plinth to plinth and draws the beam; the lens is a wall Marked Tile.','Cannot be broken by a survival player, drops nothing, cannot be moved.'],
+  nums:[['Steps','8, each an eighth of a turn'],['A hand turns','a quarter (two steps) in these puzzles'],['A turn takes','0.5 s'],['Light','step glyph 4, solved 7; the shard\'s plinth 7 (its Totem Shard)'],['Beam drawn','up to 24 blocks, eight mirrors']],
+  beats:[[0,'Mirror plinths before the boss room. The shard on its fixed plinth shines, but the first mirror throws the light out of the room.'],[2.6,'A hand turns the first mirror a quarter. The light runs to the back row and on...'],[3.4,'...until the far mirror throws it out again.'],[6.4,'A hand turns the far mirror...'],[7.0,'...and the lens in the wall takes the light: solved. The Legendary chest opens for everyone until the boss returns.'],[11.0,'At the boss\'s return the mirrors turn to a new rolled start.']],
+  beatsBlock:[[0,'The four tops: a mirror, a keeper statue, an empty socket and the shard\'s fixed holder. Each hand turns a top one step of eight here (example: a step every 1.5 s); the glyph facing the bronze index lights.']],
+  hint:'TRY IT: click a mirror plinth (in the view or the plan) to turn it a quarter. Lead the light to the lens.',
+  P:PLP,
+  script:[[2.6,1],[6.4,3],[11.0,'roll']],
+  corr:{ skip:['2,0,-2'], lanterns:[-5,5] },
+  init(){ this.spots.corr = PLC.map((c,i) => ['plinth',c.x,0,c.z,0,{i, top:c.top, pick:i}, i===0?'Shard (fixed plinth)':i===1?'1st turn':i===3?'2nd turn':null, i===0?'s':'e', 1.35]);
+    this.spots.corr.push(['lens',LENS_X,0,-2,-Math.PI/2,{},'Lens (wall Marked Tile)','p',1.5]);
+    this.spots.block = ['mirror','statue','socket','source'].map((k,i) => ['plinth',-2.4+i*1.6,0,0,0,{i, top:k, box:[1,1,1]}]); },
+  spots:{corr:[], block:[]},
+  cam:{ corr:{yaw:0.38,pitch:0.62,dist:12,tgt:[0,0.6,0]}, block:{yaw:0.5,pitch:0.35,dist:8.6,tgt:[0,0.6,0]} },
+  player:{},
+  keys:[[0,-6.5,0],[2.0,-2,0],[3.0,-2,0],[3.6,-1,0],[4.2,0,-1],[4.8,1,-1],[5.4,2,0],[6.8,2,0],[7.6,2,1],[8.8,5.5,0.6],[13,5.5,0.6]],
+  bench(t){ const pl = [0,1,2,3].map(i => { if (i===3) return {a:0, moving:false}; const per = 1.5, off = i*0.5, k = Math.floor((t+off)/per), u = sm((t+off)-k*per, 0, TURN_S);
+      return {a:(k-1+u)*Math.PI/4, moving:u<1 && u>0}; });
+    return {pl, beam:[], gold:0, hit:false}; },
+  extra(ctx){ const r = ctx.root, bp = beamPool(r, 12, 0.03), L = new THREE.PointLight(0xc9a6ff, 0.9, 6, 2), LL = new THREE.PointLight(0xffd23a, 0, 5, 2);
+    L.position.set(ctx.mode==='block' ? 2.4 : -3, 1.1, ctx.mode==='block' ? 0 : 1); r.add(L); LL.position.set(LENS_X,0.9,-1.2); r.add(LL);
+    return (ev,t) => { L.intensity = 0.8 + 0.15*Math.sin(t*1.3);
+      const pts = (ev.beam||[]).map(([x,z],i) => [x, BEAM_Y, z]); if (pts.length) pts[0] = [-3, BEAM_Y, 1];
+      bp.set(pts, 1); CT = CT || new THREE.Color(); bp.core.color.set(ev.gold>0.5 ? '#ffe9a0' : '#7ff0d8'); bp.halo.color.set(ev.gold>0.5 ? '#FFD23A' : '#19D3B0');
+      LL.intensity = ev.hit ? 0.6 + 0.8*ev.gold : 0; }; },
+  looks:{
+    A:{ name:'Drum plinth', idea:'A bevelled square foot, worn at the corners like the Marked Tile\'s flagstone, under a fluted stone drum with two dark bands. The top is a stone disc in a bronze rim, eight glyphs round its edge; the glyph that faces the bronze index tooth lights as it turns.',
+      parts:[['Foot, drum, bands, flutes, index tooth','model'],['Turning disc, rim, eight step glyphs','renderer','drawn at the turn\'s angle, so its eighths need no baked models'],['The step glyph\'s light','renderer','teal by step, gold when solved'],['Mirror in a bronze yoke / keeper / socket / shard','renderer','one top per block state'],['The beam from the shard','renderer','the shard plinth\'s renderer, along the path the rule sends'],['How far a hand turns it, the light\'s path','rule','the puzzle\'s rule']],
+      units:{
+        plinth(g,o){ const st = pStone(), dk = pDark(), br = bronze(), gr = cutM();
+          bx(g,st,0.96,0.12,0.96,0,0.06,0); bx(g,st,0.88,0.05,0.88,0,0.145,0); worn(g,dk,0.44,0.15);
+          for (const s of [-1,1]){ bx(g,gr,0.78,0.01,0.02,0,0.171,s*0.39); bx(g,gr,0.02,0.01,0.78,s*0.39,0.171,0); }
+          cy(g,st,0.33,0.35,0.3,0,0.32,0,24); for (const y of [0.2,0.44]) to(g,dk,0.345,0.016,0,y,0,Math.PI/2,0,0,TAU,32);
+          for (let k=0;k<12;k++){ const a = k/12*TAU; bx(g,dk,0.025,0.16,0.02,Math.sin(a)*0.338,0.32,Math.cos(a)*0.338,0,a,0); }
+          bx(g,br,0.05,0.07,0.04,0,0.5,0.4); co(g,br,0.03,0.05,0,0.56,0.4,4);
+          const top = grp(g,0,0.48,0); cy(top,st,0.39,0.4,0.07,0,0.035,0,32); to(top,br,0.395,0.02,0,0.065,0,Math.PI/2,0,0,TAU,40);
+          const marks = stepMarks(top,8,0.31,0.072,false), tp = grp(top,0,0.075,0), src = plinthTop(tp,o.top,'A');
+          if (o.top==='mirror' && o.pick!=null) hitBox(g,0.9,1,0.9);
+          return (ev,t) => { const p = ev.pl && ev.pl[o.i]; if (!p) return; top.rotation.y = o.top==='source' ? 0 : -p.a; lightMarks(marks,p,ev,o.top==='source');
+            if (src){ src.sh.rotation.y = t*0.3; src.halo.material.opacity = 0.14+0.05*Math.sin(t*2); } }; },
+        lens(g,o){ const L = markedTile(g,'side',4); return (ev,t) => L(ev.gold>0.5 ? 'solved' : ev.hit ? 'lit' : 'dim', ev.gold>0.5 ? 1 : 0.8); } } },
+    B:{ name:'Octagon stair', idea:'Two octagonal steps under an eight-sided turning drum. Each of the drum\'s eight faces carries a glyph in a sunk panel; the face toward the front lights as it comes round, so the step can be read from across the room. The mirror is a square glass in a stone frame.',
+      parts:[['Octagonal steps','model'],['Turning drum, eight glyph panels, cap','renderer','drawn at the turn\'s angle'],['The front face\'s glyph light','renderer','teal by step, gold when solved'],['Framed mirror / keeper with crown and staff / socket / shard','renderer','one top per block state'],['The beam','renderer'],['How far a hand turns it, the light\'s path','rule']],
+      units:{
+        plinth(g,o){ const st = pStone(), dk = pDark(), br = bronze();
+          cy(g,st,0.47,0.48,0.1,0,0.05,0,8,0,Math.PI/8,0); cy(g,dk,0.43,0.45,0.05,0,0.125,0,8,0,Math.PI/8,0); cy(g,st,0.38,0.42,0.07,0,0.185,0,8,0,Math.PI/8,0);
+          for (let k=0;k<8;k++){ const a = k/8*TAU; sp(g,br,0.022,Math.sin(a+Math.PI/8)*0.44,0.11,Math.cos(a+Math.PI/8)*0.44,1,1,1,6); }
+          const top = grp(g,0,0.22,0); cy(top,st,0.33,0.34,0.26,0,0.13,0,8,0,Math.PI/8,0);
+          for (let k=0;k<8;k++){ const a = k/8*TAU; bx(top,dk,0.15,0.17,0.012,Math.sin(a)*0.302,0.13,Math.cos(a)*0.302,0,a,0); }
+          const marks = []; for (let k=0;k<8;k++){ const a = k/8*TAU, m = lightM(); marks.push({m,a}); const gg = grp(top,Math.sin(a)*0.31,0.13,Math.cos(a)*0.31,0,a,0); glyph(gg,m,GLYPHS[k],0.12,0.018,0,0,0,true); }
+          cy(top,dk,0.35,0.35,0.03,0,0.275,0,8,0,Math.PI/8,0); cy(top,st,0.3,0.34,0.05,0,0.315,0,8,0,Math.PI/8,0);
+          const tp = grp(top,0,0.34,0), src = plinthTop(tp,o.top,'B');
+          if (o.top==='mirror' && o.pick!=null) hitBox(g,0.9,1,0.9);
+          return (ev,t) => { const p = ev.pl && ev.pl[o.i]; if (!p) return; top.rotation.y = o.top==='source' ? 0 : -p.a; lightMarks(marks,p,ev,o.top==='source');
+            if (src){ src.sh.rotation.y = t*0.3; src.halo.material.opacity = 0.14+0.05*Math.sin(t*2); } }; },
+        lens(g,o){ const L = markedTile(g,'side',4); return (ev,t) => L(ev.gold>0.5 ? 'solved' : ev.hit ? 'lit' : 'dim', ev.gold>0.5 ? 1 : 0.8); } } },
+    C:{ name:'Capstan', idea:'A square pedestal with sunk panels and a cornice, a bronze collar, and a turning hub with four bronze spokes, as if pushed round like a capstan. Eight gems in the cornice count the steps: the one under the first spoke lights. The mirror is a round glass on a bronze fork.',
+      parts:[['Pedestal, panels, cornice, collar','model'],['Eight step gems in the cornice','model','emissive layer by block state (the step)'],['Hub, four spokes and knobs','renderer','drawn at the turn\'s angle'],['Round mirror on a fork / dark keeper / socket / shard','renderer','one top per block state'],['The beam','renderer'],['How far a hand turns it, the light\'s path','rule']],
+      units:{
+        plinth(g,o){ const st = pStone(), dk = pDark(), br = bronze();
+          bx(g,st,0.8,0.42,0.8,0,0.21,0); bx(g,st,0.9,0.06,0.9,0,0.03,0);
+          for (let k=0;k<4;k++){ const a = k/4*TAU; bx(g,dk,0.5,0.24,0.02,Math.sin(a)*0.401,0.23,Math.cos(a)*0.401,0,a,0); bx(g,pAcc(),0.36,0.12,0.02,Math.sin(a)*0.405,0.23,Math.cos(a)*0.405,0,a,0); }
+          bx(g,st,0.92,0.06,0.92,0,0.45,0); worn(g,dk,0.45,0.47,0.08);
+          const gems = []; for (let k=0;k<8;k++){ const a = k/8*TAU, m = lightM(); gems.push({m,a}); oc(g,m,0.03,Math.sin(a)*0.38,0.49,Math.cos(a)*0.38,1,0.6,1); }
+          to(g,br,0.22,0.03,0,0.5,0,Math.PI/2,0,0,TAU,28);
+          const top = grp(g,0,0.49,0); cy(top,st,0.19,0.21,0.1,0,0.05,0,20); cy(top,br,0.2,0.2,0.02,0,0.1,0,20);
+          for (let k=0;k<4;k++){ const a = k/4*TAU, sg = grp(top,0,0.06,0,0,a,0); bx(sg,br,0.04,0.04,0.25,0,0,0.33); sp(sg,br,0.045,0,0,0.45,1,1,1,8); }
+          const tp = grp(top,0,0.11,0), src = plinthTop(tp,o.top,'C');
+          if (o.top==='mirror' && o.pick!=null) hitBox(g,0.9,1,0.9);
+          return (ev,t) => { const p = ev.pl && ev.pl[o.i]; if (!p) return; top.rotation.y = o.top==='source' ? 0 : -p.a;
+            const n = Math.round(p.a/(Math.PI/4)); gems.forEach((q,k) => setL(q.m, o.top==='source' ? 'seal' : ev.gold>0.5 ? 'solved' : 'lit', (((-n)%8)+8)%8===k ? (p.moving?0.4:1) : 0));
+            if (src){ src.sh.rotation.y = t*0.3; src.halo.material.opacity = 0.14+0.05*Math.sin(t*2); } }; },
+        lens(g,o){ const L = markedTile(g,'side',4); return (ev,t) => L(ev.gold>0.5 ? 'solved' : ev.hit ? 'lit' : 'dim', ev.gold>0.5 ? 1 : 0.8); } } }
+  }
+});
+
+/* ======================= 2. Puzzle Lever ======================= */
+/* the pouring channels: a crucible pours down a tree of three sluice levers on the back wall into four floor moulds (Marked Tiles) */
+const LVC = [ {x:0,y:2}, {x:-2,y:1}, {x:2,y:1} ];
+const MOULD_X = [-3,-1,1,3], LV_START = [0,2,2], LV_TARGET = [0,2], THROW_S = 0.3, POUR_S = 0.8;
+const POS_NAME = ['left','both','right'];
+/* which moulds fill, and which channel runs, for lever positions p: kids of lever 0 are levers 1 and 2; of lever 1 moulds 0 and 1; of lever 2 moulds 2 and 3 */
+function lvFlow(p){ const runs = new Set(), moulds = new Set();
+  const go = (k) => { const L = p[k] !== 2, R = p[k] !== 0;
+    if (k===0){ if (L){ runs.add('0L'); go(1); } if (R){ runs.add('0R'); go(2); } }
+    else { const b = k===1 ? 0 : 2; if (L){ runs.add(k+'L'); moulds.add(b); } if (R){ runs.add(k+'R'); moulds.add(b+1); } } };
+  go(0); return {runs, moulds}; }
+const LVP = {
+  init(){ return { lv:LV_START.map(p => ({p, pp:p, at:-9, dir:p===0?1:-1})), pulls:0, say:'Set the three sluices so the gold fills exactly the moulds cut in the gate.', tone:'' }; },
+  where(pk){ const c = LVC[pk]; return c ? [c.x,-1] : null; },
+  solved(S){ const f = lvFlow(S.lv.map(l => l.p)).moulds; return f.size===LV_TARGET.length && LV_TARGET.every(m => f.has(m)); },
+  act(S, pk, t){
+    if (pk==='roll'){ S.lv.forEach((l,i) => { l.pp = l.p; l.p = LV_START[i]; l.at = t; l.dir = l.p===0?1:-1; }); S.say = 'The boss returns: the sluices swing back to a new rolled start.'; S.tone = ''; return; }
+    const l = S.lv[pk]; if (!l) return;
+    if (this.solved(S) && t >= Math.max(...S.lv.map(q => q.at))+THROW_S){ S.say = 'The moulds are full: the seal stays broken until the keeper returns.'; S.tone = 'ok'; return; }
+    if (t < l.at+THROW_S) return;
+    if (l.p===0) l.dir = 1; else if (l.p===2) l.dir = -1;
+    l.pp = l.p; l.p += l.dir; l.at = t; S.pulls++; S.say = 'The sluice swings to ' + POS_NAME[l.p] + '.'; S.tone = ''; },
+  ev(S, t){ const p = S.lv.map(l => l.p), last = Math.max(...S.lv.map(l => l.at)), settle = last+THROW_S, f = lvFlow(p);
+    const fill = sm(t, settle, settle+POUR_S), ok = f.moulds.size===LV_TARGET.length && LV_TARGET.every(m => f.moulds.has(m));
+    const solvedAt = ok ? settle+POUR_S : null, gold = solvedAt==null ? 0 : sm(t, solvedAt, solvedAt+0.4);
+    return { lv:S.lv.map(l => ({ang:lerp(l.pp,l.p,sm(t,l.at,l.at+THROW_S))-1, p:l.p, moving:t<l.at+THROW_S, ways:3})), runs:f.runs, moulds:f.moulds, fill, gold,
+      say: gold>0 ? 'The gold fills exactly the moulds in the gate: solved. The Legendary chest opens for everyone until the boss returns.' : S.say, tone: gold>0 ? 'ok' : S.tone, pulls:S.pulls }; },
+  draw2d(c, S, ev){ ptxt(c,'PLAN: THE POURING CHANNELS',6,5,'#9AA3B5');
+    const N = [[120,40],[70,66],[170,66]], Mx = [45,95,145,195], My = 98, run = '#ffb340', off = '#2A2F3A', on = ev.fill > 0.5;
+    prect(c,113,18,14,8,'#6e4a22'); prect(c,115,19,10,3,'#ffb340'); pline(c,[[120,26],[120,33]], run, 2);
+    const seg = (id, a, b) => pline(c,[a,b], on && ev.runs.has(id) ? run : off, 2);
+    seg('0L',[120,46],[70,60]); seg('0R',[120,46],[170,60]); seg('1L',[70,72],[45,My]); seg('1R',[70,72],[95,My]); seg('2L',[170,72],[145,My]); seg('2R',[170,72],[195,My]);
+    N.forEach(([x,y],i) => { const l = ev.lv[i]; prect(c,x-9,y-7,18,14,'#3a3d46'); pframe(c,x-9,y-7,18,14,'#9AA3B5'); const a = l.ang*0.6;
+      pline(c,[[x,y+4],[x+Math.sin(a)*9,y+4-Math.cos(a)*9]],'#d4ab2c',2); ptxt(c,['L','B','R'][l.p],x+12,y-4,'#7ff0d8'); });
+    Mx.forEach((x,m) => { const full = on && ev.moulds.has(m); prect(c,x-7,My,14,8, ev.gold>0.5 ? '#FFD23A' : full ? '#ffb340' : '#151a22'); pframe(c,x-7,My,14,8,'#59606c'); });
+    ptxt(c,'GATE',206,8,'#9AA3B5'); [0,1,2,3].forEach(m => { const t = LV_TARGET.includes(m); prect(c,200+m*9,18,7,7, t ? '#FFD23A' : '#151a22'); pframe(c,200+m*9,18,7,7,'#59606c'); });
+    ptxt(c,'PULLS '+ev.pulls,6,20,'#59606c'); },
+  hit2d(S, x, y){ const N = [[120,40],[70,66],[170,66]]; let best = null, bd = 14; N.forEach(([nx,ny],i) => { const d = Math.hypot(x-nx,y-ny); if (d < bd){ bd = d; best = i; } }); return best; }
+};
+/* the lever's frame: the plate in the frame's XZ plane, out along +Y; a floor lever as it is, a wall lever stood on the cell's back face */
+function leverFrame(g,face){ return face==='wall' ? grp(g,0,0.5,-0.5,Math.PI/2,0,0) : grp(g,0,0,0); }
+function leverPips(m3, v, ev){ m3.forEach((m,k) => { if (!m) return; setL(m, ev.gold>0.5 ? 'solved' : 'lit', v.p===k ? (v.moving?0.35:1) : 0); }); }
+
+BLOCKS.push({ id:'lever', n:2, name:'Puzzle Lever', where:'Shard Circle, Carvers\' Deep, Kiln', tag:'every', L:15, pal:1,
+  lede:'A carved lever a player throws by hand, on a floor or a wall: three notches (left, both, right) for the Kiln\'s sluices, two for the rail yard\'s switches, or a pull that springs back for the turning rings. Three pips show where it stands.',
+  stand:[['lev','lever']],
+  does:['A hand moves it one notch. A three-way lever goes left, both, right, then back the way it came; a two-way lever goes between left and right; a pull lever springs back after 0.6 s.','The pips under the handle show its notch: teal, gold once the puzzle is solved.','It tells the puzzle\'s rule its new notch; the rule reads all the levers together (the gold\'s path, the switches\' set, a ring\'s turn).','No redstone: it gives no signal and nothing else moves it.','Cannot be broken by a survival player, drops nothing, cannot be moved.'],
+  nums:[['Notches','2 or 3; or a pull that springs back'],['A throw takes','0.3 s; a pull springs back after 0.6 s'],['Light','pip 4, solved 7'],['Redstone','none'],['Here (example)','three sluices, four moulds; the gate wants the 1st and 3rd']],
+  beats:[[0,'The Kiln\'s pouring channels: a crucible over three sluice levers on the wall, four moulds in the floor. The gate wants the 1st and 3rd moulds filled.'],[2.6,'A pull sets the top sluice to both: the gold runs down both sides.'],[4.4,'The left sluice from right to both: too many moulds fill...'],[5.8,'...one more notch: left.'],[7.6,'The right sluice from right to both...'],[9.0,'...and on to left. The gold fills exactly the 1st and 3rd moulds: solved.'],[13.0,'At the boss\'s return the sluices swing back to a new rolled start.']],
+  beatsBlock:[[0,'Four levers: a three-way floor lever (left, both, right), a two-way floor lever, a three-way wall lever and a wall pull that springs back. Each throw takes 0.3 s (example).']],
+  hint:'TRY IT: click a sluice lever to move it one notch. Fill exactly the moulds marked in the gate.',
+  P:LVP,
+  script:[[2.6,0],[4.4,1],[5.8,1],[7.6,2],[9.0,2],[13.0,'roll']],
+  corr:{ lanterns:[-5,5] },
+  init(){ this.corr.skip = MOULD_X.map(x => `${x},-1,-1`).concat(['5,1,-2']);
+    this.spots.corr = LVC.map((c,i) => ['lever',c.x,c.y,-1,0,{i, face:'wall', pick:i}, ['Top sluice','Left sluice','Right sluice'][i],'e',1.2]);
+    MOULD_X.forEach((x,m) => this.spots.corr.push(['mould',x,-1,-1,0,{m}, m===0?'Moulds (floor Marked Tiles)':null,'e',1.5]));
+    this.spots.corr.push(['channels',0,0,0,0,{}]); this.spots.corr.push(['gate',5,1,-2,-Math.PI/2,{},'Gate: the moulds it wants','p',1.5]);
+    this.spots.block = [['lever',-2.4,0,0.5,0,{i:0, face:'floor', box:[1,1,1]}],['lever',-0.8,0,0.5,0,{i:1, face:'floor', ways:2, box:[1,1,1]}],['backing',0.8,0,0,0,{}],['lever',0.8,0,0,0,{i:2, face:'wall', box:[1,1,1]}],['backing',2.4,0,0,0,{}],['lever',2.4,0,0,0,{i:3, face:'wall', ways:1, box:[1,1,1]}]]; },
+  spots:{corr:[], block:[]},
+  cam:{ corr:{yaw:0.25,pitch:0.3,dist:12.5,tgt:[0,1.4,-0.5]}, block:{yaw:0.45,pitch:0.32,dist:8.8,tgt:[0,0.6,-0.2]} },
+  player:{},
+  keys:[[0,-6.5,0.3],[2.2,0,0.3],[3.0,0,0.3],[3.8,-2,0.3],[6.2,-2,0.3],[7.2,2,0.3],[9.6,2,0.3],[11.0,4.5,0.6],[15,4.5,0.6]],
+  bench(t){ const three = k => { const s = [0,1,2,1][k%4], ps = [1,0,1,2][k%4]; return [ps,s]; };
+    const lv = [0,1,2,3].map(i => { const per = 1.6, off = i*0.4, k = Math.floor((t+off)/per), u = sm((t+off)-k*per,0,THROW_S);
+      if (i===1){ const s = k%2 ? 2 : 0, ps = k%2 ? 0 : 2; return {ang:lerp(ps,s,u)-1, p:s, moving:u<1, ways:2}; }
+      if (i===3){ const q = (t+off)-k*per, v = sm(q,0,THROW_S)*(1-sm(q,0.6+THROW_S,0.6+2*THROW_S)); return {ang:v*2-1, p:v>0.5?2:0, moving:v>0.02&&v<0.98, ways:1}; }
+      const [ps,s] = three(k); return {ang:lerp(ps,s,u)-1, p:s, moving:u<1, ways:3}; });
+    return {lv, runs:new Set(), moulds:new Set(), fill:0, gold:0}; },
+  extra(ctx){ return null; },
+  looks:{
+    A:{ name:'Socket lever', idea:'A bevelled stone plate, worn like the Marked Tile\'s flagstone, with a slot cut across it. A bronze haft rises from the slot to a carved stone knob; three pips in carved cups under the slot show its notch.',
+      parts:[['Plate, slot, worn corners, pip cups','model'],['Bronze haft and stone knob','renderer','swung through the throw (0.3 s)'],['Pips lit by notch','model','emissive layer by block state'],['What the notches do','rule','the puzzle\'s rule']],
+      units:{
+        lever(g,o){ const lf = leverFrame(g,o.face), st = pStone(), dk = pDark(), br = bronze(), gr = cutM();
+          bx(lf,st,0.8,0.14,0.8,0,0.07,0); bx(lf,st,0.72,0.04,0.72,0,0.16,0); worn(lf,dk,0.38,0.17,0.08);
+          bx(lf,gr,0.58,0.012,0.07,0,0.181,-0.04); for (const s of [-1,1]) bx(lf,br,0.6,0.02,0.02,0,0.185,-0.04+s*0.05);
+          const arm = grp(lf,0,0.06,-0.04); bx(arm,br,0.055,0.62,0.055,0,0.31,0); to(arm,br,0.045,0.014,0,0.48,0,Math.PI/2,0,0,TAU,14); sp(arm,pAcc(),0.085,0,0.66,0,1,1.15,1,12); to(arm,br,0.06,0.012,0,0.6,0,Math.PI/2,0,0,TAU,14);
+          const pips = [-0.22,0,0.22].map((x,k) => { if (o.ways===2 && k===1) return null; if (o.ways===1 && k!==2) return null; cy(lf,gr,0.045,0.045,0.01,x,0.181,0.24,12); const m = lightM(); sp(lf,m,0.03,x,0.185,0.24,1,0.6,1,10); return m; });
+          if (o.pick!=null) hitBox(lf,0.8,0.9,0.8);
+          return (ev,t) => { const v = ev.lv && ev.lv[o.i]; if (!v) return; arm.rotation.z = -v.ang*0.6; leverPips(pips,v,ev); }; } } },
+    B:{ name:'Counterweight lever', idea:'A long bronze arm between two bronze cheeks on a stone block, a dark wooden grip on top and a carved stone counterweight below the pivot that swings the other way. A bronze quadrant behind the arm has a notch for each position, its gem lit where the arm rests.',
+      parts:[['Stone block, bronze cheeks, quadrant','model'],['Arm, grip and counterweight','renderer','swung through the throw'],['Notch gems lit','model','emissive layer by block state'],['What the notches do','rule']],
+      units:{
+        lever(g,o){ const lf = leverFrame(g,o.face), st = pStone(), dk = pDark(), br = bronze();
+          bx(lf,st,0.66,0.26,0.46,0,0.13,0); bx(lf,dk,0.7,0.04,0.5,0,0.02,0); worn(lf,dk,0.3,0.27,0.07);
+          for (const s of [-1,1]){ bx(lf,br,0.34,0.34,0.035,0,0.42,s*0.11); sp(lf,br,0.03,0,0.52,s*0.135,1,1,1,8); }
+          const q = to(lf,dBronze(),0.36,0.022,0,0.52,-0.06,0,0,Math.PI/2-0.75,1.5,20);
+          const pips = [-1,0,1].map((s,k) => { if (o.ways===2 && k===1) return null; if (o.ways===1 && k!==2) return null; const m = lightM(), a = -s*0.6; oc(lf,m,0.035,-Math.sin(a)*0.36,0.52+Math.cos(a)*0.36,-0.06,1,1,0.7); return m; });
+          const arm = grp(lf,0,0.52,0); bx(arm,br,0.06,0.62,0.06,0,0.16,0); cy(arm,woodM(),0.045,0.05,0.16,0,0.52,0,10); sp(arm,br,0.05,0,0.61,0,1,0.7,1,8);
+          bx(arm,st,0.16,0.14,0.15,0,-0.18,0); bx(arm,dk,0.17,0.03,0.16,0,-0.13,0);
+          if (o.pick!=null) hitBox(lf,0.8,1,0.6);
+          return (ev,t) => { const v = ev.lv && ev.lv[o.i]; if (!v) return; arm.rotation.z = -v.ang*0.6; leverPips(pips,v,ev); }; } } },
+    C:{ name:'Twist key', idea:'A round stone dial set in a square plate with bronze corner studs. A bronze thumb-turn across the dial twists to its notches rather than throwing; arrow gems round the dial\'s edge light where the pointer stands.',
+      parts:[['Plate, dial, studs, rim','model'],['Bronze thumb-turn and pointer','renderer','twisted through the throw'],['Arrow gems lit','model','emissive layer by block state'],['What the notches do','rule']],
+      units:{
+        lever(g,o){ const lf = leverFrame(g,o.face), st = pStone(), dk = pDark(), br = bronze();
+          bx(lf,st,0.84,0.12,0.84,0,0.06,0); worn(lf,dk,0.4,0.12,0.08); for (const [a,b] of [[1,1],[-1,1],[1,-1],[-1,-1]]) sp(lf,br,0.035,a*0.34,0.13,b*0.34,1,0.6,1,8);
+          cy(lf,pAcc(),0.34,0.35,0.08,0,0.16,0,32); to(lf,br,0.345,0.018,0,0.2,0,Math.PI/2,0,0,TAU,40);
+          for (let k=0;k<12;k++){ const a = k/12*TAU; bx(lf,dk,0.02,0.01,0.06,Math.sin(a)*0.29,0.201,Math.cos(a)*0.29,0,a,0); }
+          const pips = [-1,0,1].map((s,k) => { if (o.ways===2 && k===1) return null; if (o.ways===1 && k!==2) return null; const m = lightM(), a = s*Math.PI/4, gg = grp(lf,Math.sin(a)*0.27,0.205,Math.cos(a)*0.27,0,a,0); co(gg,m,0.04,0.08,0,0,0,3,Math.PI/2,0,0); return m; });
+          const key = grp(lf,0,0.2,0); cy(key,br,0.09,0.1,0.04,0,0.02,0,16); bx(key,br,0.06,0.16,0.46,0,0.1,0); sp(key,br,0.04,0,0.18,0.2,1,1,1,8); co(key,goldM(),0.04,0.08,0,0.04,0.2,4,Math.PI/2,0,0);
+          if (o.pick!=null) hitBox(lf,0.84,0.5,0.84);
+          return (ev,t) => { const v = ev.lv && ev.lv[o.i]; if (!v) return; key.rotation.y = v.ang*Math.PI/4; leverPips(pips,v,ev); }; } } }
+  }
+});
+/* the pieces round the levers, the same in every look: the moulds, the channels, the crucible, the gate, a backing block on the bench */
+for (const lk of ['A','B','C']){ const u = BLOCKS[BLOCKS.length-1].looks[lk].units;
+  u.mould = (g,o) => { const L = markedTile(g,'up',[1,3,5,7][o.m]); return (ev,t) => { const full = ev.fill>0.5 && ev.moulds && ev.moulds.has(o.m); L(ev.gold>0.5 ? 'solved' : full ? 'lit' : 'dim', full ? ev.fill : 1); }; };
+  u.gate = (g,o) => { const L = markedTile(g,'side',6), fg = grp(g,0,0,0); const marks = [0,1,2,3].map(m => { const mm = LV_TARGET.includes(m) ? goldM() : darkM(); bx(fg,mm,0.03,0.12,0.12,0.51,0.82,0.27-m*0.18); return mm; });
+    return (ev,t) => L(ev.gold>0.5 ? 'solved' : 'half', 0.6); };
+  u.backing = (g,o) => { bx(g,M('#ffffff',{map:tex(PAL.wall[0]), r:0.95}),1,1.2,1,0,0.6,-1); return null; };
+  u.channels = (g,o) => { const gild = M('#8f7633',{m:0.5,r:0.5}), molten = GLOW('#ffb340',0), segs = {}, Z = -1.47;
+    const run = (id, a, b) => { const dx = b[0]-a[0], dy = b[1]-a[1], L = Math.hypot(dx,dy), ang = Math.atan2(dy,dx), mx = (a[0]+b[0])/2, my = (a[1]+b[1])/2;
+      bx(g,gild,L+0.1,0.1,0.06,mx,my,Z,0,0,ang); const m = GLOW('#ffb340',0); bx(g,m,L+0.06,0.05,0.02,mx,my,Z+0.035,0,0,ang); (segs[id] = segs[id] || []).push(m); };
+    const C = [0,3.55], P = LVC.map(c => [c.x, c.y+0.5]);
+    run('c',C,[0,P[0][1]+0.35]); run('0L',[P[0][0]-0.3,P[0][1]-0.2],[P[1][0],P[1][1]+0.35]); run('0R',[P[0][0]+0.3,P[0][1]-0.2],[P[2][0],P[2][1]+0.35]);
+    [[1,'1L',MOULD_X[0]],[1,'1R',MOULD_X[1]],[2,'2L',MOULD_X[2]],[2,'2R',MOULD_X[3]]].forEach(([k,id,mx]) => { run(id,[P[k][0]+(id[1]==='L'?-0.3:0.3),P[k][1]-0.2],[mx,0.1]);
+      const fl = GLOW('#ffb340',0); bx(g,gild,0.12,0.06,0.5,mx,0.03,-1.25); bx(g,fl,0.06,0.02,0.46,mx,0.065,-1.25); segs[id].push(fl); });
+    const cr = grp(g,0,3.45,-1.2), br = bronze(); bx(g,ironM(),0.08,0.5,0.08,0,3.6,-1.4); lathe(cr,M('#6e4a22',{m:0.7,r:0.45,ds:true}),[[0.001,-0.2],[0.2,-0.18],[0.28,0],[0.3,0.12],[0.27,0.13]],0,0,0,16);
+    to(cr,br,0.29,0.025,0,0.12,0,Math.PI/2,0,0,TAU,24); const melt = cy(cr,M('#ffb340',{e:1.6,ec:'#ff8a1a'}),0.25,0.25,0.02,0,0.1,0,16); const CL = new THREE.PointLight(0xff9a3a,0.6,5,2); CL.position.set(0,3.2,-0.8); g.add(CL);
+    return (ev,t) => { for (const id in segs){ const on = id==='c' || (ev.runs && ev.runs.has(id)), k = id==='c' ? 1 : on ? (ev.fill||0) : 0; segs[id].forEach(m => { m.color.set(ev.gold>0.5 ? '#FFD23A' : '#ffb340'); m.opacity = 0.9*k*(0.8+0.2*Math.sin(t*6+m.id)); }); }
+      melt.material.emissiveIntensity = 1.4+0.3*Math.sin(t*3); CL.intensity = 0.5+0.15*Math.sin(t*3); }; };
+}
+
+/* ======================= 3. Puzzle Piece ======================= */
+/* the counterweights: five stones on a sill, a pan of four floor Marked Tiles, the weight cut in the gate (a wall Marked Tile) */
+const PW = [1,2,3,5,8], PT = 11, MOVE_S = 0.6, PAN = [[2,-1],[3,-1],[2,0],[3,0]];
+const spotPos = j => j < 5 ? [-4+j, 0.3, -1] : [PAN[j-5][0], 0, PAN[j-5][1]];
+const spot2d = j => j < 5 ? [10+j*24, 44] : [150+((j-5)%2)*24, 34+((j-5)>>1)*24];
+const PIPS = {1:[[0,0]],2:[[-1,1],[1,-1]],3:[[-1,1],[0,0],[1,-1]],4:[[-1,1],[1,1],[-1,-1],[1,-1]],5:[[-1,1],[1,1],[0,0],[-1,-1],[1,-1]],6:[[-1,1],[1,1],[-1,0],[1,0],[-1,-1],[1,-1]],7:[[-1,1],[1,1],[-1,0],[0,0],[1,0],[-1,-1],[1,-1]],8:[[-1,1],[0,1],[1,1],[-1,0],[1,0],[-1,-1],[0,-1],[1,-1]]};
+const CUT_CELLS = [[0,0],[1,0],[2,0],[2,1],[1,1]], MOULD_CELLS = [[0,2],[1,2],[2,2],[3,2],[4,2],[3,1],[4,3],[1,1],[1,3]];
+const PCP = {
+  init(){ return { pc:PW.map((w,k) => ({spot:k, from:k, at:-9})), lift:-1, liftAt:-9, moves:0, say:'Lift stones onto the pan until it holds the weight cut in the gate: 11.', tone:'' }; },
+  where(pk, S){ if (pk[0]==='p'){ const p = spotPos(S.pc[+pk.slice(1)].spot); return [p[0],p[2]]; } if (pk[0]==='s'){ const p = spotPos(+pk.slice(1)); return [p[0],p[2]]; } return null; },
+  sum(S){ return S.pc.reduce((a,p,k) => a + (p.spot>=5 ? PW[k] : 0), 0); },
+  act(S, pk, t){
+    if (pk==='roll'){ S.pc.forEach((p,k) => { if (p.spot!==k){ p.from = p.spot; p.spot = k; p.at = t; } }); S.lift = -1; S.say = 'The boss returns: the stones go back to the sill and the gate\'s weight rolls anew.'; S.tone = ''; return; }
+    const last = Math.max(...S.pc.map(p => p.at));
+    if (this.sum(S)===PT && t >= last+MOVE_S){ S.say = 'The pan holds the gate\'s weight: the seal stays broken until the keeper returns.'; S.tone = 'ok'; return; }
+    if (pk[0]==='p'){ const k = +pk.slice(1), p = S.pc[k]; if (t < p.at+MOVE_S) return;
+      if (S.lift===k){ S.lift = -1; S.say = 'Set back down where it lay.'; S.tone = ''; return; }
+      S.lift = k; S.liftAt = t; S.say = 'The ' + PW[k] + ' stone rises. Click a free spot on the sill or the pan.'; S.tone = ''; return; }
+    if (pk[0]==='s'){ const j = +pk.slice(1);
+      if (S.lift < 0){ S.say = 'Lift a stone first, then click where it goes.'; S.tone = 'bad'; return; }
+      if (S.pc.some(p => p.spot===j)){ S.say = 'That spot is taken.'; S.tone = 'bad'; return; }
+      const p = S.pc[S.lift]; p.from = p.spot; p.spot = j; p.at = t; S.lift = -1; S.moves++;
+      const s = this.sum(S); S.say = s > PT ? 'The pan sinks past the mark: ' + s + ' is too heavy for the gate\'s ' + PT + '.' : 'The pan holds ' + s + ' of ' + PT + '.'; S.tone = s > PT ? 'bad' : ''; } },
+  ev(S, t){ const s = this.sum(S), last = Math.max(...S.pc.map(p => p.at)), solvedAt = s===PT ? last+MOVE_S : null, gold = solvedAt==null ? 0 : sm(t, solvedAt, solvedAt+0.4);
+    const pc = S.pc.map((p,k) => { const a = spotPos(p.from), b = spotPos(p.spot), u = sm(t, p.at, p.at+MOVE_S), lifted = S.lift===k ? sm(t, S.liftAt, S.liftAt+0.2) : 0;
+      return { x:lerp(a[0],b[0],u), y:lerp(a[1]+(u<1?0.3:0),b[1],u) + 0.6*Math.sin(Math.PI*u)*(u<1?1:0), z:lerp(a[2],b[2],u), lift:Math.max(lifted, u<1 ? Math.sin(Math.PI*u) : 0), rot:0, flip:0, moving:u<1 }; });
+    const settled = t >= last+MOVE_S, pan = [5,6,7,8].map(j => S.pc.some(p => p.spot===j && t >= p.at+MOVE_S));
+    return { pc, pan, over:settled && s>PT, sum:s, gold, moves:S.moves, lift:S.lift,
+      say: gold>0 ? 'The pan holds exactly the gate\'s 11: solved. The Legendary chest opens for everyone until the boss returns.' : S.say, tone: gold>0 ? 'ok' : S.tone }; },
+  draw2d(c, S, ev){ ptxt(c,'PLAN: THE COUNTERWEIGHTS',6,5,'#9AA3B5'); ptxt(c,'SILL',10,32,'#59606c'); ptxt(c,'PAN',150,22,'#59606c');
+    for (let j=0;j<9;j++){ const [x,y] = spot2d(j), pan = j>=5; prect(c,x,y,20,20, pan ? (ev.gold>0.5 ? '#5a4c1a' : ev.over && ev.pan[j-5] ? '#5a2620' : ev.pan[j-5] ? '#1d5249' : '#151a22') : '#151a22'); pframe(c,x,y,20,20, pan ? '#3a6f66' : '#2A2F3A'); }
+    S.pc.forEach((p,k) => { const q = ev.pc[k], a = spot2d(p.from), b = spot2d(p.spot); let [x,y] = q.moving ? [lerp(a[0],b[0],0.5),lerp(a[1],b[1],0.5)-8] : b;
+      if (S.lift===k) y -= 5; prect(c,x+2,y+2,16,16,'#8e8a7c'); pframe(c,x+2,y+2,16,16, S.lift===k ? '#19D3B0' : '#3c3f46'); ptxt(c,String(PW[k]),x+7,y+6,'#0F1115'); });
+    ptxt(c,'GATE',206,34,'#9AA3B5'); ptxt(c,String(PT),210,46,'#FFD23A',16);
+    ptxt(c,'ON PAN '+ev.sum,150,86, ev.gold>0.5 ? '#FFD23A' : ev.over ? '#FF6B5C' : '#E6E9F0'); ptxt(c,'MOVES '+ev.moves,10,86,'#59606c');
+    ptxt(c,'CLICK A STONE, THEN A SPOT',10,104,'#59606c'); },
+  hit2d(S, x, y){ for (let k=0;k<S.pc.length;k++){ const [sx,sy] = spot2d(S.pc[k].spot); if (x>=sx && x<sx+20 && y>=sy-6 && y<sy+20) return 'p'+k; }
+    for (let j=0;j<9;j++){ const [sx,sy] = spot2d(j); if (x>=sx && x<sx+20 && y>=sy && y<sy+20) return 's'+j; } return null; }
+};
+/* a piece's model, in look lk; d: {kind, v, cells, gi}. Origin at its base, on its spot */
+function buildPiece(lk, m, d){ const st = pStone(), dk = pDark(), br = bronze(), cm = crystal(), out = {};
+  const cellsOn = (cells, n, pitch, f) => cells.forEach(([c,r]) => f((c-(n-1)/2)*pitch, (r-(n-1)/2)*pitch));
+  if (d.kind==='weight'){ const v = d.v;
+    if (lk==='A'){ const h = 0.16+0.03*v; bx(m,st,0.48,h-0.04,0.48,0,(h-0.04)/2,0); bx(m,st,0.42,0.04,0.42,0,h-0.02,0); worn(m,dk,0.22,h-0.04,0.07);
+      const yc = (h-0.04)/2, dy = Math.min(0.055,(h-0.04)/3.2); for (const [px,py] of PIPS[v]) cy(m,br,0.024,0.024,0.014,px*0.11,yc+py*dy,0.242,10,Math.PI/2,0,0);
+      to(m,br,0.08,0.016,0,h+0.065,0); for (const s of [-1,1]) bx(m,br,0.04,0.04,0.06,s*0.08,h+0.005,0); }
+    else if (lk==='B'){ cy(m,st,0.23,0.24,0.05,0,0.025,0,20); let y = 0.05; for (let i=0;i<v;i++){ cy(m,br,0.2,0.2,0.038,0,y+0.019,0,20); cy(m,dBronze(),0.185,0.185,0.008,0,y+0.04,0,18); y += 0.044; }
+      cy(m,br,0.03,0.03,0.06,0,y+0.03,0,8); to(m,br,0.06,0.014,0,y+0.11,0); }
+    else { const sy = 0.42+0.06*v; sp(m,dk,0.22,0,0.22*sy,0,1,sy,1,16); for (let i=0;i<v;i++){ const a = i/v*TAU; bx(m,cm,0.03,0.07,0.025,Math.sin(a)*0.215,0.22*sy,Math.cos(a)*0.215,0,a,0); } } }
+  else if (d.kind==='shard'){
+    if (lk==='A'){ bx(m,st,0.58,0.06,0.3,0,0.03,0); for (const s of [-1,1]){ bx(m,st,0.58,0.1,0.05,0,0.11,s*0.125); bx(m,st,0.05,0.1,0.3,s*0.265,0.11,0); } bx(m,darkM(),0.48,0.01,0.2,0,0.065,0);
+      oc(m,cm,0.1,0,0.15,0,2.6,0.75,0.75); oc(m,cm,0.05,0.12,0.14,0.04,1.8,0.7,0.7); }
+    else if (lk==='B'){ cy(m,dk,0.2,0.22,0.04,0,0.02,0,16); for (const y of [0.08,0.44]) to(m,br,0.16,0.012,0,y,0,Math.PI/2,0,0,TAU,20);
+      for (let k=0;k<4;k++){ const a = k/4*TAU+0.4; bx(m,br,0.02,0.38,0.02,Math.cos(a)*0.16,0.26,Math.sin(a)*0.16); } to(m,br,0.05,0.012,0,0.52,0); oc(m,cm,0.08,0,0.26,0,0.9,2.2,0.9); }
+    else { to(m,dk,0.14,0.035,0,0.04,0,Math.PI/2,0,0,TAU,20); const bob = grp(m,0,0.26,0); oc(bob,cm,0.09,0,0,0,0.8,2.1,0.8); oc(bob,cm,0.05,0.06,-0.06,0.02,0.8,1.5,0.8); out.bob = bob; } }
+  else if (d.kind==='cut'){
+    if (lk==='A'){ bx(m,dk,0.72,0.06,0.72,0,0.03,0); cellsOn(d.cells,4,0.17,(x,z) => { bx(m,pAcc(),0.16,0.1,0.16,x,0.11,z); bx(m,st,0.14,0.02,0.14,x,0.17,z); }); }
+    else if (lk==='B'){ bx(m,br,0.76,0.04,0.76,0,0.02,0); for (const s of [-1,1]){ bx(m,br,0.76,0.08,0.03,0,0.06,s*0.37); bx(m,br,0.03,0.08,0.76,s*0.37,0.06,0); to(m,br,0.05,0.012,s*0.42,0.07,0,0,Math.PI/2,0); }
+      cellsOn(d.cells,4,0.17,(x,z) => bx(m,st,0.15,0.1,0.15,x,0.09,z)); }
+    else { bx(m,dk,0.72,0.07,0.72,0,0.035,0); cellsOn(d.cells,4,0.17,(x,z) => { bx(m,cm,0.15,0.012,0.15,x,0.071,z); bx(m,darkM(),0.17,0.008,0.17,x,0.068,z); }); } }
+  else if (d.kind==='cast'){ const gm = lk==='B' ? goldM() : lk==='C' ? cm : lightM(); out.gm = lk==='A' ? gm : null;
+    if (lk==='A'){ bx(m,br,0.5,0.1,0.3,0,0.05,0); bx(m,br,0.42,0.05,0.24,0,0.125,0); flatGlyph(m,cutM(),GLYPHS[d.gi],0.2,0.04,0.01,0.151); flatGlyph(m,gm,GLYPHS[d.gi],0.2,0.022,0.012,0.153); }
+    else if (lk==='B'){ bx(m,dBronze(),0.5,0.12,0.3,0,0.06,0); flatGlyph(m,gm,GLYPHS[d.gi],0.2,0.03,0.012,0.121); for (const s of [-1,1]) to(m,br,0.05,0.012,s*0.27,0.08,0,0,Math.PI/2,0); }
+    else { cy(m,dk,0.22,0.23,0.12,0,0.06,0,20); flatGlyph(m,gm,GLYPHS[d.gi],0.22,0.03,0.01,0.121); } }
+  else if (d.kind==='mould'){
+    const holes = (mat, y, h) => cellsOn(d.cells,5,0.13,(x,z) => bx(m,mat,0.105,h,0.105,x,y,z));
+    if (lk==='A'){ for (const s of [-1,1]){ bx(m,br,0.8,0.08,0.06,0,0.04,s*0.37); bx(m,br,0.06,0.08,0.68,s*0.37,0.04,0); } bx(m,st,0.68,0.06,0.68,0,0.03,0); holes(darkM(),0.032,0.064); sp(m,goldM(),0.025,0.3,0.08,0.3,1,0.5,1,8); }
+    else if (lk==='B'){ for (const s of [-1,1]){ bx(m,br,0.84,0.1,0.08,0,0.05,s*0.38); bx(m,br,0.08,0.1,0.68,s*0.38,0.05,0); to(m,br,0.07,0.016,s*0.46,0.06,0,0,Math.PI/2,0); } bx(m,st,0.68,0.06,0.68,0,0.03,0); holes(darkM(),0.032,0.064); }
+    else { bx(m,dk,0.76,0.07,0.76,0,0.035,0); holes(cm,0.036,0.072); } }
+  return out; }
+function pieceUnit(lk){ return (g,o) => { const tg = grp(g,0,0,0), fg = grp(tg,0,0.05,0), mg = grp(fg,0,-0.05,0), out = buildPiece(lk, mg, o);
+  const halo = to(g,GLOW('#19D3B0',0),0.34,0.02,0,0.02,0,Math.PI/2,0,0,TAU,28);
+  if (o.pick!=null) hitBox(g,0.7,0.6,0.7);
+  return (ev,t) => { const q = ev.pc && ev.pc[o.k]; if (!q) return; const lh = q.lift*0.3; g.position.set(q.x, q.y+lh, q.z); halo.position.y = 0.02-lh;
+    halo.material.opacity = 0.6*q.lift; tg.rotation.y = q.rot||0; fg.rotation.x = q.flip||0;
+    if (out.bob) out.bob.position.y = 0.26+0.03*Math.sin(t*2+o.k); if (out.gm) setL(out.gm,'half',0.5); }; }; }
+
+BLOCKS.push({ id:'piece', n:3, name:'Puzzle Piece', where:'Shard Circle, Carvers\' Deep, Kiln, Sanctum', tag:'every', L:15, pal:0,
+  lede:'A small carved object a player moves by hand from spot to spot of its puzzle: a shard (the shadow clock, the scale of shards), a weight (the counterweights), a cut stone (the fitting stones), a cast piece (the quenching order) or a mould plate (the two-part mould). Never an item: it lifts, glows, and is set where the player clicks.',
+  stand:[['cutst','cut stone'],['gild','cast piece']],
+  does:['A hand lifts it: it rises and glows teal. It stays at its spot, lifted, until set or for 10 s.','A hand on a free spot of the same puzzle sets it there; it arcs over in 0.6 s. A taken or blocked spot refuses with a line.','Where the puzzle allows, a hand on a lifted cut stone or mould plate turns it a quarter, and a sneaking hand turns a mould plate over.','It tells the rule where it went; the rule lights the tiles round it (the pan lit, too heavy in red, solved in gold).','Never an item: it cannot be carried, dropped, thrown or taken out of its puzzle. Cannot be broken by a survival player, drops nothing.'],
+  nums:[['Kinds','5: shard, weight, cut stone, cast piece, mould plate'],['A move takes','0.6 s'],['Lifted for','10 s, or until the player is 8 blocks away'],['Lifted at a time','one piece per player; one player per piece'],['Weights','1 to 8 (the page\'s stones: 1, 2, 3, 5, 8)'],['Light','a lifted piece 4']],
+  beats:[[0,'The Carvers\' Deep counterweights: five stones on a sill, a pan of four floor Marked Tiles, and the gate\'s weight: 11.'],[2.4,'A hand lifts the 5 stone; it rises and glows...'],[3.6,'...and is set on the pan.'],[5.8,'The 8 joins it: 13, too heavy. The pan lights red.'],[7.0,'The 5 goes back to the sill...'],[10.2,'...and the 3 takes its place: 11. Solved: the Legendary chest opens for everyone until the boss returns.'],[13.6,'At the boss\'s return the stones go back and the weight rolls anew.']],
+  beatsBlock:[[0,'The five kinds, left to right: a weight (here 5), a shard, a cut stone, a cast piece and a mould plate. Each lifts in turn; the cut stone turns a quarter and the mould plate turns over while lifted.']],
+  hint:'TRY IT: click a stone to lift it, then a free spot on the sill or the pan. Match the gate\'s 11.',
+  P:PCP,
+  script:[[2.4,'p3'],[3.6,'s5'],[4.8,'p4'],[5.8,'s6'],[7.0,'p3'],[8.0,'s3'],[9.0,'p2'],[10.2,'s7'],[13.6,'roll']],
+  corr:{ lanterns:[-5,5] },
+  init(){ this.corr.skip = PAN.map(([x,z]) => `${x},-1,${z}`).concat(['4,1,-2']);
+    this.spots.corr = [0,1,2,3,4].map(j => ['slot',-4+j,0,-1,0,{j, pick:'s'+j}, j===0?'Sill':null,'e',0.9]);
+    PAN.forEach(([x,z],q) => this.spots.corr.push(['pan',x,-1,z,0,{q, pick:'s'+(5+q)}, q===0?'Pan (floor Marked Tiles)':null,'e',1.5]));
+    PW.forEach((w,k) => this.spots.corr.push(['piece',0,0,0,0,{k, kind:'weight', v:w, pick:'p'+k}]));
+    this.spots.corr.push(['gate',4,1,-2,-Math.PI/2,{},'Gate: weight 11','p',1.5]);
+    const kinds = [{kind:'weight',v:5},{kind:'shard'},{kind:'cut',cells:CUT_CELLS},{kind:'cast',gi:2},{kind:'mould',cells:MOULD_CELLS}];
+    this.spots.block = kinds.map((d,i) => ['piece',0,0,0,0,Object.assign({k:i}, d)]); },
+  spots:{corr:[], block:[]},
+  cam:{ corr:{yaw:0.3,pitch:0.55,dist:11.5,tgt:[-0.5,0.4,-0.3]}, block:{yaw:0.4,pitch:0.42,dist:7.6,tgt:[0,0.3,0]} },
+  player:{},
+  keys:[[0,-6.5,0.4],[2.0,-1,0.4],[2.6,-1,0.4],[3.3,1.1,0.7],[3.9,1.1,0.7],[4.4,0,0.4],[5.0,0,0.4],[5.5,1.5,1],[7.3,1.5,1],[7.9,-0.6,0.5],[8.3,-0.6,0.5],[8.8,-1.8,0.5],[9.3,-1.8,0.5],[9.9,1.1,1],[11.4,1.1,1],[12.6,5,0.6],[15,5,0.6]],
+  bench(t){ const pc = [0,1,2,3,4].map(i => { const a = i*2.2+0.3, u = pulse(t,a,a+0.3,a+1.5,a+1.9), turn = sm(t,a+0.4,a+1.0);
+      return { x:-2.6+i*1.3, y:0, z:0, lift:u, rot: i===2 ? turn*Math.PI/2 : 0, flip: i===4 ? turn*Math.PI : 0, moving:false }; });
+    return { pc, pan:[false,false,false,false], over:false, gold:0 }; },
+  extra(ctx){ return null; },
+  looks:{
+    A:{ name:'Carved stone', idea:'Each piece cut from the dungeon\'s own stone and bevelled like the Marked Tile: weights as blocks with bronze pips for their value and a lifting ring; the shard in a carved cradle; cut stones as raised cells on a dark tablet; cast pieces as bronze ingots with a cut glyph; mould plates in bronze frames with their holes cut through.',
+      parts:[['Each kind\'s body (block state kind)','model'],['The weight\'s value, the glyph, the cells and holes','renderer','from the block entity: shapes roll per copy, so they are drawn, not baked'],['Lifting, the arc to the new spot, turning and turning over','renderer','0.2 s lift, 0.6 s arc'],['The teal halo while lifted','renderer'],['Where it may go, what it weighs','rule','the puzzle\'s rule; spots registered with the copy']],
+      units:{ piece:pieceUnit('A') } },
+    B:{ name:'Bronze-cased', idea:'Each piece held in bronze so it reads as something to lift: weights as stacks of bronze discs (one per measure) on a stone foot with a ring; the shard in a bronze cage; cut stones in a bronze tray with handles; cast pieces dark bronze with a gold glyph; mould plates in heavy bronze frames with loop handles.',
+      parts:[['Each kind\'s case and body','model'],['The disc count, the glyph, the cells and holes','renderer','from the block entity'],['Lifting, the arc, turning and turning over','renderer'],['The teal halo while lifted','renderer'],['Where it may go, what it weighs','rule']],
+      units:{ piece:pieceUnit('B') } },
+    C:{ name:'Crystal-seamed', idea:'Dark stone pieces with the Totem\'s crystal showing through: weights as smooth dark pebbles ringed with a glowing notch per measure; the shard floating bare over a dark ring; cut stones with glowing inlaid cells; cast pieces as dark pucks with a glowing glyph; mould plates with glowing holes.',
+      parts:[['Each kind\'s dark stone body','model'],['The glowing notches, cells, holes and glyph','renderer','from the block entity'],['The floating shard\'s bob','renderer'],['Lifting, the arc, turning and turning over','renderer'],['Where it may go, what it weighs','rule']],
+      units:{ piece:pieceUnit('C') } }
+  }
+});
+for (const lk of ['A','B','C']){ const u = BLOCKS[BLOCKS.length-1].looks[lk].units;
+  u.slot = (g,o) => { const st = pStone(), dk = pDark(); bx(g,st,1,0.3,0.9,0,0.15,0.05); bx(g,dk,1,0.03,0.92,0,0.285,0.05); for (const s of [-1,1]){ bx(g,cutM(),0.72,0.01,0.02,0,0.302,0.05+s*0.34); bx(g,cutM(),0.02,0.01,0.7,s*0.36,0.302,0.05); }
+    if (o.pick!=null) hitBox(g,0.9,0.5,0.9,0.5); return null; };
+  u.pan = (g,o) => { const L = markedTile(g,'up',[2,6,3,7][o.q]); if (o.pick!=null) hitBox(g,1,0.4,1,1.2);
+    return (ev,t) => { const on = ev.pan && ev.pan[o.q]; L(ev.gold>0.5 ? 'solved' : on ? (ev.over ? 'wrong' : 'lit') : 'dim', 1); }; };
+  u.gate = (g,o) => { const L = markedTile(g,'side',5);
+    return (ev,t) => L(ev.gold>0.5 ? 'solved' : 'half', 0.5); };
+}
+
+/* ======================= 4. Libation Basin ======================= */
+/* the libation basins: three basins of rolled sizes in the back row, the measure on a wall Marked Tile over the middle one */
+const BC = [8,5,3], BX = [-2,0,2], BGOAL = [1,4], BPOUR_S = 0.9, ROMAN = ['I','II','III'], UNIT = 0.06;
+const BSP = {
+  init(){ return { lv:[BC[0],0,0], prev:[BC[0],0,0], pourAt:-9, pour:null, sel:-1, selAt:-9, pours:0, say:'Choose a basin, then the basin to pour it into. Basin II must hold exactly 4.', tone:'' }; },
+  where(pk){ const i = +String(pk).slice(1); return BX[i]==null ? null : [BX[i],-1]; },
+  done(S, t){ return S.lv[BGOAL[0]]===BGOAL[1] && t >= S.pourAt+BPOUR_S; },
+  act(S, pk, t){
+    if (pk==='roll'){ S.prev = S.lv.slice(); S.lv = [BC[0],0,0]; S.pourAt = t; S.pour = null; S.sel = -1; S.say = 'The boss returns: the basins refill, and their sizes and the measure roll anew.'; S.tone = ''; return; }
+    if (this.done(S,t)){ S.say = 'Basin II holds the measure: the seal stays broken until the keeper returns.'; S.tone = 'ok'; return; }
+    if (t < S.pourAt+BPOUR_S) return;
+    const i = +pk.slice(1);
+    if (S.sel < 0){ if (!S.lv[i]){ S.say = 'Basin ' + ROMAN[i] + ' is empty: choose one with water in it.'; S.tone = 'bad'; return; }
+      S.sel = i; S.selAt = t; S.say = 'Basin ' + ROMAN[i] + ' chosen (' + S.lv[i] + ' of ' + BC[i] + '). Click the basin to pour it into.'; S.tone = ''; return; }
+    if (S.sel===i){ S.sel = -1; S.say = 'Basin ' + ROMAN[i] + ' set down.'; S.tone = ''; return; }
+    const f = S.sel, m = Math.min(S.lv[f], BC[i]-S.lv[i]); S.sel = -1;
+    if (!m){ S.say = 'Basin ' + ROMAN[i] + ' is already full.'; S.tone = 'bad'; return; }
+    S.prev = S.lv.slice(); S.lv[f] -= m; S.lv[i] += m; S.pour = {from:f, to:i, m}; S.pourAt = t; S.pours++;
+    S.say = m + (m===1?' measure pours':' measures pour') + ' from ' + ROMAN[f] + ' into ' + ROMAN[i] + ': ' + S.lv.join(', ') + '.'; S.tone = ''; },
+  ev(S, t){ const u = sm(t, S.pourAt+0.1, S.pourAt+0.8), ok = S.lv[BGOAL[0]]===BGOAL[1], solvedAt = ok ? S.pourAt+BPOUR_S : null, gold = solvedAt==null ? 0 : sm(t, solvedAt, solvedAt+0.4);
+    return { b:S.lv.map((v,i) => ({lv:lerp(S.prev[i], v, u), cap:BC[i], sel:S.sel===i ? sm(t,S.selAt,S.selAt+0.2) : 0})),
+      stream: S.pour && t < S.pourAt+BPOUR_S ? {from:S.pour.from, to:S.pour.to, u:ramp(t,S.pourAt,S.pourAt+BPOUR_S)} : null, gold, pours:S.pours, lvNow:S.lv,
+      say: gold>0 ? 'Basin II holds exactly 4: solved. The Legendary chest opens for everyone until the boss returns.' : S.say, tone: gold>0 ? 'ok' : S.tone }; },
+  draw2d(c, S, ev){ ptxt(c,'PLAN: THE LIBATION BASINS',6,5,'#9AA3B5'); ptxt(c,'II MUST HOLD 4',150,5,'#FFD23A');
+    const X = [40,110,180], B = 104, P = 7;
+    ev.b.forEach((q,i) => { const x = X[i], h = q.cap*P; prect(c,x-2,B-h-2,40,h+4,'#2a2d35'); prect(c,x,B-h,36,h,'#0C0E12');
+      prect(c,x,B-q.lv*P,36,q.lv*P, ev.gold>0.5 && i===BGOAL[0] ? '#c9a52a' : '#2f5fb8');
+      for (let k=1;k<q.cap;k++) prect(c,x,B-k*P,4,1,'#59606c');
+      if (q.sel>0.5) pframe(c,x-3,B-h-3,42,h+6,'#19D3B0');
+      ptxt(c,ROMAN[i],x+14,B+4,'#E6E9F0'); ptxt(c,Math.round(q.lv)+'/'+q.cap,x+8,B-h-14,'#9AA3B5'); });
+    if (ev.stream){ const a = X[ev.stream.from]+18, b = X[ev.stream.to]+18, top = B - 8*P - 12; pline(c,[[a,B-BC[ev.stream.from]*P],[a,top],[b,top],[b,B-BC[ev.stream.to]*P]],'#5a8fe8',2); }
+    ptxt(c,'POURS '+ev.pours,6,20,'#59606c'); },
+  hit2d(S, x, y){ const X = [40,110,180]; for (let i=0;i<3;i++) if (x>=X[i]-4 && x<X[i]+40 && y>=20 && y<118) return 'b'+i; return null; }
+};
+function basinLights(lights, q, ev){ const n = Math.round(q.lv); lights.forEach((m,k) => setL(m, ev.gold>0.5 ? 'solved' : 'lit', k<n ? 0.9 : 0)); }
+function basinWater(wm, ev){ wm.emissive.set(ev.gold>0.5 ? '#9a7a10' : '#2a5bd0'); wm.color.set(ev.gold>0.5 ? '#e0b83a' : '#3f76e4'); }
+
+BLOCKS.push({ id:'basin', n:4, name:'Libation Basin', where:'The Tomb of the Shardwrights', tag:'every', L:17, pal:0,
+  lede:'A stone basin of a rolled size, 3 to 12 measures, that holds and shows its water. A player chooses one basin by hand, then the basin to pour it into; it pours until one is empty or the other full. The measure to reach is cut in a wall Marked Tile.',
+  stand:[['plinth','basin'],['water','water']],
+  does:['Its size (3 to 12) is set by the puzzle and shown by the bowl\'s depth and its count of marks; its level (0 to its size) by the water and the lit marks.','A hand chooses it (its rim glows); a hand on another basin pours into that one until the first is empty or the second full. A hand on the chosen one sets it down.','It tells the rule each pour; the rule checks the basin and measure named on the wall.','A spill lever beside the basins (a Puzzle Lever) sets them back to the start, so a puzzle poured into a corner can be begun again.','Never a source of water: buckets and bottles take nothing from it and cannot fill it. Cannot be broken by a survival player, drops nothing, cannot be moved.'],
+  nums:[['Size','3 to 12 measures'],['A measure','one pixel of depth (a sixteenth of a block, here drawn a little deeper)'],['A pour takes','0.9 s'],['Chosen for','10 s, or until the player is 8 blocks away'],['Light','each lit mark 4, solved 7'],['Here (example)','sizes 8, 5 and 3; basin II must hold 4']],
+  beats:[[0,'The Tomb\'s libation basins: three basins of rolled sizes (here 8, 5 and 3), the first full. The wall names the measure: basin II must hold exactly 4.'],[2.4,'A hand chooses basin I and its rim glows; a hand on II pours until II is full: 3, 5, 0.'],[4.1,'II into III: 3, 2, 3.'],[5.8,'III back into I: 6, 2, 0.'],[7.5,'II into III: 6, 0, 2.'],[9.2,'I into II: 1, 5, 2.'],[10.9,'II into III: 1, 4, 3...'],[12.4,'...basin II holds 4: solved. The Legendary chest opens for everyone until the boss returns.'],[15.0,'At the boss\'s return the basins refill, and their sizes and the measure roll anew.']],
+  beatsBlock:[[0,'Three sizes, left to right: 3, 7 and 12 measures. The bowl is as deep as the basin\'s size and its marks count the measures; the water and the lit marks show the level (example levels).']],
+  hint:'TRY IT: click a basin to choose it, then another to pour into. Basin II must hold exactly 4. RESET refills them.',
+  P:BSP,
+  script:[[2.4,'b0'],[3.0,'b1'],[4.1,'b1'],[4.7,'b2'],[5.8,'b2'],[6.4,'b0'],[7.5,'b1'],[8.1,'b2'],[9.2,'b0'],[9.8,'b1'],[10.9,'b1'],[11.5,'b2'],[15.0,'roll']],
+  corr:{ skip:['0,1,-2'], lanterns:[-5,5] },
+  init(){ this.spots.corr = BX.map((x,i) => ['basin',x,0,-1,0,{i, cap:BC[i], pick:'b'+i}, 'Basin '+ROMAN[i]+' (size '+BC[i]+')','e',1.35]);
+    this.spots.corr.push(['measure',0,1,-2,-Math.PI/2,{},'The measure: II holds 4','p',1.6]);
+    this.spots.block = [3,7,12].map((c,i) => ['basin',-1.6+i*1.6,0,0,0,{i, cap:c, box:[1,1,1]}]); },
+  spots:{corr:[], block:[]},
+  cam:{ corr:{yaw:0.3,pitch:0.5,dist:10.5,tgt:[0,0.8,-0.5]}, block:{yaw:0.35,pitch:0.62,dist:6.4,tgt:[0,0.5,0]} },
+  player:{},
+  keys:[[0,-6.5,0.4],[2.0,0,0.7],[15.4,0,0.7],[16.6,4,0.7],[17,4,0.7]],
+  bench(t){ const caps = [3,7,12]; return { b:caps.map((c,i) => ({lv:Math.round(c*(0.5-0.5*Math.cos(t*0.5+i*1.7))), cap:c, sel:0})), stream:null, gold:0 }; },
+  extra(ctx){ if (ctx.mode==='block') return null; const r = ctx.root, dm = GLOW('#6fa8ff',0.85), drops = [];
+    for (let k=0;k<18;k++) drops.push(sp(r,dm,0.035,0,0,0,1,1.4,1,6));
+    const splash = to(r,GLOW('#9cc4ff',0),0.2,0.015,0,0,0,Math.PI/2,0,0,TAU,20);
+    return (ev,t) => { const s = ev.stream; drops.forEach((d,k) => { if (!s){ d.visible = false; return; } const u = s.u*1.4 - k*0.022; d.visible = u>0 && u<1;
+        if (!d.visible) return; const a = BX[s.from], b = BX[s.to]; d.position.set(lerp(a,b,u)+(a<b?0.3:-0.3)*(1-u), 1.02+0.75*Math.sin(Math.PI*u)-0.1*u, -1+0.02*Math.sin(k)); });
+      splash.visible = !!s && s.u>0.3; if (s){ splash.position.set(BX[s.to],0.99-0.1,-1); splash.scale.setScalar(0.6+0.6*((s.u*3)%1)); splash.material.opacity = 0.5*(1-((s.u*3)%1)); } }; },
+  looks:{
+    A:{ name:'Carved font', idea:'A square font cut from the dungeon\'s stone, worn at the corners, with a pouring lip at the front. Its bowl is as deep as its size, with a cut line inside for each measure, and a row of notches on its face, one per measure, whose gems light up to the water\'s level.',
+      parts:[['Font, rim, lip, worn corners','model','one model per size (block state size, 3 to 12): the bowl\'s depth'],['Measure lines and face notches','model'],['Notch gems lit to the level','model','emissive layer by block state level'],['The water\'s surface rising and falling','renderer','smooth over the pour'],['The pour from basin to basin','fx','water particles in an arc'],['Who pours where, and the measure','rule']],
+      units:{
+        basin(g,o){ const st = pStone(), dk = pDark(), T = 0.94, D = UNIT*o.cap, F = T-D, lights = [];
+          bx(g,st,0.92,F,0.92,0,F/2,0); for (const s of [-1,1]){ bx(g,st,0.92,D,0.14,0,F+D/2,s*0.39); bx(g,st,0.14,D,0.64,s*0.39,F+D/2,0); }
+          for (const s of [-1,1]){ bx(g,st,0.96,0.05,0.16,0,T+0.025,s*0.4); bx(g,st,0.16,0.05,0.64,s*0.4,T+0.025,0); } worn(g,dk,0.44,T+0.03,0.08);
+          bx(g,dk,0.64,0.01,0.64,0,F+0.005,0); bx(g,dk,0.13,0.035,0.12,0,T+0.04,0.43);
+          for (let k=1;k<o.cap;k++) bx(g,cutM(),0.5,0.006,0.006,0,F+k*UNIT,-0.318);
+          const sp0 = Math.min(0.06, 0.72/o.cap); for (let k=0;k<o.cap;k++){ const x = (k-(o.cap-1)/2)*sp0; bx(g,cutM(),0.02,0.12,0.012,x,0.66,0.461); const m = lightM(); bx(g,m,0.022,0.035,0.012,x,0.53,0.461); lights.push(m); }
+          const wm = waterM(), w = bx(g,wm,0.64,1,0.64,0,0,0), sel = GLOW('#19D3B0',0); for (const s of [-1,1]){ bx(g,sel,0.98,0.012,0.04,0,T+0.056,s*0.46); bx(g,sel,0.04,0.012,0.92,s*0.46,T+0.056,0); }
+          if (o.pick!=null) hitBox(g,0.96,1,0.96);
+          return (ev,t) => { const q = ev.b && ev.b[o.i]; if (!q) return; const h = Math.max(0.001, q.lv*UNIT); w.scale.y = h; w.position.y = F+h/2; w.visible = q.lv>0.02;
+            basinWater(wm,ev); basinLights(lights,q,ev); sel.opacity = 0.8*q.sel; }; } } },
+    B:{ name:'Bronze cauldron', idea:'A round bronze cauldron on a carved stone foot, ring handles on its sides. Its inner floor sits as deep as its size; a ring of studs round the rim, one per measure, lights up to the water\'s level.',
+      parts:[['Stone foot, bronze body, rim, ring handles','model'],['Inner floor at the size\'s depth','model','one model per size'],['Rim studs lit to the level','model','emissive layer by block state level'],['The water\'s surface','renderer'],['The pour','fx'],['Who pours where, and the measure','rule']],
+      units:{
+        basin(g,o){ const st = pStone(), dk = pDark(), br = M('#a8752f',{m:0.75,r:0.35,ds:true}), T = 0.94, F = T-UNIT*o.cap, lights = [];
+          lathe(g,st,[[0.001,0],[0.36,0],[0.36,0.05],[0.26,0.09],[0.2,0.13],[0.001,0.13]],0,0,0,24); to(g,dk,0.3,0.015,0,0.06,0,Math.PI/2,0,0,TAU,28);
+          lathe(g,br,[[0.001,0.13],[0.28,0.13],[0.42,0.32],[0.46,0.62],[0.44,0.88],[0.48,0.94],[0.48,0.98],[0.36,0.98],[0.36,F],[0.001,F]],0,0,0,28);
+          cy(g,dBronze(),0.355,0.355,0.006,0,F+0.003,0,24); for (const s of [-1,1]) to(g,bronze(),0.08,0.016,s*0.47,0.74,0,0,Math.PI/2,0,TAU,16);
+          to(g,dBronze(),0.455,0.012,0,0.5,0,Math.PI/2,0,0,TAU,32);
+          for (let k=0;k<o.cap;k++){ const a = k/o.cap*TAU, m = lightM(); sp(g,m,0.022,Math.sin(a)*0.42,0.985,Math.cos(a)*0.42,1,0.7,1,8); lights.push(m); }
+          const wm = waterM(), w = cy(g,wm,0.355,0.355,1,0,0,0,24), sel = to(g,GLOW('#19D3B0',0),0.42,0.02,0,1.0,0,Math.PI/2,0,0,TAU,32);
+          if (o.pick!=null) hitBox(g,0.96,1,0.96);
+          return (ev,t) => { const q = ev.b && ev.b[o.i]; if (!q) return; const h = Math.max(0.001, q.lv*UNIT); w.scale.y = h; w.position.y = F+h/2; w.visible = q.lv>0.02;
+            basinWater(wm,ev); basinLights(lights,q,ev); sel.material.opacity = 0.8*q.sel; }; } } },
+    C:{ name:'Stepped basin', idea:'A square basin whose bowl falls in steps, one step for each measure, narrowing to the bottom, so its size can be counted and the water fills it step by step. The lip of each filled step glows.',
+      parts:[['Basin and its steps','model','one model per size: as many steps as measures'],['Step lips lit to the level','model','emissive layer by block state level'],['The water filling the steps','renderer'],['The pour','fx'],['Who pours where, and the measure','rule']],
+      units:{
+        basin(g,o){ const st = pStone(), dk = pDark(), T = 0.94, F = T-UNIT*o.cap, O = 0.46, half = k => 0.12+0.019*k, lights = [];
+          bx(g,st,0.92,F,0.92,0,F/2,0);
+          for (let k=0;k<o.cap;k++){ const s = half(k), y = F+k*UNIT+UNIT/2, w = O-s;
+            for (const q of [-1,1]){ bx(g,st,2*O,UNIT,w,0,y,q*(s+w/2)); bx(g,st,w,UNIT,2*s,q*(s+w/2),y,0); }
+            const m = lightM(); bx(g,m,2*s,0.008,0.014,0,F+(k+1)*UNIT-0.003,s+0.006); lights.push(m); }
+          for (const s of [-1,1]){ bx(g,st,0.96,0.05,0.12,0,T+0.025,s*0.42); bx(g,st,0.12,0.05,0.72,s*0.42,T+0.025,0); } worn(g,dk,0.44,T+0.03,0.08);
+          for (const s of [-1,1]){ bx(g,dk,0.94,0.04,0.02,0,0.3,s*0.465); bx(g,dk,0.02,0.04,0.94,s*0.465,0.3,0); }
+          const wm = waterM(), w = bx(g,wm,1,1,1,0,0,0), sel = GLOW('#19D3B0',0); for (const s of [-1,1]){ bx(g,sel,0.98,0.012,0.04,0,T+0.056,s*0.46); bx(g,sel,0.04,0.012,0.92,s*0.46,T+0.056,0); }
+          if (o.pick!=null) hitBox(g,0.96,1,0.96);
+          return (ev,t) => { const q = ev.b && ev.b[o.i]; if (!q) return; const h = Math.max(0.001, q.lv*UNIT), s = half(Math.max(0,Math.ceil(q.lv)-1));
+            w.scale.set(2*s, h, 2*s); w.position.y = F+h/2; w.visible = q.lv>0.02; basinWater(wm,ev); basinLights(lights,q,ev); sel.opacity = 0.8*q.sel; }; } } }
+  }
+});
+for (const lk of ['A','B','C']){ BLOCKS[BLOCKS.length-1].looks[lk].units.measure = (g,o) => { const L = markedTile(g,'side',3); return (ev,t) => L(ev.gold>0.5 ? 'solved' : 'half', 0.6); }; }
+
+/* ======================= the viewer: keys, the card, the plan, the loop ======================= */
+const HOW = {model:['Baked model','model'], renderer:['Block-entity renderer','renderer'], anim:['Animation','anim'], fx:['Particles','fx'], rule:['Server rule','rule']};
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const main = document.getElementById('blocks');
+const viewers = [];
+
+function cardHTML(b, lk){
+  const look = b.looks[lk];
+  return `<h3>${esc(b.name)}<span class="tag ${b.tag}">${esc(b.where)}</span></h3>
+  <div><h3 style="color:var(--gold)">Look ${lk}: ${esc(look.name)}</h3><p class="note">${esc(look.idea)}</p></div>
+  <table><tr><th>Part</th><th>Made as</th></tr>${look.parts.map(([p,h,d]) => `<tr><td>${esc(p)}${d ? '<br><span class="note">'+esc(d)+'</span>' : ''}</td><td><span class="how ${HOW[h][1]}">${HOW[h][0]}</span></td></tr>`).join('')}</table>
+  <div><h3>What it does</h3><ul class="note">${b.does.map(d => '<li>'+esc(d)+'</li>').join('')}</ul></div>
+  <div><h3>Numbers <span class="eg">EXAMPLES</span></h3><table>${b.nums.map(([k,v]) => `<tr><td class="note">${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table></div>
+  <p class="note">On the dungeon pages now: ${b.stand.map(([k,t]) => `<i class="sw" style="background:${K[k][0]}"></i>${esc(t)}`).join(', ')}, as plain stand-ins.</p>`;
+}
+
+function dispose(o){ o.traverse(c => { if (c.geometry) c.geometry.dispose(); if (c.material){ const ms = Array.isArray(c.material) ? c.material : [c.material]; ms.forEach(m => m.dispose()); } }); }
+
+function makeViewer(b){
+  if (b.init && !b.inited){ b.init(); b.inited = true; }
+  const sec = document.createElement('section'); sec.className = 'band wrap'; sec.id = b.id;
+  sec.innerHTML = `<h2>${b.n}. ${esc(b.name)}<span class="tag ${b.tag}">${esc(b.where)}</span></h2><p class="lede">${esc(b.lede)}</p>
+    <div class="dg"><div class="lc"><div class="view" role="img" aria-label="${esc(b.name)}: three looks, in place, alone or worked by hand"></div>
+    <div class="rv"><canvas width="480" height="240" aria-label="${esc(b.name)}: the puzzle's plan; click it to work the puzzle"></canvas><div><h3>THE RULE'S PLAN</h3><p class="note">What the puzzle's rule sees, drawn flat. Click it, or the piece in the view, to work it by hand (TRY IT). Example puzzle and numbers.</p></div></div></div>
+    <div class="card"></div></div>`;
+  main.appendChild(sec);
+  const host = sec.querySelector('.view'), card = sec.querySelector('.card'), plan = sec.querySelector('.rv canvas'), pc = plan.getContext('2d');
+  const st = {look:'A', mode:'corr', pal:b.pal||0, t:0, clock:performance.now()/1000, paused:reduced, turn:false, yaw:0, pitch:0, dist:10, tgt:[0,1,0], vis:false, wheel:false, S:b.P.init()};
+  card.innerHTML = cardHTML(b, st.look);
+  if (typeof THREE === 'undefined'){ host.innerHTML = '<p class="note" style="padding:16px">The 3D viewer needs three.js from cdnjs, which did not load.</p>'; return; }
+  const canvas = document.createElement('canvas'); host.appendChild(canvas);
+  const top = document.createElement('div'); top.className = 'top'; host.appendChild(top);
+  const bar = document.createElement('div'); bar.className = 'bar'; host.appendChild(bar);
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio||1, 2));
+  const scene = new THREE.Scene(); scene.background = new THREE.Color('#0C0E12');
+  const env = new THREE.Scene(); env.add(new THREE.Mesh(new THREE.BoxGeometry(20,20,20), new THREE.MeshBasicMaterial({color:0x1a1d24, side:THREE.BackSide})));
+  for (const [x,y,z,c] of [[0,9,0,0xbfc8d8],[8,3,5,0xffc27a],[-8,4,-3,0x8fa6c8]]){ const p = new THREE.Mesh(new THREE.PlaneGeometry(6,6), new THREE.MeshBasicMaterial({color:c, side:THREE.DoubleSide})); p.position.set(x,y,z); p.lookAt(0,0,0); env.add(p); }
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(env, 0.04).texture;
+  const cam = new THREE.PerspectiveCamera(36, 1, 0.1, 200);
+  scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x2a2018, 0.5));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.55); sun.position.set(5,9,8); scene.add(sun);
+  const fill = new THREE.DirectionalLight(0x8fa6c8, 0.25); fill.position.set(-6,4,-5); scene.add(fill);
+  let root = null, anims = [], fig = null, extra = null, labels = [];
+
+  const key = (text, on, pressed) => { const k = document.createElement('button'); k.className = 'key'; k.type = 'button'; k.textContent = text; if (pressed!=null) k.setAttribute('aria-pressed', pressed); k.addEventListener('click', on); return k; };
+  const gap = () => { const s = document.createElement('span'); s.className = 'gap'; return s; };
+  const lookKeys = ['A','B','C'].map(l => key(l, () => { st.look = l; sync(); rebuild(); card.innerHTML = cardHTML(b, st.look); }, l===st.look));
+  const setMode = m => { st.mode = m; if (m==='try' && !st.tried){ st.S = b.P.init(); st.tried = true; } aim(); sync(); rebuild(); };
+  const kCorr = key('IN PLACE', () => setMode('corr'), true), kBlock = key('BLOCK ALONE', () => setMode('block'), false), kTry = key('TRY IT', () => setMode('try'), false);
+  const kPal = key('STONE: '+PALS[st.pal].key, () => { st.pal = (st.pal+1)%PALS.length; kPal.textContent = 'STONE: '+PALS[st.pal].key; rebuild(); });
+  kPal.setAttribute('aria-label','Stone variant: cycles temple stone, blackstone, basalt and bone, end stone');
+  const kPause = key(st.paused ? 'PLAY' : 'PAUSE', () => { st.paused = !st.paused; kPause.textContent = st.paused ? 'PLAY' : 'PAUSE'; });
+  const kReset = key('RESET', () => { st.S = b.P.init(); apply(); }); kReset.hidden = true;
+  const kTurn = key('TURN', () => { st.turn = !st.turn; kTurn.setAttribute('aria-pressed', st.turn); }, false);
+  const kIn = key('+', () => { st.dist = Math.max(2, st.dist*0.85); }), kOut = key('−', () => { st.dist = Math.min(40, st.dist/0.85); });
+  kIn.setAttribute('aria-label','Zoom in'); kOut.setAttribute('aria-label','Zoom out');
+  lookKeys.forEach(k => top.appendChild(k)); top.appendChild(gap()); [kCorr,kBlock,kTry,kPal].forEach(k => top.appendChild(k)); top.appendChild(gap()); [kPause,kReset,kTurn,kIn,kOut].forEach(k => top.appendChild(k));
+  const beat = document.createElement('div'); beat.className = 'beat'; beat.setAttribute('aria-live','polite'); bar.appendChild(beat);
+  const tl = document.createElement('label'); tl.className = 'tl'; tl.innerHTML = '<span>TIME</span>'; const range = document.createElement('input'); range.type = 'range'; range.min = 0; range.max = b.L; range.step = 0.01; range.value = 0; range.setAttribute('aria-label','Time in the loop'); tl.appendChild(range); bar.appendChild(tl);
+  range.addEventListener('input', () => { st.t = +range.value; st.paused = true; kPause.textContent = 'PLAY'; });
+  function sync(){ lookKeys.forEach((k,i) => k.setAttribute('aria-pressed', 'ABC'[i]===st.look)); kCorr.setAttribute('aria-pressed', st.mode==='corr'); kBlock.setAttribute('aria-pressed', st.mode==='block'); kTry.setAttribute('aria-pressed', st.mode==='try'); kTurn.setAttribute('aria-pressed', st.turn);
+    const tr = st.mode==='try'; kReset.hidden = !tr; kPause.hidden = tr; tl.style.display = tr ? 'none' : ''; host.classList.toggle('try', tr); }
+  function aim(){ const c = b.cam[st.mode==='block' ? 'block' : 'corr']; st.yaw = c.yaw; st.pitch = c.pitch; st.dist = c.dist; st.tgt = c.tgt.slice(); st.turn = st.mode==='block' && !reduced; }
+  const addLabel = (text, cls, p) => { const el = document.createElement('div'); el.className = 'lbl '+(cls||''); el.textContent = text; host.appendChild(el); const l = {el, p}; labels.push(l); return l; };
+
+  function rebuild(){
+    if (root){ scene.remove(root); dispose(root); } labels.forEach(l => l.el.remove()); labels = [];
+    PAL = PALS[st.pal];
+    root = new THREE.Group(); scene.add(root);
+    const look = b.looks[st.look], bench = st.mode==='block', ctx = {root, mode:bench ? 'block' : 'corr', block:b, look}; anims = [];
+    if (!bench) corridor(root, b.corr); else bench7(root);
+    for (const s of b.spots[bench ? 'block' : 'corr']){ const [unit,x,y,z,yaw,opt,label,cls,ly] = s; const g = grp(root,x,y,z,0,yaw,0);
+      const fn = look.units[unit](g, Object.assign({yaw}, opt||{}), ctx); if (fn) anims.push(fn);
+      if (st.mode==='try' && opt && opt.pick!=null) g.userData.pick = opt.pick;
+      if (bench && opt && opt.box){ const [w,h,d] = opt.box; outline(g,w,h,d); }
+      if (label && !bench) addLabel(label, cls, new THREE.Vector3(x, y+(ly||1), z)); }
+    fig = null; if (b.player && st.mode==='corr'){ fig = figure(b.player); root.add(fig.g); }
+    extra = b.extra ? b.extra(ctx) : null;
+    apply();
+  }
+  function bench7(r){ bench(r, 7.5, 4); }
+  function evNow(){
+    if (st.mode==='block') return b.bench(st.t);
+    if (st.mode==='try') return b.P.ev(st.S, st.clock);
+    const S = replay(b, st.t), ev = b.P.ev(S, st.t); ev.S = S;
+    const p = track(b.keys, st.t), h = heading(b.keys, st.t); let dx = h.dx, dz = h.dz, reach = 0;
+    for (const [ta, pk] of b.script){ if (pk==='roll') continue; const k = pulse(st.t, ta-0.6, ta-0.4, ta+0.3, ta+0.6); if (k>0){ const w = b.P.where(pk, replay(b, ta-0.01)); if (w){ const ddx = w[0]-p.x, ddz = w[1]-p.z, d = Math.hypot(ddx,ddz); if (d>0.01){ dx = ddx/d; dz = ddz/d; } } reach = Math.max(reach, pulse(st.t, ta-0.25, ta-0.05, ta+0.2, ta+0.45)); } }
+    ev.p = {x:p.x, z:p.z, dx, dz, walk:p.moving?st.t*7:0, amp:p.moving?0.55:0, op:Math.min(fadeIn(st.t,0,0.3),1-sm(st.t,b.L-0.6,b.L-0.1)), reach};
+    return ev; }
+  function apply(){
+    const ev = evNow(), t = st.mode==='try' ? st.clock : st.t;
+    for (const f of anims) f(ev,t);
+    if (extra) extra(ev,t);
+    if (fig && ev.p){ const p = ev.p; fig.at(p.x,0,p.z,p.dx,p.dz); fig.walk(p.walk||0,p.amp||0); fig.opacity(p.op==null?1:p.op); if (p.reach>0) fig.reach(p.reach); }
+    let html, tone = '';
+    if (st.mode==='try'){ html = `<b>TRY</b>${esc(st.S.used ? ev.say : b.hint)}`; tone = st.S.used ? ev.tone : ''; }
+    else { const beats = st.mode==='block' ? b.beatsBlock : b.beats; let txt = beats[0][1], n = 1; beats.forEach(([bt,s],i) => { if (st.t>=bt){ txt = s; n = i+1; } }); html = `<b>${n}/${beats.length}</b>${esc(txt)}`; }
+    if (beat.innerHTML !== html) beat.innerHTML = html; beat.className = 'beat' + (tone ? ' '+tone : '');
+    range.value = st.t.toFixed(2);
+    /* the rule's plan */
+    pc.setTransform(2,0,0,2,0,0); pc.imageSmoothingEnabled = false; pc.clearRect(0,0,240,120); prect(pc,0,0,240,120,'#0C0E12');
+    const S = st.mode==='try' ? st.S : st.mode==='corr' ? ev.S : st.S, pev = st.mode==='block' ? b.P.ev(st.S, st.clock) : ev;
+    b.P.draw2d(pc, S, pev);
+  }
+  function work(pk){ if (pk==null) return; if (st.mode!=='try') setMode('try'); st.clock = performance.now()/1000; st.S.used = true; b.P.act(st.S, pk, st.clock); }
+  plan.addEventListener('click', e => { const r = plan.getBoundingClientRect(), x = (e.clientX-r.left)/r.width*240, y = (e.clientY-r.top)/r.height*120; if (st.mode!=='try') setMode('try'); work(b.P.hit2d(st.S, x, y)); });
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  function pickAt(e){ const r = canvas.getBoundingClientRect(); ndc.set((e.clientX-r.left)/r.width*2-1, -((e.clientY-r.top)/r.height)*2+1); ray.setFromCamera(ndc, cam);
+    for (const h of ray.intersectObject(root, true)){ let o = h.object; while (o && o.userData.pick==null && o!==root) o = o.parent; if (o && o.userData.pick!=null) return o.userData.pick; } return null; }
+  let drag = null;
+  canvas.addEventListener('pointerdown', e => { drag = {x:e.clientX, y:e.clientY, yaw:st.yaw, pitch:st.pitch, moved:false}; st.wheel = true; canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing'; });
+  canvas.addEventListener('pointermove', e => { if (!drag) return; if (Math.hypot(e.clientX-drag.x, e.clientY-drag.y) > 5) drag.moved = true; st.yaw = drag.yaw - (e.clientX-drag.x)*0.008; st.pitch = clamp(drag.pitch + (e.clientY-drag.y)*0.006, -0.15, 1.35); });
+  const end = e => { if (drag && !drag.moved && st.mode==='try' && e.type==='pointerup') work(pickAt(e)); drag = null; canvas.style.cursor = ''; };
+  canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
+  host.addEventListener('pointerleave', () => { st.wheel = false; });
+  canvas.addEventListener('wheel', e => { if (!st.wheel) return; e.preventDefault(); st.dist = clamp(st.dist*Math.pow(1.0015, e.deltaY), 2, 40); }, {passive:false});
+  function resize(){ const w = host.clientWidth||400, h = host.clientHeight||300; renderer.setSize(w,h,false); cam.aspect = w/h; cam.updateProjectionMatrix(); }
+  new ResizeObserver(resize).observe(host); resize();
+  new IntersectionObserver(es => { for (const e of es) st.vis = e.isIntersecting; }, {rootMargin:'120px'}).observe(sec);
+  const v3 = new THREE.Vector3();
+  function render(dt){
+    st.clock = performance.now()/1000; if (!st.paused && st.mode!=='try') st.t = (st.t + dt) % b.L;
+    if (st.turn) st.yaw += dt*0.3;
+    apply();
+    const [tx,ty,tz] = st.tgt, cp = Math.cos(st.pitch), D = st.dist * (st.mode!=='block' ? clamp(1.45/cam.aspect,1,2.1) : clamp(1.1/cam.aspect,1,1.7));
+    cam.position.set(tx + Math.sin(st.yaw)*cp*D, ty + Math.sin(st.pitch)*D, tz + Math.cos(st.yaw)*cp*D); cam.lookAt(tx,ty,tz);
+    renderer.render(scene, cam);
+    const w = host.clientWidth, h = host.clientHeight;
+    for (const l of labels){ v3.copy(l.p).project(cam); const on = v3.z<1 && Math.abs(v3.x)<1.05 && Math.abs(v3.y)<1.05; l.el.style.display = on ? '' : 'none';
+      if (on){ l.el.style.left = ((v3.x+1)/2*w)+'px'; l.el.style.top = ((1-v3.y)/2*h)+'px'; } }
+  }
+  aim(); sync(); if (reduced) st.t = b.beats[Math.min(2,b.beats.length-1)][0] + 0.6;
+  rebuild();
+  viewers.push({st, render});
+}
+
+function start(){
+  BLOCKS.forEach(makeViewer);
+  let last = performance.now();
+  const loop = now => { const dt = Math.min(0.05, Math.max(0,(now-last)/1000)); last = now;
+    for (const v of viewers) if (v.st.vis && !document.hidden) v.render(dt);
+    requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+start();
+
+}
+</script>
+</body>
+</html>

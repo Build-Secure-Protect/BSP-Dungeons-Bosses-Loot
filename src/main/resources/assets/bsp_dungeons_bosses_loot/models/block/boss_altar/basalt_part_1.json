@@ -1,0 +1,10 @@
+{
+  "parent": "bsp_dungeons_bosses_loot:block/boss_altar/part_1",
+  "textures": {
+    "stone": "bsp_dungeons_bosses_loot:block/vault_door/basalt_stone",
+    "dark": "bsp_dungeons_bosses_loot:block/vault_door/basalt_dark",
+    "bronze": "bsp_dungeons_bosses_loot:block/vault_door/bronze",
+    "accent": "bsp_dungeons_bosses_loot:block/boss_altar/basalt_accent",
+    "coal": "bsp_dungeons_bosses_loot:block/boss_altar/coal"
+  }
+}

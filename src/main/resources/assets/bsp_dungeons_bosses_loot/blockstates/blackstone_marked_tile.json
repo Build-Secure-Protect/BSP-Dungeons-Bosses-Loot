@@ -1,0 +1,1306 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "up",
+        "glyph": "0"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "glyph": "1"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "glyph": "2"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "glyph": "3"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "glyph": "4"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_4"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "glyph": "5"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_5"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "glyph": "6"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_6"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "glyph": "7"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_7"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "glyph": "8"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_8"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "glyph": "9"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_9"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "glyph": "10"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_10"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "glyph": "11"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_11"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "glyph": "12"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_12"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "glyph": "13"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_13"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "glyph": "14"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_14"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "glyph": "15"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_15"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "light": "dim"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/light_dim"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/light_lit"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "light": "half"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/light_half"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "light": "wrong"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/light_wrong"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/light_solved"
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "glyph": "0"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_0",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "glyph": "1"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_1",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "glyph": "2"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_2",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "glyph": "3"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_3",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "glyph": "4"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_4",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "glyph": "5"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_5",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "glyph": "6"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_6",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "glyph": "7"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_7",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "glyph": "8"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_8",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "glyph": "9"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_9",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "glyph": "10"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_10",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "glyph": "11"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_11",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "glyph": "12"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_12",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "glyph": "13"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_13",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "glyph": "14"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_14",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "glyph": "15"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_15",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "light": "dim"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/light_dim",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/light_lit",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "light": "half"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/light_half",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "light": "wrong"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/light_wrong",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/light_solved",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "glyph": "0"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_0",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "glyph": "1"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_1",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "glyph": "2"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_2",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "glyph": "3"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_3",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "glyph": "4"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_4",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "glyph": "5"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_5",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "glyph": "6"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_6",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "glyph": "7"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_7",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "glyph": "8"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_8",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "glyph": "9"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_9",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "glyph": "10"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_10",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "glyph": "11"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_11",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "glyph": "12"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_12",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "glyph": "13"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_13",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "glyph": "14"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_14",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "glyph": "15"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_15",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "light": "dim"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/light_dim",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/light_lit",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "light": "half"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/light_half",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "light": "wrong"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/light_wrong",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/light_solved",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "glyph": "0"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_0",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "glyph": "1"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_1",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "glyph": "2"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_2",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "glyph": "3"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_3",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "glyph": "4"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_4",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "glyph": "5"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_5",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "glyph": "6"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_6",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "glyph": "7"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_7",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "glyph": "8"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_8",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "glyph": "9"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_9",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "glyph": "10"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_10",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "glyph": "11"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_11",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "glyph": "12"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_12",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "glyph": "13"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_13",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "glyph": "14"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_14",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "glyph": "15"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_15",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "light": "dim"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/light_dim",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/light_lit",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "light": "half"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/light_half",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "light": "wrong"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/light_wrong",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/light_solved",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "glyph": "0"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_0",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "glyph": "1"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_1",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "glyph": "2"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_2",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "glyph": "3"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_3",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "glyph": "4"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_4",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "glyph": "5"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_5",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "glyph": "6"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_6",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "glyph": "7"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_7",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "glyph": "8"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_8",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "glyph": "9"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_9",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "glyph": "10"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_10",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "glyph": "11"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_11",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "glyph": "12"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_12",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "glyph": "13"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_13",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "glyph": "14"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_14",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "glyph": "15"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_15",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "light": "dim"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/light_dim",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/light_lit",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "light": "half"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/light_half",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "light": "wrong"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/light_wrong",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/light_solved",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "glyph": "0"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_0",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "glyph": "1"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_1",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "glyph": "2"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_2",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "glyph": "3"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_3",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "glyph": "4"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_4",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "glyph": "5"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_5",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "glyph": "6"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_6",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "glyph": "7"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_7",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "glyph": "8"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_8",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "glyph": "9"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_9",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "glyph": "10"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_10",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "glyph": "11"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_11",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "glyph": "12"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_12",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "glyph": "13"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_13",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "glyph": "14"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_14",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "glyph": "15"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/blackstone_glyph_15",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "light": "dim"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/light_dim",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "light": "lit"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/light_lit",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "light": "half"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/light_half",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "light": "wrong"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/light_wrong",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "light": "solved"
+      },
+      "apply": {
+        "model": "bsp_dungeons_bosses_loot:block/marked_tile/light_solved",
+        "x": 270,
+        "y": 90
+      }
+    }
+  ]
+}

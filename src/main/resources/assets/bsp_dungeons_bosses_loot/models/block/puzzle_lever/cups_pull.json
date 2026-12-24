@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "cut": "bsp_dungeons_bosses_loot:block/turning_plinth/cut",
+    "particle": "bsp_dungeons_bosses_loot:block/turning_plinth/cut"
+  },
+  "elements": [
+    {
+      "from": [
+        10.8,
+        2.9,
+        11.12
+      ],
+      "to": [
+        12.24,
+        2.9,
+        12.56
+      ],
+      "faces": {
+        "up": {
+          "texture": "#cut",
+          "uv": [
+            0,
+            0,
+            1.44,
+            1.44
+          ]
+        }
+      }
+    }
+  ]
+}

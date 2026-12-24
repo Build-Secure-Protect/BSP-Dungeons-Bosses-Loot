@@ -1,0 +1,262 @@
+plugins {
+    id 'eclipse'
+    id 'idea'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    id 'org.spongepowered.mixin' version '0.7.+'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = mod_archive_name
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+// Data for the blocks that exist only in dev runs (gametest/TestBlocks): added to the mod's resources in every dev run
+// below, never packed into the jar. tools/gen_trap_assets.py writes it.
+sourceSets {
+    gametest {
+        java.srcDirs = []
+        resources.srcDirs = ['src/gametest/resources']
+    }
+}
+
+minecraft {
+    mappings channel: mapping_channel, version: mapping_version
+    copyIdeResources = true
+
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            // Other mods' mixins (GeckoLib's among them) carry obfuscated names: remap their reference maps in a dev run.
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+            // The GameTests' test blocks (gametest/TestBlocks) are registered in dev runs only.
+            property 'bsp_dungeons_bosses_loot.test_blocks', 'true'
+
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                    source sourceSets.gametest
+                }
+            }
+        }
+
+        client {
+            property 'forge.enabledGameTestNamespaces', mod_id
+        }
+
+        server {
+            property 'forge.enabledGameTestNamespaces', mod_id
+            args '--nogui'
+        }
+
+        // ./gradlew runGameTestServer: runs every registered GameTest headlessly and exits.
+        gameTestServer {
+            property 'forge.enabledGameTestNamespaces', mod_id
+            // The test server reuses a real noise world: it makes its worlds with every dungeon switched off, so no
+            // dungeon is made in the test land (structure/NaturalGeneration; the GameTests use worlds of their own).
+            property 'bsp_dungeons_bosses_loot.test_worlds_without_dungeons', 'true'
+        }
+
+        data {
+            workingDirectory project.file('run-data')
+            args '--mod', mod_id, '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/')
+        }
+    }
+}
+
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+// The mod's own mixins (D416, D477: a registered rail spot holds no fluid and refuses a bucket's pour): the refmap is
+// written beside the classes, and `config` hands the mixin config to every run; the jar names it in MixinConfigs below.
+mixin {
+    add sourceSets.main, 'bsp_dungeons_bosses_loot.refmap.json'
+    config 'bsp_dungeons_bosses_loot.mixins.json'
+}
+// The dev runs read the test blocks' data from the processed gametest resources.
+tasks.named('classes') { dependsOn 'gametestClasses' }
+
+// Create and Chisels & Bits for the dev runs, from the pack's own jars (pack_mods in gradle.properties). Those jars carry
+// their libraries inside them (jar in jar) under production names, which a dev run cannot remap, so the build lifts them
+// out once into build/pack-dev-mods: each jar without its inner jars, and each inner jar beside it. Each is then loaded
+// by its kind: 'mod' (remapped, found as a mod), 'library' (remapped; a game library with no mods.toml, which a dev run
+// finds only with one, so a bare one with no code is written in: without it the library cannot see Minecraft's
+// classes) or 'plain' (no Minecraft names: on the launcher's own class path as it is). Missing jars: a warning, and
+// the adapters' GameTests that need the real mod fail. Nothing of either mod goes into this mod's jar.
+def packDevDir = file("${buildDir}/pack-dev-mods")
+def packDevJars = [:]   // name -> [version, kind]
+def temporaryDir = { String name -> new File(packDevDir, "tmp/${name}") }
+def packDevMod
+packDevMod = { File source, String name, String version, String kind, Map inner ->
+    if (!source.exists()) {
+        logger.warn("${source} is missing, so the dev runs load no ${name} and its adapter's GameTests fail")
+        return false
+    }
+    packDevDir.mkdirs()
+    File slim = new File(packDevDir, "${name}-${version}.jar")
+    if (!slim.exists() || slim.lastModified() < source.lastModified()) {
+        File toml = new File(temporaryDir(name), 'mods.toml')
+        if (kind == 'library') {
+            toml.parentFile.mkdirs()
+            toml.text = "modLoader=\"lowcodefml\"\nloaderVersion=\"[1,)\"\nlicense=\"as the original jar\"\n[[mods]]\nmodId=\"${name.replace('-', '_')}\"\nversion=\"${version}\"\n"
+        }
+        ant.zip(destfile: slim) {
+            zipfileset(src: source, excludes: 'META-INF/jarjar/**,META-INF/jars/**')
+            if (kind == 'library') zipfileset(file: toml, prefix: 'META-INF')
+        }
+    }
+    packDevJars[name] = [version, kind]
+    inner.each { String entry, List spec ->
+        File nested = new File(packDevDir, "${spec[0]}-${spec[1]}-nested.jar")
+        if (!nested.exists() || nested.lastModified() < source.lastModified()) {
+            copy {
+                from(zipTree(source)) { include entry; eachFile { it.path = nested.name } }
+                into packDevDir
+                includeEmptyDirs = false
+            }
+        }
+        packDevMod(nested, spec[0], spec[1], spec[2], spec.size() > 3 ? spec[3] : [:])
+    }
+    return true
+}
+// Create 6.0.8 and what it carries: Ponder, Registrate, Flywheel, MixinExtras (which carries its common half).
+packDevMod(file("${pack_mods}/create-1.20.1-${create_version}.jar"), 'create-dev', create_version, 'mod', [
+        'META-INF/jarjar/Ponder-Forge-1.20.1-1.0.91.jar' : ['ponder-dev', '1.0.91', 'mod'],
+        'META-INF/jarjar/Registrate-MC1.20-1.3.3.jar'    : ['registrate-dev', '1.3.3', 'library'],
+        'META-INF/jarjar/flywheel-forge-1.20.1-1.0.5.jar': ['flywheel-dev', '1.0.5', 'mod'],
+        'META-INF/jarjar/mixinextras-forge-0.4.1.jar'    : ['mixinextras-dev', '0.4.1', 'plain', [
+                'META-INF/jars/MixinExtras-0.4.1.jar': ['mixinextras-common-dev', '0.4.1', 'plain'],
+        ]],
+])
+// Chisels & Bits and what it carries: Scena (which carries Saecularia Caudices, whose forge half alone is loaded: its
+// core half holds the same package) and LZ4.
+packDevMod(file("${pack_mods}/chisels-and-bits-forge-${chisels_and_bits_version}.jar"), 'chiselsandbits-dev', chisels_and_bits_version, 'mod', [
+        'META-INF/jarjar/scena-forge-1.0.103.jar'  : ['scena-dev', '1.0.103', 'mod', [
+                'META-INF/jarjar/saecularia-caudices-forge-1.0.23.jar': ['saecularia-forge-dev', '1.0.23', 'library'],
+        ]],
+        'META-INF/jarjar/lz4-pure-java-1.8.0.jar'  : ['lz4-dev', '1.8.0', 'plain'],
+])
+
+repositories {
+    mavenCentral()
+    // The BSP mods have no published artifacts: their built jars are picked up from the sibling repos.
+    flatDir { dirs bsp_core_libs }
+    flatDir { dirs bsp_region_guard_libs }
+    flatDir { dirs bsp_rankup_libs }
+    flatDir { dirs bsp_inventorysync_libs }
+    // GeckoLib's own Maven.
+    maven {
+        name = 'GeckoLib'
+        url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+        content { includeGroup 'software.bernie.geckolib' }
+    }
+    // Dev-run-only jars, not shipped.
+    flatDir { dirs 'libs' }
+    // Lootr, dev runs only: the pack's own jar (gradle.properties, lootr_libs).
+    flatDir { dirs lootr_libs }
+    // Create and Chisels & Bits, dev runs only: the pack's jars, unpacked above.
+    flatDir { dirs packDevDir }
+}
+
+dependencies {
+    // Writes the mixin refmap (the production names of the mixins' targets) at compile time.
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+
+    // BSP-Core: required. Dev runs load the full jar.
+    compileOnly fg.deobf("blank:bsp-core:${bsp_core_version}")
+    runtimeOnly fg.deobf("blank:bsp-core:${bsp_core_version}")
+
+    // Optional BSP mods: compile only; only their compat/ adapter touches them, and only when the mod is loaded.
+    // -PwithBsp on a run loads them too, so the GameTests exercise the adapters.
+    compileOnly fg.deobf("blank:bsp-region-guard:${bsp_region_guard_version}")
+    compileOnly fg.deobf("blank:bsp-rankup:${bsp_rankup_version}")
+    compileOnly fg.deobf("blank:bsp-inventorysync:${bsp_inventorysync_version}")
+    if (project.hasProperty('withBsp')) {
+        runtimeOnly fg.deobf("blank:bsp-region-guard:${bsp_region_guard_version}")
+        runtimeOnly fg.deobf("blank:bsp-rankup:${bsp_rankup_version}")
+        runtimeOnly fg.deobf("blank:bsp-inventorysync:${bsp_inventorysync_version}")
+        // Their GameTest classes name LuckPerms' types, and Forge loads every mod's test classes before it picks the
+        // enabled namespace, so the run needs LuckPerms too: the dev jar BSP-Region Guard keeps for its own runs.
+        if (file(luckperms_dev_jar).exists()) {
+            runtimeOnly files(luckperms_dev_jar)
+        } else {
+            logger.warn("-PwithBsp: ${luckperms_dev_jar} is missing, so the test run will stop at the BSP mods' test classes")
+        }
+    }
+
+    // Lootr: dev runs only (the Legendary chest's GameTests open a real Lootr chest). Never compiled against: the mod
+    // only cancels a click at the chest's position.
+    if (file("${lootr_libs}/lootr-forge-1.20-${lootr_version}.jar").exists()) {
+        runtimeOnly fg.deobf("blank:lootr-forge-1.20:${lootr_version}")
+    } else {
+        logger.warn("Lootr ${lootr_version} is missing from ${lootr_libs}, so the Legendary chest's GameTests will fail")
+    }
+
+    // Create and Chisels & Bits: dev runs only (their adapters' GameTests use the real mods). Never compiled against: the
+    // adapters reach them by reflection. See packDevMod above.
+    packDevJars.each { name, spec ->
+        def (version, kind) = spec
+        if (kind == 'mod' || kind == 'library') runtimeOnly fg.deobf("blank:${name}:${version}")
+        else minecraftLibrary "blank:${name}:${version}"
+    }
+
+    // GeckoLib: required (boss models and animations), so every run loads it.
+    implementation fg.deobf("software.bernie.geckolib:geckolib-forge-${minecraft_version}:${geckolib_version}")
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    var replaceProperties = [
+            minecraft_version: minecraft_version, minecraft_version_range: minecraft_version_range,
+            forge_version: forge_version, forge_version_range: forge_version_range,
+            loader_version_range: loader_version_range,
+            mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+            mod_authors: mod_authors, mod_description: mod_description,
+            bsp_core_version_range: bsp_core_version_range,
+            bsp_region_guard_version_range: bsp_region_guard_version_range,
+            bsp_rankup_version_range: bsp_rankup_version_range,
+            bsp_inventorysync_version_range: bsp_inventorysync_version_range,
+            geckolib_version_range: geckolib_version_range,
+    ]
+    inputs.properties replaceProperties
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties + [project: project]
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes([
+                'Specification-Title'     : mod_id,
+                'Specification-Vendor'    : mod_authors,
+                'Specification-Version'   : '1',
+                'Implementation-Title'    : project.name,
+                'Implementation-Version'  : project.jar.archiveVersion,
+                'Implementation-Vendor'   : mod_authors,
+                'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
+                'MixinConfigs'            : 'bsp_dungeons_bosses_loot.mixins.json',
+        ])
+    }
+    finalizedBy 'reobfJar'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// Every text key the code looks up must exist in the language file (tools/gen_lang.py writes it).
+tasks.register('checkLang', Exec) {
+    group = 'verification'
+    description = 'Checks the code against the language file (tools/check_lang.py).'
+    commandLine 'python3', 'tools/check_lang.py'
+    inputs.files(fileTree('src/main/java'), 'src/main/resources/assets/bsp_dungeons_bosses_loot/lang/en_us.json', 'tools/check_lang.py')
+    outputs.upToDateWhen { true }
+}
+tasks.named('check') {
+    dependsOn 'checkLang'
+}

@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "bsp_dungeons_bosses_loot:block/totem_shard_spike"
+    },
+    "facing=down": {
+      "model": "bsp_dungeons_bosses_loot:block/totem_shard_spike",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "bsp_dungeons_bosses_loot:block/totem_shard_spike",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "bsp_dungeons_bosses_loot:block/totem_shard_spike",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east": {
+      "model": "bsp_dungeons_bosses_loot:block/totem_shard_spike",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west": {
+      "model": "bsp_dungeons_bosses_loot:block/totem_shard_spike",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

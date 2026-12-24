@@ -1,0 +1,48 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "stone": "bsp_dungeons_bosses_loot:block/pendulum_blade_stone",
+    "cap": "bsp_dungeons_bosses_loot:block/pendulum_blade_cap",
+    "lip": "bsp_dungeons_bosses_loot:block/pendulum_blade_lip",
+    "bronze": "bsp_dungeons_bosses_loot:block/pendulum_blade_bronze",
+    "gold": "bsp_dungeons_bosses_loot:block/pendulum_blade_gold",
+    "iron": "bsp_dungeons_bosses_loot:block/pendulum_blade_iron",
+    "steel": "bsp_dungeons_bosses_loot:block/pendulum_blade_steel",
+    "edge": "bsp_dungeons_bosses_loot:block/pendulum_blade_edge",
+    "particle": "bsp_dungeons_bosses_loot:block/pendulum_blade_stone"
+  },
+  "elements": [
+    {
+      "from": [
+        6.5,
+        7.25,
+        6.5
+      ],
+      "to": [
+        9.5,
+        8.75,
+        9.5
+      ],
+      "faces": {
+        "west": {
+          "texture": "#bronze"
+        },
+        "east": {
+          "texture": "#bronze"
+        },
+        "down": {
+          "texture": "#bronze"
+        },
+        "up": {
+          "texture": "#bronze"
+        },
+        "north": {
+          "texture": "#bronze"
+        },
+        "south": {
+          "texture": "#bronze"
+        }
+      }
+    }
+  ]
+}

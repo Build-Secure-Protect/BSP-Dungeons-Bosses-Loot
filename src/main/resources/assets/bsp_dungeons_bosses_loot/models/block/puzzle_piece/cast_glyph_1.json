@@ -1,0 +1,33 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "glyph": "bsp_dungeons_bosses_loot:block/puzzle_piece/glyph_1",
+    "particle": "bsp_dungeons_bosses_loot:block/puzzle_piece/glyph_1"
+  },
+  "elements": [
+    {
+      "from": [
+        6.4,
+        2.42,
+        6.4
+      ],
+      "to": [
+        9.6,
+        2.42,
+        9.6
+      ],
+      "faces": {
+        "up": {
+          "texture": "#glyph",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

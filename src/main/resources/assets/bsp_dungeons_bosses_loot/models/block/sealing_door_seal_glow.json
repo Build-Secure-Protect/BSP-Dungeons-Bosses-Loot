@@ -1,0 +1,64 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "face": "bsp_dungeons_bosses_loot:block/sealing_door_face",
+    "edge": "bsp_dungeons_bosses_loot:block/sealing_door_edge",
+    "seam_violet": "bsp_dungeons_bosses_loot:block/sealing_door_seam_violet",
+    "seam_teal": "bsp_dungeons_bosses_loot:block/sealing_door_seam_teal",
+    "seam_white": "bsp_dungeons_bosses_loot:block/sealing_door_seam_white",
+    "seal": "bsp_dungeons_bosses_loot:block/sealing_door_seal",
+    "seal_rim": "bsp_dungeons_bosses_loot:block/sealing_door_seal_rim",
+    "gold": "bsp_dungeons_bosses_loot:block/sealing_door_gold",
+    "glyphs": "bsp_dungeons_bosses_loot:block/sealing_door_glyphs",
+    "glyphs_glow": "bsp_dungeons_bosses_loot:block/sealing_door_glyphs_glow",
+    "particle": "bsp_dungeons_bosses_loot:block/sealing_door_face"
+  },
+  "elements": [
+    {
+      "from": [
+        -4.0,
+        13.86,
+        -4.0
+      ],
+      "to": [
+        20.0,
+        13.86,
+        20.0
+      ],
+      "faces": {
+        "up": {
+          "texture": "#glyphs_glow",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        -4.0,
+        2.14,
+        -4.0
+      ],
+      "to": [
+        20.0,
+        2.14,
+        20.0
+      ],
+      "faces": {
+        "down": {
+          "texture": "#glyphs_glow",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

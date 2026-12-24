@@ -1,0 +1,33 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "side": "bsp_dungeons_bosses_loot:block/recall_rune_side",
+    "top": "bsp_dungeons_bosses_loot:block/recall_rune_top",
+    "disc": "bsp_dungeons_bosses_loot:block/recall_rune_disc",
+    "glyphs": "bsp_dungeons_bosses_loot:block/recall_rune_glyphs",
+    "glyphs_glow": "bsp_dungeons_bosses_loot:block/recall_rune_glyphs_glow",
+    "bronze": "bsp_dungeons_bosses_loot:block/recall_rune_bronze",
+    "violet": "bsp_dungeons_bosses_loot:block/recall_rune_violet",
+    "gem": "bsp_dungeons_bosses_loot:block/recall_rune_gem",
+    "particle": "bsp_dungeons_bosses_loot:block/recall_rune_top"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        15.1,
+        1
+      ],
+      "to": [
+        15,
+        15.1,
+        15
+      ],
+      "faces": {
+        "up": {
+          "texture": "#glyphs_glow"
+        }
+      }
+    }
+  ]
+}

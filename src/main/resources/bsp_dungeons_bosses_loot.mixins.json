@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.mrgregles.bsp_dungeons_bosses_loot.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "bsp_dungeons_bosses_loot.refmap.json",
+  "mixins": [
+    "BucketItemMixin",
+    "FlowingFluidMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

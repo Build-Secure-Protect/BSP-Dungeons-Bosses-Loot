@@ -1,0 +1,6 @@
+{
+  "parent": "bsp_dungeons_bosses_loot:block/marked_tile/channel_glow",
+  "textures": {
+    "light": "bsp_dungeons_bosses_loot:block/marked_tile/light_wrong"
+  }
+}

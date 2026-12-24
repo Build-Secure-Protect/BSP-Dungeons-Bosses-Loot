@@ -1,0 +1,8 @@
+{
+  "parent": "bsp_dungeons_bosses_loot:block/libation_basin/size_3",
+  "textures": {
+    "stone": "bsp_dungeons_bosses_loot:block/vault_door/basalt_stone",
+    "dark": "bsp_dungeons_bosses_loot:block/vault_door/basalt_dark",
+    "cut": "bsp_dungeons_bosses_loot:block/turning_plinth/cut"
+  }
+}

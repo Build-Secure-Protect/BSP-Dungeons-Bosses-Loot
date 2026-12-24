@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "bsp_dungeons_bosses_loot:block/vault_door/basalt_stone"
+  }
+}

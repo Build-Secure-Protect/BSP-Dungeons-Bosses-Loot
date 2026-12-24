@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The seven trap blocks: three looks each</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a designer's board of the seven trap blocks, three looks each, for the owner to pick from
+   IDEA a surveyor's plates of the traps the Shardwrights left in their halls: each block alone on the bench, then set in a stretch of corridor and sprung
+   PICTURE one turning three.js viewer per block, looks A / B / C, a corridor cutaway or the block alone, the trap's moving parts played on a loop
+   COLOUR BSP dark board: ground #0F1115, panels #10151C, slots #0C0E12; teal player things, gold loot, red danger, violet for the shard glow
+   TYPE Silkscreen for labels and keys, IBM Plex Sans for text
+   LAYOUT title band and a jump row; seven bands, each a viewer left with its card right (stacked under 900px); rules; picks */
+:root{color-scheme:dark;--bg:#0F1115;--panel:#10151C;--slot:#0C0E12;--dim:#2A2F3A;--muted:#9AA3B5;--ink:#E6E9F0;--teal:#19D3B0;--violet:#B58CFF;--gold:#FFD23A;--red:#FF6B5C}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.6vw,44px) max(4vw,16px)}
+.px{font-family:Silkscreen,monospace;letter-spacing:0}
+h1{font:400 clamp(30px,4.4vw,46px)/1.05 Silkscreen,monospace;margin:0 0 10px;text-wrap:balance}
+h2{font:400 clamp(22px,2.8vw,30px)/1.1 Silkscreen,monospace;margin:0 0 6px;text-wrap:balance}
+h3{font:400 17px/1.2 Silkscreen,monospace;margin:0 0 4px}
+p{margin:0 0 10px;max-width:72ch}
+.lede{color:var(--muted);max-width:82ch}
+.note{color:var(--muted);font-size:14px}
+.wrap{max-width:1240px;margin:0 auto}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.jump a{font:400 12px/1 Silkscreen,monospace;color:var(--ink);text-decoration:none;background:var(--panel);border:1px solid var(--dim);padding:10px 10px;min-height:36px;display:inline-flex;align-items:center}
+.jump a:hover{border-color:var(--muted)}.jump a:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.tag{display:inline-block;font:400 11px/1 Silkscreen,monospace;padding:4px 6px;border:1px solid var(--dim);vertical-align:3px;margin-left:8px}
+.tag.mild{color:var(--muted)}.tag.mid{color:var(--gold);border-color:#5a4c1a}.tag.deadly{color:var(--red);border-color:#5a2a26}
+.dg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.dg{grid-template-columns:minmax(0,1fr)}}
+.view{position:relative;background:var(--slot);border:1px solid var(--dim);height:clamp(460px,68vh,640px);overflow:hidden}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.lbl{position:absolute;transform:translate(-50%,-100%);font:400 11px/1 Silkscreen,monospace;color:var(--ink);background:rgba(12,14,18,.82);border:1px solid var(--dim);padding:3px 5px;white-space:nowrap;pointer-events:none}
+.lbl.s{border-color:#ff2a1a;color:#ffc7bf}.lbl.e{border-color:var(--teal)}.lbl.p{border-color:var(--gold)}
+.top{position:absolute;left:8px;top:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px}
+.top .gap{width:8px}
+.bar{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}
+.beat{font:600 13px/1.35 "IBM Plex Sans",sans-serif;color:var(--ink);background:rgba(12,14,18,.86);border:1px solid var(--dim);padding:6px 8px;min-height:2.9em}
+.beat b{font:400 11px/1 Silkscreen,monospace;color:var(--gold);margin-right:6px}
+.tl{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--dim);padding:0 8px;min-height:36px;font:400 12px Silkscreen,monospace}
+.tl input{flex:1;accent-color:var(--teal);min-height:28px}
+.key{font:400 13px/1 Silkscreen,monospace;background:var(--panel);color:var(--ink);border:1px solid var(--dim);min-height:36px;min-width:36px;padding:0 10px;cursor:pointer}
+.key:hover{border-color:var(--muted)}.key:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.key[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}
+.card{background:var(--panel);border:1px solid var(--dim);padding:16px;display:flex;flex-direction:column;gap:10px}
+.card ul{margin:0;padding-left:18px}.card li{margin:2px 0}
+.card table{border-collapse:collapse;width:100%;font-size:14px}
+.card td,.card th{border-top:1px solid var(--dim);padding:5px 6px 5px 0;vertical-align:top;text-align:left}
+.card th{font:400 11px/1.3 Silkscreen,monospace;color:var(--muted);border-top:0}
+.how{font:400 11px/1.3 Silkscreen,monospace;white-space:nowrap}
+.how.model{color:var(--muted)}.how.renderer{color:var(--violet)}.how.anim{color:var(--teal)}.how.fx{color:var(--gold)}.how.rule{color:var(--red)}
+.eg{font:400 10px/1 Silkscreen,monospace;color:var(--gold);border:1px solid #5a4c1a;padding:2px 4px;margin-left:6px;vertical-align:2px}
+.sw{display:inline-block;width:11px;height:11px;margin-right:5px;vertical-align:-1px;border:1px solid #000}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+code{font-size:14px;overflow-wrap:anywhere}
+hr{border:0;border-top:1px solid var(--dim);margin:0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="band wrap">
+  <h1>The seven trap blocks: three looks each</h1>
+  <p class="lede">The Shardwrights guarded their halls with traps of their own making: runes that turn a thief back, statues that watch, floors that give way, blades, mirrors, sealing rooms and vents of fire. Each block below has three looks to pick from (A, B, C). IN CORRIDOR sets it in a short stretch of dungeon corridor, cut open on the near side, and plays the trap on a loop as a player would meet it; BLOCK ALONE shows the block itself on the bench. Drag to turn; use + and &minus; to zoom (or click the view, then scroll); slide TIME or press PAUSE to stop on a moment. Every number on this page is an example to settle in chat; the loops are sped up where the real wait is long.</p>
+  <nav class="jump" aria-label="The seven blocks">
+    <a href="#rune">1 Recall Rune</a><a href="#watcher">2 Watcher Statue</a><a href="#tiles">3 Crumbling Tiles</a><a href="#pendulum">4 Pendulum Blade</a><a href="#mirror">5 Mirror Shade</a><a href="#sealing">6 Sealing Room</a><a href="#vents">7 Flame Vents</a><a href="#rules">Rules</a><a href="#picks">Your picks</a>
+  </nav>
+</header>
+<main id="blocks"></main>
+
+<section class="band wrap" id="rules">
+  <h2>Rules for all seven</h2>
+  <div class="picks">
+    <div class="card"><h3>Only from the dungeons</h3><p class="note">Trap blocks are found only in the dungeons and are never crafted. Mined without silk touch they drop nothing; with silk touch they drop themselves. A trap works only where a dungeon placed it: one taken with silk touch and set down by a player anywhere (a base, another dungeon) is inert decoration. Trap blocks cannot be pushed by pistons.</p></div>
+    <div class="card"><h3>Never from outside</h3><p class="note">Plates, runes and tiles answer only to a player standing on them inside the dungeon; arrows, dropped items and mobs do not set them off. The moving parts keep time from the world's clock, so every player sees a blade, a vent or an eye at the same moment without extra packets.</p></div>
+    <div class="card"><h3>The Recall Rune's moves</h3><p class="note">It sends a player only within the same dungeon and the same world, to the last Memory Stone they passed there or to the entrance. It asks BSP-Core's Warp Ward first, never moves anyone into an unloaded chunk, and does nothing to a player whose inventory is still arriving from another server.</p></div>
+    <div class="card"><h3>Never a certain death</h3><p class="note">A Sealing Room's lever is always within reach, above the highest the sand can rise, and the sand stops while two blocks of air remain. Nothing a trap makes (falling tiles, sand, a shade's gear) can be picked up or drops as an item.</p></div>
+  </div>
+</section>
+
+<section class="band wrap">
+  <h2>How each part would be made</h2>
+  <div class="picks">
+    <div class="card"><h3><span class="how model">Baked model</span></h3><p class="note">A block's JSON model, baked once by the game: the carved stone, frames, grates, plates and every part that never moves. Glowing parts are an emissive (full-bright) layer of the same model.</p></div>
+    <div class="card"><h3><span class="how renderer">Block-entity renderer</span></h3><p class="note">Drawn every frame by our code: anything that turns, swings, slides or tracks a player (the blade, the eye, the spinning rings, the doors as they fall).</p></div>
+    <div class="card"><h3><span class="how fx">Particles</span> and <span class="how rule">server rules</span></h3><p class="note">Sparks, flame, sand streams and motes are client particles. What the trap does to a player (damage, effects, the send-back, the shade) is a server rule, each with a GameTest.</p></div>
+  </div>
+</section>
+
+<section class="band wrap" id="picks">
+  <h2>Your picks</h2>
+  <p class="note">Answer in chat by number; anything left out takes its default. The questions cover the look for each block (one letter each, or parts of two), the example numbers and the rules above.</p>
+  <p class="note">Example numbers and sample loops throughout; nothing on this page is made by the mod yet. The dungeon pages keep drawing these blocks as coloured stand-ins until the picks are made.</p>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+
+/* ---------- palette: the dungeon pages' block kinds, and the stand-ins they draw for the seven trap blocks ---------- */
+const K = {
+  stone:['#7c7e84'], brick:['#6e7178'], mossy:['#5e7254'], cracked:['#64666c'], deep:['#4a4b52'], deeptile:['#3c3d44'],
+  chis:['#8d8a7c'], polish:['#9b9a92'], calc:['#cfcdc2'], gold:['#c9a227'], tet:['#6B4FA3'], ill:['#19D3B0',1],
+  wood:['#7a5a36'], dwood:['#4f3a22'], iron:['#8e9096'], chain:['#3c3f46'], bone:['#e3dcc5'], soil:['#6b4f35'],
+  gravel:['#8a8478'], mural:['#9c7b55'], glyph:['#7ff0d8',1], lantern:['#ffcf6b',1], candle:['#ffe2a0',1], banner:['#8b2f2f'],
+  rope:['#b59a6a'], leaf:['#3f6b35'], grass:['#4f7a3a'], water:['#3a6fb0'], plinth:['#a8a69b'], sand:['#d8c99a'],
+  chB:['#9AA3B5',1], chM:['#19D3B0',1], chE:['#B58CFF',1], chL:['#FFD23A',1], guard:['#FF6B5C',1], boss:['#ff3b2b',1],
+  altar:['#26222a'], ember:['#ff5a3a',1], redstone:['#ff2a1a',1], door:['#2b2730'], tile:['#3fd9bb',1], mirror:['#cfe9ff',1], lever:['#b0b4bc']
+};
+Object.assign(K, { bell:['#b8893a'], lava:['#ff6a1a',1], drip:['#a58f78'], dispSlow:['#5f7fb8'], dispPoison:['#4f8f3a'],
+  rune:['#9b6bff',1], memst:['#5ad1ff',1], watch:['#bdb6a0'], eye:['#ff3030',1], crumb:['#b59a72'], blade:['#d8dce3'],
+  mshade:['#8fb0ff',1], sealdoor:['#6a2f2f'], sandtrap:['#e6cf86'], vent:['#3b2b24'], flame:['#ff9a2a',1] });
+
+/* ---------- seeded random ---------- */
+function rng(seed){ let s = seed % 2147483647; if (s <= 0) s += 2147483646; return () => (s = s * 16807 % 2147483647) / 2147483647; }
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TAU = Math.PI * 2;
+
+/* ---------- timing helpers for the loops ---------- */
+const clamp = (v,a,b) => v<a ? a : v>b ? b : v;
+const ramp = (t,a,b) => clamp((t-a)/(b-a),0,1);
+const sm = (t,a,b) => { const u = ramp(t,a,b); return u*u*(3-2*u); };
+const pulse = (t,a,b,c,d) => Math.min(sm(t,a,b), 1-sm(t,c,d));
+const lerp = (a,b,u) => a + (b-a)*u;
+const wrapA = a => { while (a>Math.PI) a -= TAU; while (a<-Math.PI) a += TAU; return a; };
+/* a walk along keys [[t,x,z],...]: position, heading and whether moving */
+function track(keys, t){
+  if (t <= keys[0][0]) return {x:keys[0][1], z:keys[0][2], dx:1, dz:0, moving:false, speed:0};
+  for (let i=1;i<keys.length;i++){ const a = keys[i-1], b = keys[i];
+    if (t <= b[0]){ const u = (t-a[0])/(b[0]-a[0]||1), dx = b[1]-a[1], dz = b[2]-a[2], d = Math.hypot(dx,dz);
+      return {x:lerp(a[1],b[1],u), z:lerp(a[2],b[2],u), dx:d?dx/d:1, dz:d?dz/d:0, moving:d>0.001, speed:d/(b[0]-a[0]||1)}; } }
+  const l = keys[keys.length-1]; return {x:l[1], z:l[2], dx:1, dz:0, moving:false, speed:0};
+}
+/* the heading a figure faces; kept when it stops */
+function heading(keys, t){ let h = {dx:1,dz:0}; for (let i=1;i<keys.length;i++){ const a = keys[i-1], b = keys[i]; if (keys[i-1][0] > t) break;
+  const dx = b[1]-a[1], dz = b[2]-a[2], d = Math.hypot(dx,dz); if (d>0.001) h = {dx:dx/d, dz:dz/d}; } return h; }
+
+/* ---------- materials and pixel textures (16 px a block, as the game draws them) ---------- */
+function M(c,o){ o = o||{};
+  const m = new THREE.MeshStandardMaterial({color:new THREE.Color(c), roughness:o.r!=null?o.r:0.88, metalness:o.m||0, flatShading:!!o.f});
+  if (o.e){ m.emissive = new THREE.Color(o.ec||c); m.emissiveIntensity = o.e; }
+  if (o.op!=null){ m.transparent = true; m.opacity = o.op; m.depthWrite = !!o.dw; }
+  if (o.ds) m.side = THREE.DoubleSide;
+  if (o.map) m.map = o.map;
+  return m; }
+function GLOW(c,op){ const m = new THREE.MeshBasicMaterial({color:new THREE.Color(c), transparent:true, opacity:op==null?0.6:op, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide}); return m; }
+const TEX = {};
+function hexRGB(h){ const n = parseInt(h.slice(1),16); return [(n>>16)&255,(n>>8)&255,n&255]; }
+function tex(kind){
+  if (TEX[kind]) return TEX[kind];
+  const c = document.createElement('canvas'); c.width = 16; c.height = 16; const g = c.getContext('2d');
+  let seed = 7; for (const ch of kind) seed = (seed*31 + ch.charCodeAt(0)) % 99991; const r = rng(seed);
+  const px = (x,y,h,j) => { const [R,G,B] = hexRGB(h), d = (r()-0.5)*(j==null?26:j); g.fillStyle = `rgb(${clamp(R+d,0,255)|0},${clamp(G+d,0,255)|0},${clamp(B+d,0,255)|0})`; g.fillRect(x,y,1,1); };
+  const base = {brick:'#7a7c82', mossy:'#74776f', cracked:'#6e7076', tile:'#44454c', stone:'#717278', deep:'#4b4c53', sand:'#d9c48e',
+    gravel:'#7f7a72', wood:'#6b4a2b', rough:'#8f8b7d', dark:'#2e2c33', bronze:'#9a6b33', iron:'#a4a8ae', obsid:'#1d1828', mosaic:'#3b3f5a', soil:'#5a4430'}[kind] || '#777777';
+  for (let y=0;y<16;y++) for (let x=0;x<16;x++) px(x,y,base, kind==='sand'?30:kind==='gravel'?60:24);
+  if (kind==='brick' || kind==='mossy' || kind==='cracked'){
+    for (let x=0;x<16;x++){ px(x,0,'#56585d',10); px(x,8,'#56585d',10); }
+    for (let y=1;y<8;y++){ px(0,y,'#56585d',10); } for (let y=9;y<16;y++){ px(8,y,'#56585d',10); }
+    for (let x=1;x<16;x++){ px(x,1,'#8a8c92',10); px(x,9,'#8a8c92',10); } }
+  if (kind==='mossy') for (let i=0;i<34;i++){ const x = (r()*16)|0, y = (r()*16)|0; px(x,y,'#4f6b3c',30); if (r()<0.6) px(clamp(x+1,0,15),y,'#5f7c45',30); }
+  if (kind==='cracked'){ let x = 3, y = 2; for (let i=0;i<14;i++){ px(x,y,'#3a3b40',8); x = clamp(x+((r()*3)|0)-1+ (i%2),0,15); y = clamp(y+1,0,15); } }
+  if (kind==='tile'){ for (let i=0;i<16;i++){ px(i,0,'#2c2d33',8); px(i,8,'#2c2d33',8); px(0,i,'#2c2d33',8); px(8,i,'#2c2d33',8); } }
+  if (kind==='wood'){ for (let x=0;x<16;x++){ px(x,4,'#4f3720',10); px(x,9,'#4f3720',10); px(x,14,'#4f3720',10); } }
+  if (kind==='mosaic'){ const cs = ['#2e3352','#4a3f78','#3a5a78','#5b4a8f','#26304a']; for (let y=0;y<16;y+=2) for (let x=0;x<16;x+=2){ const cc = cs[(r()*cs.length)|0]; px(x,y,cc,14);px(x+1,y,cc,14);px(x,y+1,cc,14);px(x+1,y+1,'#1a1d2c',8); } }
+  const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter;
+  return TEX[kind] = t; }
+
+/* ---------- shape helpers: each adds a mesh to g and returns it ---------- */
+function place(o,g,x,y,z,rx,ry,rz){ o.position.set(x||0,y||0,z||0); if (rx||ry||rz) o.rotation.set(rx||0,ry||0,rz||0); g.add(o); return o; }
+const bx = (g,m,w,h,d,x,y,z,rx,ry,rz) => place(new THREE.Mesh(new THREE.BoxGeometry(w,h,d), m), g,x,y,z,rx,ry,rz);
+const cy = (g,m,rt,rb,h,x,y,z,seg,rx,ry,rz) => place(new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||16), m), g,x,y,z,rx,ry,rz);
+const co = (g,m,r,h,x,y,z,seg,rx,ry,rz) => place(new THREE.Mesh(new THREE.ConeGeometry(r,h,seg||12), m), g,x,y,z,rx,ry,rz);
+const sp = (g,m,r,x,y,z,sx,sy,sz,seg) => { const o = place(new THREE.Mesh(new THREE.SphereGeometry(r,seg||16,Math.max(6,(seg||16)>>1)), m), g,x,y,z); o.scale.set(sx||1,sy||1,sz||1); return o; };
+const to = (g,m,R,t,x,y,z,rx,ry,rz,arc,seg) => place(new THREE.Mesh(new THREE.TorusGeometry(R,t,8,seg||28,arc||TAU), m), g,x,y,z,rx,ry,rz);
+const oc = (g,m,r,x,y,z,sx,sy,sz) => { const o = place(new THREE.Mesh(new THREE.OctahedronGeometry(r,0), m), g,x,y,z); o.scale.set(sx||1,sy||1,sz||1); return o; };
+const ic = (g,m,r,x,y,z,sx,sy,sz,d) => { const o = place(new THREE.Mesh(new THREE.DodecahedronGeometry(r,d||0), m), g,x,y,z); o.scale.set(sx||1,sy||1,sz||1); return o; };
+const ex = (g,m,shape,depth,x,y,z,rx,ry,rz,bev) => place(new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth, bevelEnabled:!!bev, bevelThickness:bev||0, bevelSize:bev||0, bevelSegments:2, curveSegments:18}), m), g,x,y,z,rx,ry,rz);
+const lathe = (g,m,pts,x,y,z,seg) => place(new THREE.Mesh(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0],p[1])), seg||20), m), g,x,y,z);
+const grp = (g,x,y,z,rx,ry,rz) => place(new THREE.Group(), g,x,y,z,rx,ry,rz);
+/* a glyph drawn as short bars on a face: segs [[x0,y0,x1,y1],...] in a unit square, laid flat (y up) or upright */
+function glyph(g,m,segs,size,thick,x,y,z,upright){ const gg = grp(g,x,y,z); for (const [a,b,c,d] of segs){
+  const L = Math.hypot(c-a,d-b)*size, mx = ((a+c)/2-0.5)*size, my = ((b+d)/2-0.5)*size, ang = Math.atan2(d-b,c-a);
+  if (upright) bx(gg,m,L+thick,thick,thick*0.8,mx,my,0,0,0,ang); else bx(gg,m,L+thick,thick*0.8,thick,mx,0,-my,0,ang,0); } return gg; }
+const GLYPHS = [ [[0.2,0,0.2,1],[0.2,1,0.75,0.75],[0.75,0.75,0.2,0.5],[0.2,0.5,0.8,0]], [[0.5,0,0.5,1],[0.15,0.7,0.85,0.7],[0.2,0.2,0.5,0.5],[0.8,0.2,0.5,0.5]],
+  [[0.2,0,0.8,1],[0.8,0,0.2,1],[0.5,0,0.5,0.35]], [[0.2,1,0.2,0],[0.2,0,0.8,0],[0.8,0,0.8,0.6],[0.8,0.6,0.4,0.6]], [[0.5,0,0.5,1],[0.5,1,0.15,0.6],[0.5,1,0.85,0.6],[0.2,0.25,0.8,0.25]],
+  [[0.2,0,0.5,1],[0.5,1,0.8,0],[0.3,0.4,0.7,0.4]], [[0.15,0.5,0.85,0.5],[0.5,0.15,0.5,0.85],[0.25,0.25,0.75,0.75]], [[0.2,1,0.8,1],[0.8,1,0.2,0],[0.2,0,0.8,0]] ];
+/* the outline of one block's space, to show size on the bench */
+function cellBox(g,x,y,z,h){ const e = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1,h||1,1)), new THREE.LineBasicMaterial({color:0x3a4150, transparent:true, opacity:0.9}));
+  return place(e,g,x,y+(h||1)/2,z); }
+
+/* ---------- a flame: tongues of additive cones that flicker ---------- */
+function flame(g,o){ o = o||{}; const fg = grp(g,0,0,0), tongues = [], n = o.n||5, h = o.h||1.6, r = o.r||0.28;
+  const outer = GLOW(o.c1||'#ff6a1a',0.55), inner = GLOW(o.c2||'#ffd27a',0.8), core = o.c3 ? GLOW(o.c3,0.7) : null;
+  for (let i=0;i<n;i++){ const a = i/n*TAU, d = i===0 ? 0 : r*0.45, t = place(new THREE.Mesh(new THREE.ConeGeometry(r*(i===0?1:0.6),h*(i===0?1:0.7),10,1,true), i===0?outer:inner), fg, Math.cos(a)*d, 0, Math.sin(a)*d);
+    tongues.push({m:t, a, ph:i*1.7, base:i===0?1:0.7}); }
+  if (core) tongues.push({m:place(new THREE.Mesh(new THREE.ConeGeometry(r*0.35,h*0.8,8,1,true), core), fg,0,0,0), a:0, ph:0.4, base:0.8});
+  fg.visible = false;
+  return { g:fg, set(k,t){ fg.visible = k>0.02; if (!fg.visible) return;
+    for (const q of tongues){ const f = 0.82 + 0.18*Math.sin(t*23+q.ph) + 0.08*Math.sin(t*37+q.ph*2), hh = h*q.base*k*f;
+      q.m.scale.set(0.6+0.4*k, Math.max(0.01,k*f), 0.6+0.4*k); q.m.position.y = hh/2; q.m.rotation.z = 0.08*Math.sin(t*9+q.ph); } } }; }
+
+/* ---------- a player figure (and the shade, its dark copy) ---------- */
+function figure(o){ o = o||{};
+  const g = new THREE.Group(), mats = [];
+  const mk = (c,opt) => { const m = o.shade ? M(o.shade, {op:o.op==null?0.82:o.op, e:0.25, r:0.5}) : M(c,opt); mats.push(m); return m; };
+  const skin = mk('#c99d78'), shirt = mk(o.shirt||'#1d8f7c'), trim = mk('#e6d9b8'), pants = mk('#3b4152'), boot = mk('#2a2522'), hair = mk('#3a2a1c');
+  const legL = grp(g,0,0.72,-0.13), legR = grp(g,0,0.72,0.13);
+  for (const lg of [legL,legR]){ bx(lg,pants,0.24,0.6,0.24,0,-0.3,0); bx(lg,boot,0.26,0.14,0.26,0.01,-0.65,0); }
+  const body = grp(g,0,0.72,0);
+  bx(body,shirt,0.26,0.72,0.5,0,0.36,0); bx(body,trim,0.27,0.06,0.5,0,0.06,0); bx(body,mk('#5a3b22'),0.28,0.07,0.52,0,0.14,0);
+  const armL = grp(g,0,1.38,-0.37), armR = grp(g,0,1.38,0.37);
+  for (const ar of [armL,armR]){ bx(ar,shirt,0.22,0.3,0.22,0,-0.12,0); bx(ar,skin,0.21,0.4,0.21,0,-0.47,0); }
+  const head = grp(g,0,1.44,0);
+  bx(head,skin,0.44,0.44,0.44,0,0.22,0); bx(head,hair,0.46,0.12,0.46,0,0.42,0); bx(head,hair,0.18,0.3,0.46,-0.15,0.27,0);
+  const eyeM = o.shade ? M('#ff4a3a',{e:2.2}) : mk('#2b2b33'); if (o.shade) mats.push(eyeM);
+  bx(head,eyeM,0.02,0.06,0.08,0.225,0.24,-0.1); bx(head,eyeM,0.02,0.06,0.08,0.225,0.24,0.1);
+  if (o.armour){ const ar = o.shade ? M(o.armourShade||'#9aa4b4',{op:0.55,e:0.15,m:0.6,r:0.35}) : M('#c6cad1',{m:0.75,r:0.32}); mats.push(ar);
+    bx(head,ar,0.5,0.2,0.5,0,0.4,0); bx(head,ar,0.5,0.24,0.06,-0.02,0.24,-0.22); bx(head,ar,0.5,0.24,0.06,-0.02,0.24,0.22); bx(head,ar,0.06,0.24,0.5,-0.22,0.24,0);
+    bx(body,ar,0.32,0.5,0.56,0,0.46,0); bx(body,ar,0.33,0.06,0.56,0,0.22,0);
+    for (const a2 of [armL,armR]) bx(a2,ar,0.27,0.22,0.27,0,-0.05,0);
+    for (const lg of [legL,legR]) bx(lg,ar,0.28,0.16,0.28,0.01,-0.62,0); }
+  let sword = null;
+  if (o.sword){ const bl = o.shade ? M(o.armourShade||'#9aa4b4',{op:0.6,e:0.3,m:0.6,r:0.3}) : M('#d9dde3',{m:0.85,r:0.25}); mats.push(bl);
+    sword = grp(armR,0.05,-0.62,0,0,0,0); bx(sword,bl,0.05,0.85,0.11,0,0.5,0); co(sword,bl,0.07,0.16,0,1.0,0,4); bx(sword,mk('#6b4a2b'),0.07,0.2,0.07,0,0,0); bx(sword,mk('#c9a227'),0.08,0.05,0.3,0,0.1,0);
+    sword.rotation.z = -1.25; }
+  const fire = grp(g,0,0,0); const flames = []; for (let i=0;i<5;i++){ const a = i/5*TAU, f = flame(fire,{h:0.9+0.4*(i%2), r:0.18, n:3}); f.g.position.set(Math.cos(a)*0.22,0.2+0.35*(i%3),Math.sin(a)*0.28); flames.push(f); }
+  const api = { g, head, armL, armR,
+    at(x,y,z,dx,dz){ g.position.set(x,y,z); g.rotation.y = Math.atan2(-dz,dx); },
+    walk(ph,amp){ const s = Math.sin(ph)*amp; legL.rotation.z = s; legR.rotation.z = -s; armL.rotation.z = -s*0.8; armR.rotation.z = s*0.8; },
+    strike(k){ armR.rotation.z = lerp(armR.rotation.z, 1.9*Math.sin(k*Math.PI), clamp(k*4,0,1)); },
+    opacity(a){ g.visible = a>0.02; for (const m of mats){ if (!m.userData.op0) m.userData.op0 = m.opacity; m.transparent = true; m.opacity = a*m.userData.op0; m.depthWrite = a>0.98 && !o.shade; } },
+    burn(k,t){ for (const f of flames) f.set(k,t); } };
+  return api; }
+
+/* ---------- the corridor cutaway: a 3-wide, 4-high stone corridor running along x, open on the near (+z) side ---------- */
+function corridor(root,o){ o = o||{};
+  const x0 = o.x0==null?-7:o.x0, x1 = o.x1==null?7:o.x1, r = rng(o.seed||11), cells = new Map(), skip = new Set(o.skip||[]);
+  const key = (x,y,z) => x+','+y+','+z;
+  const put = (x,y,z,t) => { if (!skip.has(key(x,y,z))) cells.set(key(x,y,z),{x,y,z,t}); };
+  const wallKind = () => { const q = r(); return q<0.16 ? 'mossy' : q<0.3 ? 'cracked' : 'brick'; };
+  for (let x=x0;x<=x1;x++){
+    for (let z=-1;z<=1;z++) put(x,-1,z,'tile');
+    for (let y=-1;y<=4;y++) put(x,y,-2,wallKind());
+    for (let z=-1;z<=1;z++) put(x,4,z,wallKind());
+    for (let y=-5;y<=-2;y++) for (let z=-2;z<=2;z++) put(x,y,z, y<-3 ? 'deep' : 'stone');
+    for (let y=-5;y<=-1;y++) put(x,y,2,'stone');
+  }
+  if (o.pit){ const [a,b,c,d,dep] = o.pit; for (let x=a;x<=b;x++) for (let z=c;z<=d;z++){ for (let y=-1;y>=-dep;y--) cells.delete(key(x,y,z)); cells.set(key(x,-dep-1,z),{x,y:-dep-1,z,t:'gravel'}); }
+    for (let x=a-1;x<=b+1;x++) for (let y=-dep;y<=-2;y++) for (const z of [c-1,d+1]) if (cells.has(key(x,y,z))) cells.get(key(x,y,z)).t = 'brick'; }
+  for (const [x,y,z,t] of (o.add||[])) cells.set(key(x,y,z),{x,y,z,t});
+  for (const k of skip) cells.delete(k);
+  const by = {}; for (const c of cells.values()) (by[c.t] || (by[c.t] = [])).push(c);
+  const box = new THREE.BoxGeometry(1,1,1), d = new THREE.Object3D();
+  for (const t in by){ const arr = by[t], m = new THREE.InstancedMesh(box, M('#ffffff',{map:tex(t), r:0.95}), arr.length);
+    arr.forEach((c,i) => { d.position.set(c.x, c.y+0.5, c.z); d.updateMatrix(); m.setMatrixAt(i, d.matrix); }); m.instanceMatrix.needsUpdate = true; root.add(m); }
+  /* the cut faces: a pale line where the near wall and floor are sliced */
+  const cut = M('#2c303a',{r:1}); bx(root,cut,x1-x0+1,0.04,0.02,(x0+x1)/2,-0.02,2.51); bx(root,cut,x1-x0+1,0.02,4.6,(x0+x1)/2,-5.0,0.2);
+  /* lanterns on the back wall, each with its light */
+  const lights = [];
+  for (const lx of (o.lanterns||[-4,4])){ const lg = grp(root,lx,2.75,-1.32); const iron = M('#3c3f46',{m:0.6,r:0.5});
+    bx(lg,iron,0.06,0.06,0.3,0,0.32,-0.08); bx(lg,iron,0.3,0.05,0.3,0,0.22,0); bx(lg,M('#ffcf6b',{e:1.6}),0.22,0.26,0.22,0,0.05,0); bx(lg,iron,0.3,0.05,0.3,0,-0.1,0);
+    for (const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]) bx(lg,iron,0.03,0.3,0.03,a*0.12,0.06,b*0.12);
+    const L = new THREE.PointLight(0xffc27a, 0.9, 9, 2); L.position.set(lx,2.6,-0.7); root.add(L); lights.push(L); }
+  return { has:(x,y,z) => cells.has(key(x,y,z)), lights };
+}
+
+/* ---------- the bench: a slot-coloured floor plate for BLOCK ALONE ---------- */
+function bench(root,w,d){ const m = M('#151922',{r:1}); bx(root,m,w,0.1,d,0,-0.05,0);
+  const grid = new THREE.GridHelper(Math.max(w,d), Math.max(w,d), 0x2a2f3a, 0x1d222c); grid.position.y = 0.002; root.add(grid); }
+
+/* ======================= the seven blocks: story (the loop), spots, and three looks each ======================= */
+/* a look's units build one block into g (origin at the block cell's bottom centre, front toward +x) and return anim(ev,t) */
+const BLOCKS = [];
+const stoneM = () => M('#ffffff',{map:tex('stone'), r:0.95});
+const roughM = (c) => M(c||'#ffffff',{map:tex('rough'), r:0.95});
+const deepM = () => M('#ffffff',{map:tex('deep'), r:0.95});
+const bronze = () => M('#a8752f',{m:0.75,r:0.35});
+const goldM = () => M('#d4ab2c',{m:0.8,r:0.3});
+const ironM = () => M('#9ea3ab',{m:0.8,r:0.32});
+const darkM = () => M('#0b0a0f',{r:1});
+const fadeIn = (t,a,b) => sm(t,a,b);
+
+/* ---------- 1. Recall Rune, with its Memory Stone ---------- */
+BLOCKS.push({ id:'rune', n:1, name:'Recall Rune', sub:'and its Memory Stone', band:'mid', L:10,
+  lede:'A rune in the floor. A player who steps on it is sent back to the last Memory Stone they passed in this dungeon, or to the entrance if they passed none. The Memory Stone stands earlier on the path and marks every player who walks by.',
+  stand:[['rune','Recall Rune'],['memst','Memory Stone']],
+  does:['Stepping on the rune charges it for a moment, then sends the player back, wherever they stand by then.','Passing within reach of a Memory Stone marks the player; the newest mark in this dungeon wins. Marks are forgotten when the player leaves the dungeon.','No mark: back to the dungeon\'s entrance.','Only players; mobs, items and arrows do nothing.','Only within the same dungeon and world; Warp Ward, loaded chunks and inventory sync are checked first, or the rune fizzles.'],
+  nums:[['Charge before the send','0.5 s'],['Memory Stone reach','3 blocks'],['Rune rest after a send','3 s (that player)'],['Fizzle if the spot is blocked','yes, with a message'],['Mark forgotten','on leaving the dungeon, or after 30 min']],
+  beats:[[0,'A player walks the corridor.'],[0.95,'Passing the Memory Stone marks them: its crystal lights (example: within 3 blocks).'],[4.4,'They step on the Recall Rune: it charges (example: 0.5 s)...'],[4.9,'...and sends them back to the Memory Stone they passed.'],[5.6,'The rune rests (example: 3 s for that player) before it works on them again.'],[9.3,'The next player meets it fresh.']],
+  corr:{skip:['3,-1,0'], lanterns:[-5,5]},
+  spots:{ corr:[['rune',3,-1,0,0,{},'Recall Rune','s',0.5],['stone',-3,0,-1,-Math.PI/2,{},'Memory Stone','e',1.4]],
+          block:[['rune',-0.8,0,0,0,{}],['stone',0.9,0,0,-Math.PI/2,{}]] },
+  cam:{ corr:{yaw:0.25,pitch:0.3,dist:15,tgt:[0,1.1,0]}, block:{yaw:0.5,pitch:0.42,dist:5.2,tgt:[0,0.35,0]} },
+  player:{},
+  keys:[[0,-7.5,0.2],[0.4,-7.5,0.2],[4.4,2.9,0.1]],
+  story(t,mode){ const ev = {t};
+    ev.mark = pulse(t,0.95,1.3,9.4,9.9); ev.ring = t>0.95 && t<2.2 ? ramp(t,0.95,2.2) : 0;
+    ev.charge = pulse(t,4.4,4.9,4.95,5.15); ev.flash = pulse(t,4.85,4.95,5.0,5.6); ev.cool = pulse(t,5.0,5.2,7.6,8.2);
+    ev.spin = 0.5*t + 9*Math.pow(ramp(t,4.4,5.0),2) + 9*ramp(t,5.0,5.6);
+    if (mode==='corr'){ const k = this.keys, p = track(k,t), h = heading(k,t);
+      let op = Math.min(fadeIn(t,0,0.3), 1-sm(t,4.9,5.05)); let x = p.x, z = p.z, dx = h.dx, dz = h.dz, walk = p.moving ? t*7 : 0;
+      if (t>=5.05){ x = -2.2; z = 0.3; dx = 1; dz = 0; walk = 0; op = Math.min(sm(t,5.3,5.6), 1-sm(t,9.4,9.9)); }
+      ev.p = {x, y:0, z, dx, dz, walk, amp:p.moving?0.55:0, op}; ev.fx = t>5.25 && t<5.9 ? ramp(t,5.25,5.9) : 0; }
+    return ev; },
+  extra(ctx){ /* sparks where the player reappears */ const g = grp(ctx.root,-2.2,0,0.3), m = GLOW('#c9b2ff',0.7), motes = [];
+    for (let i=0;i<14;i++) motes.push(sp(g,m,0.04,0,0,0,1,1,1,6));
+    return (ev,t) => { const k = ev.fx||0; g.visible = ctx.mode==='corr' && k>0;
+      motes.forEach((q,i) => { const a = i*2.4, r = 0.25+0.35*k; q.position.set(Math.cos(a+k*3)*r, 0.2+k*1.6*((i%5)/5+0.3), Math.sin(a+k*3)*r); }); m.opacity = 0.8*(1-k); }; },
+  looks:{
+    A:{ name:'Glyph circle', idea:'A dark flagstone carved with a ring of eight glyphs round a sunken disc. The inner ring turns slowly as it waits and spins up as it charges; a violet column flashes as it sends. Its Memory Stone is a rough standing stone with a carved spiral and a teal crystal that lights when it marks a player.',
+      parts:[['Flagstone, bronze ring, glyph inlay, corner studs','model'],['Glyph glow','model','an emissive layer of the same model, brighter as it charges'],['The turning inner ring and centre gem','renderer'],['Violet column and sparks on the send','fx'],['Standing stone with spiral and crystal socket','model'],['Crystal lighting and the ring of light when it marks','anim'],['Charge, send, marks','rule']],
+      units:{
+        rune(g){ bx(g,deepM(),1,1,1,0,0.5,0); const dm = darkM(), br = bronze(), gl = M('#9b6bff',{e:0.5});
+          cy(g,M('#16131e',{r:0.7}),0.43,0.43,0.02,0,1.0,0,32); to(g,br,0.43,0.025,0,1.01,0,Math.PI/2,0,0,TAU,48);
+          for (const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ cy(g,br,0.045,0.05,0.03,a*0.42,1.0,b*0.42,8); bx(g,dm,0.98,0.015,0.03,0,0.995,b*0.485); bx(g,dm,0.03,0.015,0.98,a*0.485,0.995,0); }
+          for (let i=0;i<8;i++){ const a = i/8*TAU, gg = glyph(g,gl,GLYPHS[i],0.11,0.018,Math.cos(a)*0.34,1.014,Math.sin(a)*0.34); gg.rotation.y = -a+Math.PI/2; }
+          const inner = grp(g,0,1.015,0); to(inner,gl,0.22,0.014,0,0,0,Math.PI/2,0,0,TAU*0.8,40); to(inner,gl,0.16,0.01,0,0,0,Math.PI/2,0,0,TAU*0.6,30);
+          for (let i=0;i<4;i++){ const a = i/4*TAU; bx(inner,gl,0.07,0.012,0.02,Math.cos(a)*0.22,0,Math.sin(a)*0.22,0,-a,0); }
+          const gem = oc(g,M('#c9a8ff',{e:0.8,r:0.2,m:0.2}),0.06,0,1.06,0,1,1.5,1);
+          const col = cy(g,GLOW('#a37bff',0),0.42,0.42,3.2,0,2.6,0,24); col.material.opacity = 0;
+          const L = new THREE.PointLight(0x9b6bff,0,5,2); L.position.set(0,1.4,0); g.add(L);
+          return (ev,t) => { const c = ev.charge, f = ev.flash, dim = 1-0.8*ev.cool; gl.emissiveIntensity = (0.45+0.15*Math.sin(t*2.2))*dim + 2.6*c + 3*f;
+            inner.rotation.y = ev.spin; gem.rotation.y = -ev.spin*1.5; gem.position.y = 1.06+0.02*Math.sin(t*3)+0.08*c;
+            col.material.opacity = 0.55*f; col.scale.set(1-0.3*f,1,1-0.3*f); L.intensity = 0.25*dim + 2.5*c + 4*f; }; },
+        stone(g){ const st = roughM('#9a968a');
+          for (const [x,z,s] of [[0.22,0.18,0.12],[-0.2,0.24,0.1],[0.18,-0.25,0.09],[-0.26,-0.12,0.11]]) ic(g,stoneM(),s,x,s*0.5,z,1.2,0.6,1);
+          const m = cy(g,st,0.2,0.3,0.92,0,0.46,0,6); m.rotation.z = 0.04; m.material.flatShading = true;
+          const fr = grp(g,0.255,0.55,0,0,0,0); const carve = M('#4c4a44',{r:1});
+          for (let i=0;i<3;i++) to(fr,carve,0.04+i*0.035,0.009,0,-0.12,0,0,Math.PI/2,0,TAU*0.75,20);
+          to(g,bronze(),0.065,0.018,0.23,0.75,0,0,Math.PI/2,0,TAU,20);
+          const cr = oc(g,M('#5ad1ff',{e:0.3,r:0.2}),0.055,0.245,0.75,0,0.7,1.3,0.7);
+          for (const [y,z] of [[0.1,0.2],[0.3,-0.18],[0.62,0.12]]) bx(g,M('#4f6b3c'),0.06,0.07,0.09,0.24-y*0.06,y,z);
+          const ring = to(g,GLOW('#5ad1ff',0),1,0.03,0,0.03,0,Math.PI/2,0,0,TAU,64);
+          const L = new THREE.PointLight(0x5ad1ff,0,4,2); L.position.set(0.5,0.8,0); g.add(L);
+          return (ev,t) => { cr.material.emissiveIntensity = 0.3 + 2.2*ev.mark + 0.2*Math.sin(t*4)*ev.mark; L.intensity = 1.0*ev.mark;
+            const r = ev.ring; ring.visible = r>0; ring.scale.set(0.3+2.7*r,0.3+2.7*r,1); ring.material.opacity = 0.7*(1-r); }; } } },
+    B:{ name:'Shard compass', idea:'A bronze octagon set in deepslate, cut with eight grooves and four compass points round a violet glass dome. A needle above the dome wanders while it waits and spins when it charges. Its Memory Stone is a carved post with a bracket, a short chain and a hanging shard that swings and lights as it marks.',
+      parts:[['Deepslate block, bronze octagon, grooves, points, rivets','model'],['Glass dome glow','model','emissive layer'],['The wandering, spinning needle','renderer'],['Column and sparks on the send','fx'],['Carved post, bracket, chain','model'],['The hanging shard, its swing and glow','renderer'],['Charge, send, marks','rule']],
+      units:{
+        rune(g){ bx(g,deepM(),1,1,1,0,0.5,0); const br = bronze(), dm = darkM();
+          cy(g,br,0.46,0.48,0.05,0,1.0,0,8);
+          for (let i=0;i<8;i++){ const a = i/8*TAU+Math.PI/8; bx(g,dm,0.22,0.012,0.025,Math.cos(a)*0.3,1.026,Math.sin(a)*0.3,0,-a,0); sp(g,br,0.022,Math.cos(a)*0.42,1.03,Math.sin(a)*0.42,1,0.6,1,8); }
+          for (let i=0;i<4;i++){ const a = i/4*TAU; const c = co(g,M('#d4ab2c',{m:0.8,r:0.3}),0.05,0.16,Math.cos(a)*0.3,1.04,Math.sin(a)*0.3,4); c.rotation.set(0,-a,-Math.PI/2); c.scale.set(1,1,0.4); }
+          to(g,br,0.15,0.02,0,1.03,0,Math.PI/2,0,0);
+          const dome = sp(g,M('#9b6bff',{e:0.6,r:0.15,m:0.1,op:0.9,dw:true}),0.13,0,1.025,0,1,0.6,1,20);
+          const nd = grp(g,0,1.13,0); const nm = M('#e6d6a8',{m:0.8,r:0.25});
+          co(nd,nm,0.035,0.28,0.14,0,0,4,0,0,-Math.PI/2); co(nd,M('#ff6b5c',{m:0.5,r:0.3}),0.035,0.28,-0.14,0,0,4,0,0,Math.PI/2); cy(nd,br,0.03,0.03,0.04,0,0,0,10);
+          const col = cy(g,GLOW('#a37bff',0),0.42,0.42,3.2,0,2.6,0,8); const L = new THREE.PointLight(0x9b6bff,0,5,2); L.position.set(0,1.4,0); g.add(L);
+          return (ev,t) => { const dim = 1-0.8*ev.cool; dome.material.emissiveIntensity = 0.6*dim + 2.4*ev.charge + 3*ev.flash;
+            nd.rotation.y = 0.5*Math.sin(t*0.9) + 0.25*Math.sin(t*2.3) + ev.spin*2.5*(ev.charge+ev.flash>0.01?1:0);
+            col.material.opacity = 0.5*ev.flash; L.intensity = 0.2*dim + 2.5*ev.charge + 4*ev.flash; }; },
+        stone(g){ const st = M('#ffffff',{map:tex('rough')});
+          bx(g,st,0.46,0.12,0.46,0,0.06,0); bx(g,st,0.3,0.5,0.3,0,0.37,0); bx(g,st,0.4,0.1,0.4,0,0.67,0); bx(g,st,0.34,0.06,0.34,0,0.75,0);
+          const carve = M('#5d5a50',{r:1}); glyph(g,M('#5ad1ff',{e:0.3}),GLYPHS[4],0.18,0.025,0.152,0.4,0,true).rotation.y = Math.PI/2;
+          bx(g,carve,0.02,0.04,0.32,0.152,0.18,0); const br = bronze();
+          cy(g,br,0.022,0.022,0.42,0,0.98,0,8); bx(g,br,0.03,0.03,0.3,0,1.18,0.13); cy(g,br,0.03,0.03,0.03,0,1.18,0.27,8,0,0,Math.PI/2);
+          const hang = grp(g,0,1.17,0.27); const cm = M('#3c3f46',{m:0.6,r:0.5});
+          for (let i=0;i<3;i++) to(hang,cm,0.025,0.007,0,-0.04-i*0.04,0,0,i%2?Math.PI/2:0,0);
+          const sh = oc(hang,M('#5ad1ff',{e:0.3,r:0.15,m:0.1}),0.06,0,-0.23,0,0.8,2.0,0.8);
+          const L = new THREE.PointLight(0x5ad1ff,0,4,2); L.position.set(0.2,0.9,0.27); g.add(L);
+          const ring = to(g,GLOW('#5ad1ff',0),1,0.03,0,0.03,0,Math.PI/2,0,0,TAU,64);
+          return (ev,t) => { sh.material.emissiveIntensity = 0.3+2.2*ev.mark; L.intensity = ev.mark;
+            hang.rotation.x = 0.12*Math.sin(t*2.1)*(0.4+ev.mark) + 0.25*Math.sin(t*6)*ev.ring*(1-ev.ring); sh.rotation.y = t*0.8;
+            const r = ev.ring; ring.visible = r>0; ring.scale.set(0.3+2.7*r,0.3+2.7*r,1); ring.material.opacity = 0.7*(1-r); }; } } },
+    C:{ name:'Worn mosaic', idea:'A floor of small tiles in blue and violet, two of them missing, round a shallow bowl. A glyph of light hangs over the bowl and turns; charging lifts it and spins it before the flash. Its Memory Stone is a cairn of flat stones with a glowing glyph cut in the middle stone and motes that rise when it marks.',
+      parts:[['Deepslate block with mosaic tiles, gaps and the bowl','model'],['The floating, turning glyph','renderer'],['Column and sparks on the send','fx'],['Cairn of stacked stones, pebbles','model'],['Glyph glow and rising motes','anim'],['Charge, send, marks','rule']],
+      units:{
+        rune(g){ bx(g,deepM(),1,1,1,0,0.5,0); const r = rng(5), cs = ['#2e3352','#4a3f78','#3a5a78','#5b4a8f','#26304a','#6a5aa8'];
+          for (let i=0;i<4;i++) for (let j=0;j<4;j++){ if ((i===0&&j===3)||(i===3&&j===1)) { bx(g,darkM(),0.22,0.02,0.22,-0.36+i*0.24,0.995,-0.36+j*0.24); continue; }
+            if ((i===1||i===2)&&(j===1||j===2)) continue; const h = 0.02+r()*0.025; bx(g,M(cs[(r()*cs.length)|0],{r:0.6}),0.22,h,0.22,-0.36+i*0.24,1+h/2,-0.36+j*0.24); }
+          lathe(g,M('#1c1a26',{r:0.8}),[[0.001,0.94],[0.16,0.96],[0.22,1.0],[0.24,1.01]],0,0,0,24); to(g,bronze(),0.24,0.015,0,1.01,0,Math.PI/2,0,0);
+          const gm = M('#b58cff',{e:0.8}); const gl = glyph(g,gm,GLYPHS[0],0.34,0.035,0,1.35,0,true);
+          const col = cy(g,GLOW('#a37bff',0),0.42,0.42,3.2,0,2.6,0,20); const L = new THREE.PointLight(0x9b6bff,0,5,2); L.position.set(0,1.4,0); g.add(L);
+          return (ev,t) => { const dim = 1-0.8*ev.cool; gm.emissiveIntensity = 0.8*dim + 2.5*ev.charge + 3*ev.flash;
+            gl.rotation.y = t*0.7 + ev.spin*1.2; gl.position.y = 1.32 + 0.04*Math.sin(t*1.8) + 0.35*ev.charge; gl.visible = ev.cool<0.6 || t%0.4<0.2;
+            col.material.opacity = 0.55*ev.flash; L.intensity = 0.3*dim + 2.5*ev.charge + 4*ev.flash; }; },
+        stone(g){ const st = roughM('#a19c8f'); for (const [rt,rb,h,y,ry] of [[0.32,0.37,0.18,0.09,0],[0.25,0.3,0.16,0.26,0.5],[0.18,0.22,0.15,0.415,1.1]]){ const s = cy(g,st,rt,rb,h,0,y,0,7); s.rotation.y = ry; s.material.flatShading = true; }
+          ic(g,roughM('#8f8a7f'),0.12,0,0.58,0,1,0.8,1); for (const [x,z] of [[0.4,0.1],[-0.35,0.3],[0.2,-0.4],[-0.3,-0.3]]) ic(g,stoneM(),0.05,x,0.03,z,1,0.6,1);
+          const gm = M('#5ad1ff',{e:0.3}); const gl = glyph(g,gm,GLYPHS[6],0.16,0.022,0.27,0.27,0,true); gl.rotation.y = Math.PI/2;
+          const mm = GLOW('#8ff0ff',0), motes = []; for (let i=0;i<6;i++) motes.push(sp(g,mm,0.025,0,0,0,1,1,1,6));
+          const L = new THREE.PointLight(0x5ad1ff,0,4,2); L.position.set(0.45,0.5,0); g.add(L);
+          return (ev,t) => { gm.emissiveIntensity = 0.3 + 2.4*ev.mark; L.intensity = ev.mark; mm.opacity = 0.8*ev.mark;
+            motes.forEach((q,i) => { const u = ((t*0.35 + i/6) % 1); q.position.set(Math.cos(i*2.1+t)*0.2, 0.5+u*1.1, Math.sin(i*2.1+t)*0.2); q.scale.setScalar(1-u); }); }; } } } } });
+
+/* ---------- 2. Watcher Statue ---------- */
+function lineHidden(ax,az,bx_,bz,boxes){ for (let i=1;i<40;i++){ const u = i/40, x = lerp(ax,bx_,u), z = lerp(az,bz,u);
+  for (const [x0,x1,z0,z1] of boxes) if (x>x0&&x<x1&&z>z0&&z<z1) return true; } return false; }
+BLOCKS.push({ id:'watcher', n:2, name:'Watcher Statue', sub:'', band:'mild', L:11,
+  lede:'A keeper statue with a glowing eye. Anyone moving in its sight within about twelve blocks is slowed and weakened while it watches. Standing still, or breaking its line of sight, escapes it.',
+  stand:[['watch','Watcher Statue'],['eye','its eye']],
+  does:['Two blocks high, like a door: it stands in a niche or at a corridor\'s end.','Every half second it looks for players in front of it within reach whose eyes it can see; those who moved since the last look are slowed and weakened.','The effects last a few seconds and are renewed while it watches; they wear off once the player stands still or hides.','Sneaking still counts as moving; only standing still escapes.','Only players. It never harms, only hinders.'],
+  nums:[['Reach','12 blocks'],['Field of view','120 degrees in front'],['Looks every','0.5 s'],['Effects','Slowness II and Weakness I'],['Effects last','3 s, renewed while watched'],['Counts as moving','more than 0.05 blocks since the last look']],
+  beats:[[0,'A player comes down the corridor toward the statue.'],[1.1,'In its sight and moving: the eye flares, and the player is slowed and weakened (example: Slowness II, Weakness I, 3 s, renewed every 0.5 s).'],[4.0,'Standing still escapes it: the eye dims and the effects wear off.'],[5.6,'Moving again wakes it...'],[6.9,'...until a pillar breaks its line of sight.'],[10.2,'Out of sight, out of reach.']],
+  corr:{add:[[1,0,-1,'brick'],[1,1,-1,'brick'],[1,2,-1,'brick'],[1,3,-1,'brick'],[7,0,-1,'brick'],[7,1,-1,'brick'],[7,2,-1,'brick'],[7,3,-1,'brick'],[7,0,0,'brick'],[7,1,0,'mossy'],[7,2,0,'brick'],[7,3,0,'brick'],[7,0,1,'brick'],[7,1,1,'brick'],[7,2,1,'cracked'],[7,3,1,'brick']], lanterns:[-4,3.5]},
+  spots:{ corr:[['statue',6,0,0,Math.PI,{},'Watcher Statue','s',2.4]], block:[['statue',0,0,0,0,{}]] },
+  cam:{ corr:{yaw:0.45,pitch:0.28,dist:14,tgt:[0.5,1.0,0]}, block:{yaw:0.7,pitch:0.22,dist:5.6,tgt:[0,0.85,0]} },
+  player:{},
+  keys:[[0,-7.5,0.2],[0.3,-7.5,0.2],[1.1,-6,0.2],[4.0,-3.6,0.2],[5.6,-3.6,0.2],[7.0,-3.6,-1.2],[8.4,-0.4,-1.2],[11,-0.4,-1.2]],
+  eye:[5.72,1.6,0],
+  raw(t){ const p = track(this.keys,t); if (!p.moving) return 0; const [ex,,ez] = this.eye; if (Math.hypot(p.x-ex,p.z-ez) > 12) return 0;
+    return lineHidden(ex,ez,p.x,p.z,[[0.5,1.5,-1.5,-0.5]]) ? 0 : 1; },
+  story(t,mode){ const ev = {t};
+    if (mode==='corr'){ let w = 0; for (let k=0;k<5;k++) w += this.raw(t-k*0.08); ev.watch = w/5;
+      let last = -99; for (let s=t; s>t-3.6; s-=0.1) if (this.raw(s)){ last = s; break; } ev.slow = last>-99 ? clamp((3.5-(t-last))/0.5,0,1) : 0;
+      const p = track(this.keys,t), h = heading(this.keys,t), [ex,,ez] = this.eye;
+      ev.aim = Math.atan2(-(p.z-ez), p.x-ex); ev.p = {x:p.x, y:0, z:p.z, dx:h.dx, dz:h.dz, walk:p.moving?t*6:0, amp:p.moving?0.5*(1-0.5*ev.slow):0, op:Math.min(fadeIn(t,0,0.3),1-sm(t,10.4,10.9))};
+      ev.dist = Math.hypot(p.x-ex,p.z-ez); ev.seen = ev.watch; }
+    else { ev.watch = pulse(t,1.5,1.9,4.5,5.0) + pulse(t,6.5,6.9,8.4,8.9); ev.aim = 0.7*Math.sin(t*0.6); ev.slow = 0; }
+    return ev; },
+  extra(ctx){ const beam = cy(ctx.root,GLOW('#ff3030',0),0.04,0.55,1,0,0,0,16,0,0,0); beam.visible = false;
+    const swirl = grp(ctx.root,0,0,0), sm_ = GLOW('#8aa0c8',0), motes = []; for (let i=0;i<10;i++) motes.push(bx(swirl,sm_,0.07,0.07,0.07,0,0,0));
+    const L = new THREE.PointLight(0xff3030,0,6,2); ctx.root.add(L);
+    return (ev,t) => { const on = ctx.mode==='corr' && ev.p;
+      if (on){ const [ex,ey,ez] = ctx.block.eye, px = ev.p.x, pz = ev.p.z, py = 1.5, dx = px-ex, dy = py-ey, dz = pz-ez, d = Math.hypot(dx,dy,dz);
+        beam.visible = ev.watch>0.02; beam.material.opacity = 0.22*ev.watch; beam.scale.set(1,d,1); beam.position.set((ex+px)/2,(ey+py)/2,(ez+pz)/2);
+        beam.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0), new THREE.Vector3(dx/d,dy/d,dz/d));
+        L.position.set(ex-0.4,ey,ez); L.intensity = 1.6*ev.watch;
+        swirl.visible = ev.slow>0.02; swirl.position.set(px,0,pz); sm_.opacity = 0.7*ev.slow;
+        motes.forEach((q,i) => { const a = t*2.6 + i*TAU/10; q.position.set(Math.cos(a)*0.45, 0.2+((i*0.37+t*0.5)%1)*1.7, Math.sin(a)*0.45); q.rotation.y = a; }); }
+      else { beam.visible = false; swirl.visible = false; L.intensity = 0; } }; },
+  looks:{
+    A:{ name:'Hooded keeper', idea:'A robed keeper on a carved plinth, both hands on a staff tipped with a shard. Under its hood is only shadow and one red eye. The hooded head turns to follow whoever moves; when it sees them the eye flares and a faint red line of sight reaches out.',
+      parts:[['Plinth, robe, folds, belt, sleeves, staff (two blocks high)','model'],['The hooded head turning to follow a player','renderer'],['Eye glow','renderer','emissive, flaring while it watches'],['Red line of sight, grey swirl on the slowed player','fx'],['Sight, slowness, weakness','rule']],
+      units:{ statue(g,o){ const st = roughM('#a6a08f'), dk = M('#3f3c36',{r:1});
+          bx(g,st,0.9,0.16,0.9,0,0.08,0); bx(g,st,0.8,0.05,0.8,0,0.185,0); glyph(g,M('#7b7568',{r:1}),GLYPHS[1],0.12,0.02,0.402,0.08,0,true).rotation.y = Math.PI/2;
+          lathe(g,st,[[0.36,0.21],[0.34,0.45],[0.3,0.8],[0.26,1.1],[0.21,1.25],[0.001,1.27]],0,0,0,12);
+          for (let i=0;i<8;i++){ const a = i/8*TAU; bx(g,st,0.05,0.5,0.05,Math.cos(a)*0.33,0.45,Math.sin(a)*0.33,0,-a,0); }
+          to(g,dk,0.27,0.03,0,0.8,0,Math.PI/2,0,0); bx(g,dk,0.06,0.12,0.06,0.27,0.76,0);
+          bx(g,st,0.3,0.18,0.62,0,1.3,0); for (const s of [-1,1]){ bx(g,st,0.14,0.46,0.15,0.12,1.06,s*0.2,0,0,0.45); sp(g,st,0.07,0.26,0.86,s*0.07); }
+          const staff = M('#5a3d22',{map:tex('wood')}); cy(g,staff,0.035,0.035,1.9,0.32,0.95,0,8); to(g,bronze(),0.05,0.015,0.32,1.7,0,Math.PI/2,0,0);
+          oc(g,M('#19D3B0',{e:0.5}),0.06,0.32,1.95,0,1,1.8,1);
+          const head = grp(g,0,1.42,0); sp(head,st,0.21,0,0.16,0,1,1.15,1,14); co(head,st,0.12,0.2,-0.08,0.42,0,8,0,0,0.5);
+          bx(head,M('#07070a',{r:1}),0.08,0.2,0.2,0.15,0.13,0); const eyeM = M('#ff3030',{e:0.8}); sp(head,eyeM,0.04,0.17,0.18,0,1,1,1,10);
+          return (ev,t) => { head.rotation.y = clamp(wrapA(ev.aim-(o.yaw||0)), -1.1, 1.1); eyeM.emissiveIntensity = 0.7 + 3.5*ev.watch + 0.3*Math.sin(t*9)*ev.watch; }; } } },
+    B:{ name:'Owl sentinel', idea:'A squat stone owl gripping a carved perch, wings folded, chest feathered in rows. Its one great eye is a bronze lens with a turning iris ring round a red pupil. The head swivels to follow movement and tilts as it fixes on a player.',
+      parts:[['Perch, talons, body, feather rows, folded wings','model'],['Head with brow, tufts and beak, swivelling and tilting','renderer'],['Bronze lens with turning iris ring and pupil glow','renderer'],['Red line of sight, grey swirl on the slowed player','fx'],['Sight, slowness, weakness','rule']],
+      units:{ statue(g,o){ const st = roughM('#b2ab98'), br = bronze();
+          bx(g,st,0.9,0.5,0.9,0,0.25,0); bx(g,M('#7b7568',{r:1}),0.92,0.06,0.92,0,0.47,0);
+          for (const s of [-1,1]) for (let k=0;k<3;k++) co(g,br,0.03,0.12,0.42,0.44,s*0.12+(k-1)*0.05,6,0,0,-2.4);
+          sp(g,st,0.4,0,0.98,0,0.85,1.15,0.8,16);
+          for (let r_=0;r_<3;r_++) for (let k=0;k<4;k++) sp(g,st,0.07,0.3-r_*0.02,0.7+r_*0.16,(k-1.5)*0.12,0.5,1,1.2,8);
+          for (const s of [-1,1]){ const w = bx(g,st,0.5,0.72,0.12,-0.04,0.95,s*0.33,0,0,0); w.rotation.x = s*0.12; for (let k=0;k<3;k++) bx(g,M('#8d8778',{r:1}),0.46,0.04,0.13,-0.04,0.75+k*0.16,s*0.34); }
+          const head = grp(g,0,1.48,0); sp(head,st,0.3,0,0.08,0,0.9,0.85,1,16);
+          for (const s of [-1,1]){ bx(head,st,0.08,0.05,0.22,0.2,0.2,s*0.1,0,0,0.2); co(head,st,0.06,0.18,-0.02,0.35,s*0.18,6,s*0.3,0,0); }
+          co(head,br,0.04,0.1,0.28,-0.02,0,6,0,0,-Math.PI/2-0.3);
+          to(head,br,0.12,0.025,0.25,0.1,0,0,Math.PI/2,0); const iris = grp(head,0.27,0.1,0); to(iris,M('#d4ab2c',{m:0.8,r:0.3}),0.075,0.012,0,0,0,0,Math.PI/2,0,TAU*0.7,24);
+          for (let i=0;i<6;i++){ const a = i/6*TAU; bx(iris,br,0.01,0.02,0.02,0,Math.cos(a)*0.09,Math.sin(a)*0.09); }
+          const eyeM = M('#ff3030',{e:0.8}); sp(head,eyeM,0.05,0.27,0.1,0,0.6,1,1,12);
+          return (ev,t) => { head.rotation.y = clamp(wrapA(ev.aim-(o.yaw||0)),-1.2,1.2); head.rotation.x = 0.2*ev.watch*Math.sin(t*1.3);
+            iris.rotation.x = t*0.6 + t*3*ev.watch; eyeM.emissiveIntensity = 0.7 + 3.5*ev.watch; }; } } },
+    C:{ name:'Eye pillar', idea:'A fluted column with a carved eye socket in its face. Stone lids half shut while it waits and open wide when something moves; the eyeball turns to follow, and a bronze ring of glyph studs round the socket spins while it watches.',
+      parts:[['Stepped base, fluted shaft, capital, socket (two blocks high)','model'],['Eyeball turning to follow, iris glow','renderer'],['Stone lids opening and closing','renderer'],['Spinning glyph ring round the socket','renderer'],['Red line of sight, grey swirl on the slowed player','fx'],['Sight, slowness, weakness','rule']],
+      units:{ statue(g,o){ const st = roughM('#aaa597'), br = bronze();
+          bx(g,st,0.95,0.14,0.95,0,0.07,0); bx(g,st,0.85,0.14,0.85,0,0.21,0);
+          cy(g,st,0.3,0.32,1.3,0,0.93,0,14); for (let i=0;i<12;i++){ const a = i/12*TAU; bx(g,M('#7f7a6c',{r:1}),0.035,1.24,0.035,Math.cos(a)*0.305,0.93,Math.sin(a)*0.305); }
+          cy(g,st,0.38,0.31,0.16,0,1.66,0,14); bx(g,st,0.82,0.14,0.82,0,1.81,0); bx(g,st,0.7,0.08,0.7,0,1.92,0);
+          to(g,st,0.17,0.05,0.31,1.45,0,0,Math.PI/2,0); const ball = grp(g,0.3,1.45,0);
+          sp(ball,M('#e8e0cc',{r:0.4}),0.13,0,0,0,1,1,1,16); const eyeM = M('#ff3030',{e:0.8}); cy(ball,eyeM,0.065,0.065,0.02,0.125,0,0,16,0,0,Math.PI/2); cy(ball,M('#050505'),0.03,0.03,0.025,0.133,0,0,10,0,0,Math.PI/2);
+          const lidM = st, up = grp(g,0.3,1.45,0), dn = grp(g,0.3,1.45,0);
+          place(new THREE.Mesh(new THREE.SphereGeometry(0.155,16,8,0,TAU,0,Math.PI/2), lidM), up,0,0,0,0,0,-Math.PI/2);
+          place(new THREE.Mesh(new THREE.SphereGeometry(0.155,16,8,0,TAU,0,Math.PI/2), lidM), dn,0,0,0,0,0,Math.PI/2);
+          const ring = grp(g,0.34,1.45,0); to(ring,br,0.26,0.018,0,0,0,0,Math.PI/2,0); for (let i=0;i<8;i++){ const a = i/8*TAU; sp(ring,goldM(),0.03,0,Math.cos(a)*0.26,Math.sin(a)*0.26,1,1,1,8); }
+          return (ev,t) => { const open = 0.25 + 0.75*ev.watch; up.rotation.z = -Math.PI/2 + open*1.15; dn.rotation.z = Math.PI/2 - open*0.9;
+            ball.rotation.y = clamp(wrapA(ev.aim-(o.yaw||0)),-0.9,0.9); eyeM.emissiveIntensity = 0.6 + 3.5*ev.watch; ring.rotation.x = t*0.3 + t*2.5*ev.watch; }; } } } } });
+
+/* ---------- 3. Crumbling Tiles ---------- */
+const tileDelay = (i,j) => 0.25*(Math.abs(i+1)+Math.abs(j));
+BLOCKS.push({ id:'tiles', n:3, name:'Crumbling Tiles', sub:'', band:'mild', L:12,
+  lede:'Floor tiles over a short drop. A second after a player stands on one it cracks and falls, the tiles touching it go a moment later, and the patch reforms after about a minute.',
+  stand:[['crumb','Crumbling Tiles']],
+  does:['A tile cracks when a player has stood on it for the delay, then breaks into rubble that falls as falling blocks.','Tiles touching a cracking tile of the same patch crack a moment later, so a patch goes as one.','The rubble breaks to nothing where it lands: no block is placed and no item drops.','A tile reforms after the wait, only once nothing stands in its space; sneaking does not stop it cracking.','Mobs do not set them off.'],
+  nums:[['Crack after','1 s standing on it'],['Spread to touching tiles','0.25 s later'],['Drop below (mild band)','3 to 5 blocks: 0 to 2 hearts'],['Reform after','60 s, once the space is clear'],['Crack warning','cracks and grit on the tile, a creak']],
+  beats:[[0,'A player walks onto a patch of tiles over a short drop.'],[2.2,'A second after they stand on one it cracks (example: 1 s), and the tiles touching it follow (example: 0.25 s apart).'],[3.3,'The tiles fall as rubble; the player drops with them (example: 4 blocks, half a heart).'],[4.2,'The rubble breaks to nothing at the bottom: no block, no item.'],[6.5,'The tiles reform after about a minute (example: 60 s, sped up here), once nobody stands in the space.']],
+  corr:{pit:[-1,1,-1,1,4], lanterns:[-4.5,4.5]},
+  spots:{ corr:[], block:[] },
+  cam:{ corr:{yaw:0.3,pitch:0.34,dist:14,tgt:[0,-0.6,0]}, block:{yaw:0.55,pitch:0.55,dist:5.2,tgt:[0,0.2,0]} },
+  player:{},
+  keys:[[0,-7.5,0.1],[0.3,-7.5,0.1],[2.6,-0.1,0.1]],
+  init(){ for (let i=-1;i<=1;i++) for (let j=-1;j<=1;j++) this.spots.corr.push(['tile',i,-1,j,0,{i,j,fall:3}, i===0&&j===-1?'Crumbling Tiles':null,'s',1.3]);
+    for (let i=-1;i<=1;i++) this.spots.block.push(['tile',i,0,0,0,{i,j:0,fall:1.4}]); },
+  story(t,mode){ const ev = {t};
+    ev.tile = (i,j) => { const d = tileDelay(i,j); return {crack:ramp(t,2.2+d,3.2+d), fall:ramp(t,3.2+d,3.7+d), gone:ramp(t,3.75+d,4.3+d), reform:ramp(t,8.6+d*0.6,9.8+d*0.6)}; };
+    ev.grit = t>2.2 && t<3.8 ? 1 : 0;
+    if (mode==='corr'){ const p = track(this.keys,t), h = heading(this.keys,t); let y = 0, op = fadeIn(t,0,0.3);
+      const f = ramp(t,3.45,3.95); y = -4*f*f; if (t>6) op = 1-sm(t,6.0,6.4);
+      ev.p = {x:p.x, y, z:p.z, dx:h.dx, dz:h.dz, walk:p.moving?t*7:0, amp:p.moving?0.55:(f>0&&f<1?0.9:0), op, flinch:pulse(t,3.95,4.0,4.2,4.6)}; }
+    return ev; },
+  extra(ctx){ if (ctx.mode!=='block') return null; const r = ctx.root, m = M('#151922',{r:1}), dk = M('#07080b',{r:1});
+    bx(r,m,4.6,0.1,1.6,0,-0.05,-1.3); bx(r,m,4.6,0.1,1.6,0,-0.05,1.3); bx(r,m,0.8,0.1,1,-1.9,-0.05,0); bx(r,m,0.8,0.1,1,1.9,-0.05,0);
+    bx(r,dk,3,0.02,1,0,-1.55,0); for (const s of [-1,1]){ bx(r,M('#1d222c',{r:1}),3,1.5,0.04,0,-0.8,s*0.52); bx(r,M('#1d222c',{r:1}),0.04,1.5,1,s*1.52,-0.8,0); }
+    return null; },
+  looks:{
+    A:{ name:'Cracked flagstone', idea:'Pale flagstones cut in four, worn at the edges. Hairline cracks run across them as they give, then the four quarters break apart and tumble into the drop. They reform piece by piece, rising back into place.',
+      parts:[['Flagstone in four quarters with worn edges','model'],['Crack lines growing (four stages)','model','block state: cracks 0 to 3'],['Quarters breaking and tumbling','fx','falling-block rubble, removed on landing'],['Reforming, piece by piece','anim'],['Timing, spread, reform, no drops','rule']],
+      units:{ tile(g,o){ const st = M('#ffffff',{map:tex('rough'), r:0.95}), top = M('#b3ad9e',{r:0.9}), pieces = [], r = rng(31+o.i*7+o.j*3);
+          for (const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ const pg = grp(g,a*0.25,0.5,b*0.25); bx(pg,st,0.485,1,0.485,0,0,0); bx(pg,top,0.43,0.02,0.43,0,0.5,0); pieces.push({g:pg, a, b, rx:(r()-0.5)*4, rz:(r()-0.5)*4, x0:a*0.25, z0:b*0.25}); }
+          const cm = M('#2a2620',{r:1}), cracks = [];
+          for (let k=0;k<5;k++){ const c = bx(g,cm,0.32+r()*0.3,0.012,0.02,(r()-0.5)*0.5,1.008,(r()-0.5)*0.5,0,r()*Math.PI,0); c.visible = false; cracks.push(c); }
+          const grit = []; const gm = M('#9a8f7a'); for (let k=0;k<5;k++) grit.push(bx(g,gm,0.03,0.03,0.03,(r()-0.5)*0.8,0,(r()-0.5)*0.8));
+          return (ev,t) => { const s = ev.tile(o.i,o.j), F = o.fall;
+            cracks.forEach((c,k) => c.visible = s.crack > k/5+0.05 && s.fall===0);
+            const jit = s.crack>0 && s.fall===0 ? 0.012*Math.sin(t*60+o.i*3) : 0;
+            for (const p of pieces){ let y = 0.5, op = 1, rx = 0, rz = 0, sc = 1;
+              if (s.fall>0 && s.reform===0){ y = 0.5 - F*s.fall*s.fall; rx = p.rx*s.fall; rz = p.rz*s.fall; op = 1-s.gone; sc = 1-0.4*s.gone; }
+              if (s.reform>0){ y = 0.5 - 0.3*(1-s.reform); op = s.reform; sc = 0.85+0.15*s.reform; }
+              p.g.position.set(p.x0+jit,y,p.z0); p.g.rotation.set(rx,0,rz); p.g.scale.setScalar(sc); p.g.visible = op>0.02;
+              p.g.children.forEach(m => { m.material.transparent = op<1; m.material.opacity = op; }); }
+            grit.forEach((q,k) => { const u = (t*1.4+k*0.21)%1; q.visible = ev.grit && s.crack>0 && s.fall===0; q.position.y = -u*1.5; }); }; } } },
+    B:{ name:'Shard-mortar tiles', idea:'Nine small slate tiles on a lattice of stone ribs, set in teal glowing mortar: you can see the hollow under them through the gaps. As they give, the mortar flickers and goes dark, then the tiles and ribs drop together. The mortar relights as they reform.',
+      parts:[['Nine tiles on cross ribs and corner posts (see-through hollow)','model'],['Glowing mortar grid','model','emissive layer'],['Mortar flicker and dimming before the fall','renderer'],['Tiles and ribs falling','fx','falling-block rubble, removed on landing'],['Reforming','anim'],['Timing, spread, reform, no drops','rule']],
+      units:{ tile(g,o){ const tl = M('#ffffff',{map:tex('tile'), r:0.85}), rib = M('#ffffff',{map:tex('deep')}), mo = M('#19D3B0',{e:1.0}), r = rng(57+o.i*5+o.j*11), pieces = [];
+          for (let a=-1;a<=1;a++) for (let b=-1;b<=1;b++){ const pg = grp(g,a*0.33,0.86,b*0.33); bx(pg,tl,0.3,0.28,0.3,0,0,0); pieces.push({g:pg, x0:a*0.33, y0:0.86, z0:b*0.33, rx:(r()-0.5)*5, rz:(r()-0.5)*5}); }
+          const rg = grp(g,0,0,0); for (const s of [-1,1]){ bx(rg,rib,0.12,0.72,1,s*0.165,0.36,0); bx(rg,rib,1,0.72,0.12,0,0.36,s*0.165); }
+          for (const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]) bx(rg,rib,0.14,0.72,0.14,a*0.43,0.36,b*0.43);
+          pieces.push({g:rg, x0:0, y0:0, z0:0, rx:0.3, rz:-0.2});
+          const mg = grp(g,0,0,0); for (const s of [-1,1]){ bx(mg,mo,1,0.29,0.03,0,0.86,s*0.165); bx(mg,mo,0.03,0.29,1,s*0.165,0.86,0); }
+          return (ev,t) => { const s = ev.tile(o.i,o.j), F = o.fall;
+            mo.emissiveIntensity = s.reform>0 ? 1.0*s.reform : s.fall>0 ? 0 : (1 - s.crack) * (s.crack>0 ? (0.5+0.5*Math.sin(t*40)) : 1);
+            mg.visible = s.fall===0 || s.reform>0;
+            for (const p of pieces){ let y = p.y0, op = 1, rx = 0, rz = 0;
+              if (s.fall>0 && s.reform===0){ y = p.y0 - F*s.fall*s.fall; rx = p.rx*s.fall; rz = p.rz*s.fall; op = 1-s.gone; }
+              if (s.reform>0){ y = p.y0 - 0.25*(1-s.reform); op = s.reform; }
+              p.g.position.set(p.x0,y,p.z0); p.g.rotation.set(rx,0,rz); p.g.visible = op>0.02; p.g.children.forEach(m => { m.material.transparent = op<1; m.material.opacity = op; }); } }; } } },
+    C:{ name:'Thin crust', idea:'Looks almost like the floor around it, but it is a thin crust on a ledge over a hollow; from the drop you can see dripstone hanging under it. It sags a little at the middle, and grit trickles through as it cracks. It breaks into six jagged plates.',
+      parts:[['Crust of six plates on a ledge, dripstone under it (see-through hollow)','model'],['Sag and crack lines growing','model','block state: cracks 0 to 3'],['Grit trickling through','fx'],['Plates breaking and falling','fx','falling-block rubble, removed on landing'],['Reforming','anim'],['Timing, spread, reform, no drops','rule']],
+      units:{ tile(g,o){ const cr = M('#ffffff',{map:tex('tile'), r:0.9}), led = M('#ffffff',{map:tex('stone')}), r = rng(77+o.i*9+o.j*13), pieces = [];
+          for (const s of [-1,1]){ bx(g,led,1,0.9,0.1,0,0.45,s*0.45); bx(g,led,0.1,0.9,0.8,s*0.45,0.45,0); }
+          for (let k=0;k<4;k++) co(g,M('#a58f78'),0.04,0.18+r()*0.15,(r()-0.5)*0.6,0.66,(r()-0.5)*0.6,6,Math.PI,0,0);
+          const polys = [[[-.5,-.5],[.05,-.5],[-.05,.02],[-.5,.1]],[[.05,-.5],[.5,-.5],[.5,-.05],[-.05,.02]],[[-.5,.1],[-.05,.02],[-.1,.5],[-.5,.5]],[[-.05,.02],[.5,-.05],[.5,.3],[.2,.25]],[[-.05,.02],[.2,.25],[.25,.5],[-.1,.5]],[[.2,.25],[.5,.3],[.5,.5],[.25,.5]]];
+          for (const P of polys){ const cx = P.reduce((s,q)=>s+q[0],0)/P.length, cz = P.reduce((s,q)=>s+q[1],0)/P.length;
+            const sh = new THREE.Shape(); P.forEach((q,k) => k ? sh.lineTo(q[0]-cx,q[1]-cz) : sh.moveTo(q[0]-cx,q[1]-cz)); sh.closePath();
+            const pg = grp(g,cx,0.78,-cz); const d = 0.2+r()*0.03; const mesh = ex(pg,cr,sh,d,0,0,0,-Math.PI/2,0,0); mesh.scale.set(0.97,0.97,1);
+            pieces.push({g:pg, x0:cx, z0:-cz, rx:(r()-0.5)*5, rz:(r()-0.5)*5}); }
+          const cm = M('#1d1b18',{r:1}), cracks = []; for (let k=0;k<4;k++){ const c = bx(g,cm,0.3+r()*0.3,0.01,0.018,(r()-0.5)*0.4,1.002,(r()-0.5)*0.4,0,r()*Math.PI,0); c.visible = false; cracks.push(c); }
+          const gm = M('#b9ab8a'), grit = []; for (let k=0;k<7;k++) grit.push(bx(g,gm,0.02,0.05,0.02,(r()-0.5)*0.5,0,(r()-0.5)*0.5));
+          return (ev,t) => { const s = ev.tile(o.i,o.j), F = o.fall; cracks.forEach((c,k) => c.visible = s.crack > k/4+0.05 && s.fall===0);
+            for (const p of pieces){ let y = 0.78 - 0.03*s.crack, op = 1, rx = 0, rz = 0;
+              if (s.fall>0 && s.reform===0){ y = 0.78 - F*s.fall*s.fall; rx = p.rx*s.fall; rz = p.rz*s.fall; op = 1-s.gone; }
+              if (s.reform>0){ y = 0.78 - 0.2*(1-s.reform); op = s.reform; }
+              p.g.position.set(p.x0,y,p.z0); p.g.rotation.set(rx,0,rz); p.g.visible = op>0.02; p.g.children.forEach(m => { m.material.transparent = op<1; m.material.opacity = op; }); }
+            grit.forEach((q,k) => { const u = (t*1.7+k*0.29)%1; q.visible = s.crack>0.1 && s.fall===0; q.position.y = 0.78 - u*1.6; }); }; } } } } });
+
+/* ---------- 4. Pendulum Blade ---------- */
+const PEND = { A:0.75, P:3 };
+const theta = s => PEND.A*Math.sin(TAU*s/PEND.P);
+function crescent(o,i,c,ci){ const sh = new THREE.Shape(); sh.moveTo(-o,0.12); sh.quadraticCurveTo(0,c,o,0.12); sh.quadraticCurveTo(0,ci,-o,0.12); return sh; }
+function scythe(m){ const sh = new THREE.Shape(); sh.moveTo(0,0.05); sh.quadraticCurveTo(0.55*m,0.06,0.98*m,-0.48); sh.quadraticCurveTo(0.52*m,-0.2,0,-0.1); sh.closePath(); return sh; }
+/* lay a shape across the swing (in the y-z plane), d thick along x, hanging at y */
+const across = (g,m,sh,d,y,bev) => ex(g,m,sh,d,-d/2,y,0,0,Math.PI/2,0,bev);
+BLOCKS.push({ id:'pendulum', n:4, name:'Pendulum Blade', sub:'', band:'deadly', L:9,
+  lede:'A blade hung from the ceiling, swinging across the corridor on a steady beat. Anyone in its arc is cut. The trick is to cross while it is at the far side.',
+  stand:[['blade','Pendulum Blade']],
+  does:['A ceiling block; the arm and blade are drawn and swung by a renderer.','The swing keeps time from the world\'s clock, so the server and every player agree where the blade is without extra packets.','A living thing the blade passes through is hit once per pass: players and mobs alike. Armour counts.','Slots cut in the side walls let the blade swing into the stone, so there is no safe strip along the wall.','It swings whether or not anyone is near, but only checks for hits while a player is within 8 blocks.'],
+  nums:[['Damage','8 (4 hearts) per pass, before armour'],['Full swing (there and back)','3 s'],['Arc','43 degrees either side'],['Reach of the arm','about 3 blocks below the ceiling'],['Knockback','light, along the swing'],['Hits','players and mobs; once per pass']],
+  beats:[[0,'A player walks up to the blade.'],[2.2,'They wait and watch the beat (example: a full swing every 3 s).'],[3.35,'They cross while the blade is at the far side, swung deep into its wall slot.'],[4.3,'In its arc it would hit for 8 (example: 4 hearts before armour), once per pass, players and mobs alike.'],[6.4,'Safely through.']],
+  corr:{skip:['0,4,0','0,1,-2','0,2,-2','0,3,-2'], lanterns:[-4.5,4.5]},
+  spots:{ corr:[['mount',0,4,0,0,{}],['blade',0,4,0,0,{},'Pendulum Blade','s',4.6]], block:[['mount',0,3.4,0,0,{}],['blade',0,3.4,0,0,{}]] },
+  cam:{ corr:{yaw:0.62,pitch:0.24,dist:14,tgt:[0,1.8,0]}, block:{yaw:0.9,pitch:0.18,dist:7.6,tgt:[0,1.9,0]} },
+  player:{},
+  keys:[[0,-7.5,-0.7],[0.3,-7.5,-0.7],[2.2,-1.7,-0.7],[3.35,-1.7,-0.7],[4.05,1.6,-0.7],[6.3,6.5,-0.7]],
+  story(t,mode){ const ev = {t, theta:theta(t), thetaAt:theta};
+    if (mode==='corr'){ const p = track(this.keys,t), h = heading(this.keys,t);
+      ev.p = {x:p.x, y:0, z:p.z, dx:h.dx, dz:h.dz, walk:p.moving?t*(p.speed>4?11:7):0, amp:p.moving?(p.speed>4?0.9:0.55):0, op:Math.min(fadeIn(t,0,0.3),1-sm(t,6.6,7.1))}; }
+    return ev; },
+  extra(ctx){ if (ctx.mode==='corr'){ const dk = M('#07080b',{r:1}); bx(ctx.root,dk,0.9,3,0.1,0,2.5,-2.45); bx(ctx.root,M('#1d1f25',{r:1}),0.06,3,1,-0.47,2.5,-2); bx(ctx.root,M('#1d1f25',{r:1}),0.06,3,1,0.47,2.5,-2); }
+    else { bx(ctx.root,M('#ffffff',{map:tex('brick')}),3,0.3,1.4,0,4.55,0); }
+    return null; },
+  looks:{
+    A:{ name:'Crescent axe', idea:'A great steel crescent on an iron rod, banded with bronze collars, hung from a bronze bearing between two cheek plates under a carved stone lip. A bright honed edge catches the light on every pass.',
+      parts:[['Ceiling block: stone lip, bronze bearing, cheek plates','model'],['Iron rod, collars, crescent blade, honed edge','renderer'],['The swing','renderer','angle from the world clock'],['Hit, damage, knockback','rule']],
+      units:{
+        mount(g){ bx(g,M('#ffffff',{map:tex('brick')}),1,1,1,0,0.5,0); const br = bronze(), st = roughM('#9a968a');
+          bx(g,st,0.9,0.08,0.9,0,-0.04,0); to(g,M('#5d5a50',{r:1}),0.34,0.012,0,-0.081,0,Math.PI/2,0,0);
+          cy(g,br,0.15,0.15,0.5,0,-0.17,0,16,0,0,Math.PI/2); for (const s of [-1,1]){ bx(g,br,0.05,0.3,0.36,s*0.28,-0.18,0); sp(g,goldM(),0.03,s*0.31,-0.12,0.12,1,1,1,8); sp(g,goldM(),0.03,s*0.31,-0.12,-0.12,1,1,1,8); }
+          return null; },
+        blade(g){ const piv = grp(g,0,-0.17,0), steel = M('#c3c8cf',{m:0.85,r:0.28}), edge = M('#f2f6ff',{m:0.9,r:0.12,e:0.15}), br = bronze();
+          cy(piv,ironM(),0.04,0.04,2.75,0,-1.4,0,10); for (const y of [-0.35,-1.4,-2.45]) cy(piv,br,0.07,0.07,0.07,0,y,0,12);
+          cy(piv,br,0.13,0.13,0.12,0,-2.82,0,16,0,0,Math.PI/2);
+          across(piv,steel,crescent(0.85,0,-1.05,-0.42),0.05,-2.85,0.01); across(piv,edge,(() => { const s = new THREE.Shape(); s.moveTo(-0.88,0.1); s.quadraticCurveTo(0,-1.14,0.88,0.1); s.quadraticCurveTo(0,-1.02,-0.88,0.1); return s; })(),0.03,-2.85);
+          cy(piv,darkM(),0.06,0.06,0.07,0,-3.0,0,14,0,0,Math.PI/2); to(piv,br,0.07,0.012,0,-3.0,0,0,Math.PI/2,0);
+          return (ev) => { piv.rotation.x = -ev.theta; }; } } },
+    B:{ name:'Twin scythes', idea:'Two curved scythe blades back to back on a spiked iron hub, hung on a heavy chain from a banded oak beam. A gear wheel beside the beam turns to and fro with each swing, as if it drove the blades.',
+      parts:[['Ceiling block: oak beam, iron bands, axle','model'],['Gear wheel turning with the swing','renderer'],['Chain, spiked hub, two scythe blades','renderer'],['The swing','renderer','angle from the world clock'],['Hit, damage, knockback','rule']],
+      units:{
+        mount(g){ bx(g,M('#ffffff',{map:tex('wood')}),1,1,1,0,0.5,0); const ir = M('#4b4f57',{m:0.7,r:0.45});
+          for (const z of [-0.3,0.3]) bx(g,ir,1.02,0.08,1.02,0,0.08,z*0); for (const x of [-0.35,0.35]) bx(g,ir,0.08,1.02,1.02,x,0.5,0);
+          cy(g,ir,0.06,0.06,0.9,0,-0.15,0,10,0,0,Math.PI/2); bx(g,ir,0.08,0.2,0.08,-0.4,-0.08,0); bx(g,ir,0.08,0.2,0.08,0.4,-0.08,0);
+          const gear = grp(g,0.36,-0.15,0); to(gear,bronze(),0.2,0.04,0,0,0,0,Math.PI/2,0,TAU,24); for (let i=0;i<12;i++){ const a = i/12*TAU; bx(gear,bronze(),0.05,0.07,0.07,0,Math.cos(a)*0.25,Math.sin(a)*0.25,a,0,0); }
+          for (let i=0;i<4;i++){ const a = i/4*TAU; bx(gear,bronze(),0.03,0.36,0.03,0,0,0,a,0,0); }
+          return (ev) => { gear.rotation.x = ev.theta*3; }; },
+        blade(g){ const piv = grp(g,0,-0.15,0), ch = M('#3c3f46',{m:0.7,r:0.45}), steel = M('#7d838d',{m:0.85,r:0.35}), edge = M('#e8edf5',{m:0.9,r:0.15,e:0.12});
+          for (let i=0;i<18;i++) to(piv,ch,0.06,0.016,0,-0.12-i*0.145,0,0,i%2?Math.PI/2:0,0,TAU,12);
+          sp(piv,M('#4b4f57',{m:0.7,r:0.4}),0.11,0,-2.78,0,1,1,1,12); for (const a of [0,Math.PI/2,Math.PI,-Math.PI/2]) co(piv,ironM(),0.03,0.14,0,-2.78+Math.cos(a)*0.15,Math.sin(a)*0.15,6,-a,0,0);
+          for (const m of [1,-1]){ across(piv,steel,scythe(m),0.04,-2.76); const e2 = new THREE.Shape(); e2.moveTo(0.1*m,-0.1); e2.quadraticCurveTo(0.53*m,-0.19,0.98*m,-0.48); e2.quadraticCurveTo(0.5*m,-0.24,0.1*m,-0.15); e2.closePath(); across(piv,edge,e2,0.03,-2.76); }
+          return (ev) => { piv.rotation.x = -ev.theta; }; } } },
+    C:{ name:'Shard-glass blade', idea:'A crescent of violet shard crystal on a hexagonal stone arm bound with gold, hung from a carved stone ring with a glowing shard at its heart. The blade leaves a fading glow behind it as it swings.',
+      parts:[['Ceiling block: carved ring, shard heart','model'],['Shard heart glow','model','emissive layer'],['Stone arm, gold bands, crystal crescent','renderer'],['The trailing glow','renderer','two fading copies a moment behind'],['Hit, damage, knockback','rule']],
+      units:{
+        mount(g){ bx(g,roughM('#8f8b7d'),1,1,1,0,0.5,0); const st = roughM('#a8a39a');
+          to(g,st,0.22,0.07,0,-0.2,0,0,Math.PI/2,0,TAU,24); bx(g,st,0.5,0.1,0.5,0,-0.02,0); oc(g,M('#b58cff',{e:1.2}),0.1,0,-0.2,0,1.6,1,1);
+          for (let i=0;i<6;i++){ const a = i/6*TAU; sp(g,goldM(),0.025,0,-0.2+Math.cos(a)*0.22,Math.sin(a)*0.22,1,1,1,8); }
+          return null; },
+        blade(g){ const piv = grp(g,0,-0.2,0), st = roughM('#a8a39a'), gd = goldM(), cry = M('#9b6bff',{op:0.82,dw:true,e:0.45,r:0.1,m:0.1,f:true});
+          cy(piv,st,0.06,0.06,2.6,0,-1.4,0,6); for (const y of [-0.3,-1.0,-1.7,-2.45]) cy(piv,gd,0.075,0.075,0.05,0,y,0,6);
+          across(piv,cry,crescent(0.85,0,-1.05,-0.42),0.1,-2.7,0.025); across(piv,GLOW('#d9c8ff',0.5),(() => { const s = new THREE.Shape(); s.moveTo(-0.88,0.1); s.quadraticCurveTo(0,-1.14,0.88,0.1); s.quadraticCurveTo(0,-1.05,-0.88,0.1); return s; })(),0.04,-2.7);
+          const ghosts = []; for (const [lag,op] of [[0.07,0.22],[0.14,0.1]]){ const gp = grp(g,0,-0.2,0); across(gp,GLOW('#9b6bff',op),crescent(0.85,0,-1.05,-0.42),0.06,-2.7); ghosts.push({gp,lag}); }
+          return (ev,t) => { piv.rotation.x = -ev.theta; for (const q of ghosts) q.gp.rotation.x = -ev.thetaAt(t-q.lag); }; } } } } });
+
+/* ---------- 5. Mirror Shade ---------- */
+BLOCKS.push({ id:'mirror', n:5, name:'Mirror Shade', sub:'', band:'mid', L:12,
+  lede:'A mirror on the wall. A player who looks into it releases a shade: a dark copy wearing the look of their armour and weapon, which fights them until it fades after a minute or is killed.',
+  stand:[['mshade','Mirror Shade']],
+  does:['Two blocks high, hung on a wall.','A player who looks straight at the glass from close enough for a moment wakes it; walking past without looking does not.','The shade copies the look of the player\'s armour and main-hand weapon and hits as that weapon would. It wears copies for show: they never drop and cannot be taken.','It hunts the player who woke it, then the nearest player. It fades after its time, on death, or if its chunk unloads, and drops nothing: no items, no experience.','One shade at a time per mirror; the glass stays dark while it lives, then rests before it can wake again.'],
+  nums:[['Wakes after looking for','0.75 s, from within 6 blocks'],['Shade health','20 (10 hearts)'],['Shade damage','as the copied weapon; 3 bare-handed'],['Shade lasts','60 s'],['Mirror rests after','90 s'],['Drops','nothing']],
+  beats:[[0,'A player in iron armour walks the corridor.'],[3.4,'They stop and look into the mirror (example: for 0.75 s, from within 6 blocks).'],[4.3,'The glass ripples and releases a shade: a dark copy of the player, wearing the look of their armour and sword.'],[6.5,'It fights as they would (example: 20 health, the weapon\'s damage).'],[8.2,'It fades after a minute or when killed (example: 60 s), and drops nothing.'],[9.6,'The mirror stays dark while its shade lives, then rests (example: 90 s) before it can wake again.']],
+  corr:{lanterns:[-4.5,4.5]},
+  spots:{ corr:[['mirror',1,0,-1,-Math.PI/2,{},'Mirror Shade','s',2.5]], block:[['mirror',0,0,0,-Math.PI/2,{}]] },
+  cam:{ corr:{yaw:0.6,pitch:0.22,dist:12,tgt:[0,1.2,-0.3]}, block:{yaw:0.35,pitch:0.15,dist:4.8,tgt:[0,1.05,0]} },
+  player:{armour:true, sword:true},
+  keys:[[0,-7.5,0.6],[0.3,-7.5,0.6],[3.2,-0.2,0.6],[5.0,-0.2,0.6],[6.0,-1.6,0.7]],
+  story(t,mode){ const ev = {t};
+    ev.ripple = pulse(t,3.5,4.0,5.2,5.8); ev.rise = ramp(t,4.3,5.5); ev.dark = pulse(t,5.3,5.6,9.6,11.0); ev.fade = ramp(t,8.2,9.4);
+    if (t>=4.3 && t<9.4){ const a = ramp(t,4.3,5.5), b = sm(t,5.5,6.8); const x = lerp(1,-0.75,b), z = lerp(lerp(-1.35,-0.5,a),0.0,b);
+      const px = mode==='corr' ? track(this.keys,t) : {x:1,z:0.8}, dx = px.x-x, dz = px.z-z, d = Math.hypot(dx,dz)||1;
+      ev.shade = {x, z, dx:dx/d, dz:dz/d, op:0.85*a*(1-ev.fade), grow:0.3+0.7*a, walk:b>0&&b<1?t*6:0, amp:b>0&&b<1?0.5:0, strike:ramp(t,6.6,7.2)}; }
+    if (mode==='corr'){ const p = track(this.keys,t), h = heading(this.keys,t); let dx = h.dx, dz = h.dz;
+      if (t>=3.2 && t<5.0){ const ddx = 1-p.x, ddz = -1-p.z, d = Math.hypot(ddx,ddz); dx = ddx/d; dz = ddz/d; } if (t>=5.0 && ev.shade){ const s = ev.shade, ddx = s.x-p.x, ddz = s.z-p.z, d = Math.hypot(ddx,ddz)||1; dx = ddx/d; dz = ddz/d; }
+      if (t>=9.4){ dx = 1; dz = 0; }
+      ev.p = {x:p.x, y:0, z:p.z, dx, dz, walk:p.moving?t*7:0, amp:p.moving?0.5:0, op:Math.min(fadeIn(t,0,0.3),1-sm(t,11.2,11.7)), strike:ramp(t,7.2,7.7)}; }
+    return ev; },
+  extra(ctx){ const lk = ctx.look, sh = figure({shade:lk.shade, armourShade:lk.armourShade, armour:true, sword:true, op:0.85}); ctx.root.add(sh.g);
+    const motes = grp(ctx.root,0,0,0), mm = GLOW(lk.mote||'#6a5a9a',0), ms = []; for (let i=0;i<16;i++) ms.push(bx(motes,mm,0.06,0.06,0.06,0,0,0));
+    return (ev,t) => { const s = ev.shade; sh.g.visible = !!s; motes.visible = !!s && ev.fade>0; if (!s) return;
+      sh.at(s.x,0,s.z,s.dx,s.dz); sh.g.scale.set(1,s.grow,1); sh.opacity(s.op); sh.walk(s.walk,s.amp); if (s.strike>0 && s.strike<1) sh.strike(s.strike); else sh.armR.rotation.z = lerp(sh.armR.rotation.z,0,0.2);
+      mm.opacity = 0.7*(1-ev.fade)*Math.min(1,ev.fade*5); motes.position.set(s.x,0,s.z);
+      ms.forEach((q,i) => { const a = i*2.39; q.position.set(Math.cos(a)*0.3, 0.2+ev.fade*1.8*((i%7)/7+0.4), Math.sin(a)*0.3); q.rotation.y = a+t; }); }; },
+  looks:{
+    A:{ name:'Silvered oval', shade:'#25304a', armourShade:'#9fb4d6', mote:'#7f9fd6', idea:'An oval of bright silver in a gilt rim, set in a carved stone frame with rosettes at the corners and a keystone holding a violet gem. When it wakes, rings ripple out across the glass; while its shade lives the silver clouds over.',
+      parts:[['Stone frame, rosettes, gilt oval rim, keystone and gem','model'],['Silver glass','model'],['Ripples, and the glass clouding over','renderer'],['The shade','renderer','an entity: the player\'s shape, dark, with copied armour and weapon'],['Waking, the shade\'s fight, fading, no drops','rule']],
+      units:{ mirror(g){ const st = roughM('#9a968a'), gd = goldM();
+          bx(g,st,0.14,2.0,1.0,-0.43,1.0,0); bx(g,st,0.12,0.12,1.0,-0.32,0.06,0); bx(g,st,0.12,0.12,1.0,-0.32,1.94,0); bx(g,st,0.12,2.0,0.12,-0.32,1.0,0.44); bx(g,st,0.12,2.0,0.12,-0.32,1.0,-0.44);
+          for (const [y,z] of [[0.15,0.38],[0.15,-0.38],[1.85,0.38],[1.85,-0.38]]){ cy(g,gd,0.055,0.055,0.04,-0.26,y,z,12,0,0,Math.PI/2); sp(g,M('#b58cff',{e:0.3}),0.02,-0.24,y,z,1,1,1,6); }
+          const rim = to(g,gd,0.37,0.04,-0.33,1.0,0,0,Math.PI/2,0,TAU,48); rim.scale.set(1,2.3,1);
+          const glass = M('#d6e2ee',{m:0.95,r:0.06}); const gl = place(new THREE.Mesh(new THREE.CircleGeometry(0.36,40), glass), g,-0.345,1.0,0,0,Math.PI/2,0); gl.scale.set(1,2.3,1);
+          bx(g,gd,0.12,0.2,0.24,-0.3,2.0,0); oc(g,M('#9b6bff',{e:0.6}),0.05,-0.23,2.0,0,1,1.4,1);
+          const rings = []; for (let k=0;k<3;k++){ const r_ = to(g,GLOW('#cfe9ff',0),0.3,0.008,-0.335,1.0,0,0,Math.PI/2,0,TAU,40); rings.push(r_); }
+          const L = new THREE.PointLight(0xcfe9ff,0,4,2); L.position.set(0.3,1.2,0); g.add(L); const c0 = new THREE.Color('#d6e2ee'), c1 = new THREE.Color('#1a1d2a');
+          return (ev,t) => { glass.color.copy(c0).lerp(c1,ev.dark*0.9); rings.forEach((r_,k) => { const u = (t*0.8+k/3)%1; r_.scale.set(u*1.1,u*2.4,1); r_.material.opacity = 0.8*ev.ripple*(1-u); });
+            L.intensity = 1.4*ev.ripple; }; } } },
+    B:{ name:'Obsidian scrying slab', shade:'#160c28', armourShade:'#b58cff', mote:'#8f6fd0', idea:'A slab of black glass in a heavy gold frame of stepped mouldings, on gold feet, crowned with a shard between two gold wings. Candles burn in sconces either side. When it wakes, a violet whirl turns in the black; while its shade lives the candles gutter and the shard goes dark.',
+      parts:[['Gold frame, mouldings, feet, crest wings, sconces','model'],['Black glass','model'],['Crest shard glow, candle flames','model','emissive layer and candle particles'],['Violet whirl in the glass, candles guttering','renderer'],['The shade','renderer','an entity: the player\'s shape, dark, with copied armour and weapon'],['Waking, the shade\'s fight, fading, no drops','rule']],
+      units:{ mirror(g){ const gd = goldM(), ob = M('#120e1c',{r:0.05,m:0.7});
+          bx(g,ob,0.05,1.7,0.8,-0.37,1.0,0); bx(g,roughM('#6f6a60'),0.08,1.9,0.96,-0.46,1.0,0);
+          bx(g,gd,0.12,0.14,1.0,-0.36,0.08,0); bx(g,gd,0.12,0.14,1.0,-0.36,1.92,0); bx(g,gd,0.12,1.98,0.12,-0.36,1.0,0.46); bx(g,gd,0.12,1.98,0.12,-0.36,1.0,-0.46);
+          bx(g,gd,0.08,0.05,0.86,-0.31,0.18,0); bx(g,gd,0.08,0.05,0.86,-0.31,1.82,0); bx(g,gd,0.08,1.66,0.05,-0.31,1.0,0.42); bx(g,gd,0.08,1.66,0.05,-0.31,1.0,-0.42);
+          for (const z of [-0.36,0.36]) bx(g,gd,0.2,0.1,0.16,-0.33,0.03,z);
+          const crest = M('#B58CFF',{e:0.8}); oc(g,crest,0.08,-0.36,2.16,0,1,1.6,1); for (const s of [-1,1]) bx(g,gd,0.04,0.06,0.3,-0.36,2.08,s*0.18,s*0.45,0,0);
+          const flames = []; for (const s of [-1,1]){ bx(g,gd,0.2,0.03,0.03,-0.36,1.15,s*0.56); cy(g,gd,0.05,0.035,0.05,-0.26,1.17,s*0.62,10); cy(g,M('#efe3c0'),0.025,0.025,0.16,-0.26,1.27,s*0.62,8);
+            const f = flame(grp(g,-0.26,1.35,s*0.62),{h:0.14,r:0.03,n:2}); flames.push(f); }
+          const sw = grp(g,-0.34,1.0,0), swm = GLOW('#9b6bff',0); for (let k=0;k<14;k++){ const a = k*0.55, r_ = 0.04+k*0.025; bx(sw,swm,0.01,0.06,0.03,0,Math.cos(a)*r_*1.9,Math.sin(a)*r_,a,0,0); bx(sw,swm,0.01,0.06,0.03,0,-Math.cos(a)*r_*1.9,-Math.sin(a)*r_,a,0,0); }
+          return (ev,t) => { sw.rotation.x = -t*1.6; swm.opacity = 0.8*ev.ripple; crest.emissiveIntensity = 0.8*(1-ev.dark)+0.1;
+            flames.forEach(f => f.set(1-0.6*ev.dark + 0.1*Math.sin(t*13), t)); }; } } },
+    C:{ name:'Broken mirror', shade:'#33343e', armourShade:'#e0e6f0', mote:'#c9ced8', idea:'A tall frame of dark oak with turned posts, holding a mirror broken into shards, two of them gone so the board shows behind. When it wakes the shards lift a little from the frame and tilt, and the shade steps out between them.',
+      parts:[['Oak frame, turned posts and finials, backing board','model'],['Mirror shards','model'],['Shards lifting and tilting, clouding over','renderer'],['The shade','renderer','an entity: the player\'s shape, dark, with copied armour and weapon'],['Waking, the shade\'s fight, fading, no drops','rule']],
+      units:{ mirror(g){ const wd = M('#ffffff',{map:tex('wood')}), dk = M('#3b2a1a',{r:0.8});
+          bx(g,wd,0.06,1.9,0.9,-0.46,1.0,0); for (const z of [-0.47,0.47]){ cy(g,dk,0.06,0.06,2.05,-0.38,1.02,z,10); sp(g,dk,0.08,-0.38,2.1,z,1,1,1,10); }
+          bx(g,dk,0.1,0.1,1.0,-0.38,1.98,0); bx(g,dk,0.1,0.1,1.0,-0.38,0.06,0);
+          const r = rng(19), pts = []; for (let j=0;j<=4;j++) for (let i=0;i<=2;i++) pts.push([lerp(-0.4,0.4,i/2)+(i%2&&j%4?(r()-0.5)*0.12:0), lerp(0.12,1.9,j/4)+(j%4&&i%2===0?0:(r()-0.5)*0.15)]);
+          const glass = M('#cdd8e4',{m:0.95,r:0.07,ds:true}), shards = []; let n = 0;
+          for (let j=0;j<4;j++) for (let i=0;i<2;i++){ const a = pts[j*3+i], b = pts[j*3+i+1], c = pts[(j+1)*3+i], d = pts[(j+1)*3+i+1];
+            for (const tri of [[a,b,d],[a,d,c]]){ n++; if (n===4 || n===11) continue; const sh = new THREE.Shape(); sh.moveTo(-tri[0][0],tri[0][1]); sh.lineTo(-tri[1][0],tri[1][1]); sh.lineTo(-tri[2][0],tri[2][1]); sh.closePath();
+              const s = place(new THREE.Mesh(new THREE.ShapeGeometry(sh), glass), grp(g,-0.4,0,0),0,0,0,0,Math.PI/2,0); s.scale.set(0.96,1,1); shards.push({m:s, k:r()}); } }
+          const c0 = new THREE.Color('#cdd8e4'), c1 = new THREE.Color('#22252e');
+          return (ev,t) => { glass.color.copy(c0).lerp(c1,ev.dark*0.85);
+            shards.forEach(q => { const u = ev.ripple; q.m.parent.position.x = -0.4 + u*(0.04+0.1*q.k)*(1+0.3*Math.sin(t*5+q.k*9)); q.m.parent.rotation.x = u*(q.k-0.5)*0.25; }); }; } } } } });
+
+/* ---------- 6. Sealing Room ---------- */
+function sandStream(g,r,n,spread){ const tm = tex('sand').clone(); tm.needsUpdate = true; tm.wrapS = tm.wrapT = THREE.RepeatWrapping; tm.repeat.set(1,5);
+  const m = M('#e2cf98',{map:tm, op:0.92, dw:true}), ss = [];
+  for (let k=0;k<n;k++){ const a = k/n*TAU; ss.push(cy(g,m,r,r*0.8,1,n>1?Math.cos(a)*spread:0,0,n>1?Math.sin(a)*spread:0,10)); }
+  return { set(top,bottom,k,t){ const L = Math.max(0.01,top-bottom); for (const s of ss){ s.visible = k>0.02; s.scale.set(k,L,k); s.position.y = (top+bottom)/2; } tm.offset.y = t*2.5; } }; }
+BLOCKS.push({ id:'sealing', n:6, name:'Sealing Room', sub:'', band:'deadly', L:15,
+  lede:'A stretch of corridor that becomes a cell. A plate in its floor slams doors shut at both ends, then sand pours from the ceiling until the hidden lever in the room is found. The sand always stops while there is still room to stand, and the lever is always above it.',
+  stand:[['sealdoor','door blocks'],['sandtrap','trap sand'],['lever','hidden lever']],
+  does:['A player stepping on the plate shuts both doors at once. Shut, the door blocks cannot be broken.','Sand pours from spouts in the ceiling and settles in layers that lift whoever stands on it, never burying anyone; standing under a stream hurts.','The sand stops at two layers, so two blocks of air always remain. The lever sits on a wall above the highest sand.','Pulling the lever, or the room\'s own timer, opens both doors; the trap sand then crumbles away and drops nothing.','Outsiders cannot open it from outside, and nobody can be sealed in by a plate pressed from outside: the plate answers only to a player standing on it.'],
+  nums:[['Doors shut after the plate','0.25 s'],['Sand begins','1 s after the doors'],['A layer every','4 s'],['Sand stops at','2 layers: 2 blocks of air left'],['Under a stream','1 damage a second'],['Doors open by themselves after','2 minutes'],['Room resets','30 s after it opens'],['Lever height','3 blocks up the wall']],
+  beats:[[0,'A player crosses a quiet stretch of corridor.'],[2.65,'They step on the plate: the doors at both ends slam shut (example: 0.25 s after the plate).'],[3.8,'Sand pours from the ceiling (example: a layer every 4 s, sped up here); under a stream it hurts (example: 1 damage a second).'],[5.0,'They search the walls for the hidden lever; the sand lifts them as it rises.'],[8.4,'The sand stops at two layers (example), always leaving two blocks of air. The lever sits above it.'],[9.0,'Pulling the lever opens both doors and the trap sand crumbles away, dropping nothing.'],[11.8,'The room resets (example: 30 s after it opens). Left alone, the doors open by themselves (example: after 2 minutes).']],
+  corr:{}, spots:{corr:[], block:[]},
+  init(){ const skip = [], add = [];
+    for (const x of [-4,4]){ for (const z of [-1,0,1]) skip.push(`${x},4,${z}`); for (let y=5;y<=8;y++){ add.push([x,y,-2,'brick']); for (const z of [-1,0,1]){ add.push([x-1,y,z,'brick']); add.push([x+1,y,z,'brick']); } } for (const z of [-1,0,1]) add.push([x,9,z,'brick']); }
+    for (const x of [-2,0,2]) skip.push(`${x},4,0`); skip.push('2,2,-2');
+    this.corr = {skip, add, lanterns:[-6,6]};
+    this.spots.corr = [['door',-4,0,0,0,{y:0},'Door','s',4.6],['door',4,0,0,Math.PI,{y:0}],['spout',-2,4,0,0,{y:4}],['spout',0,4,0,0,{y:4},'Sand spouts','s',0.6],['spout',2,4,0,0,{y:4}],['lever',2,2,-2,-Math.PI/2,{},'Hidden lever','e',1.5],['plate',0,0,0,0,{},'Plate','s',0.4]];
+    this.spots.block = [['door',-2.6,0,0,Math.PI/2,{y:0}],['spout',0.4,2.4,0,0,{y:2.4}],['lever',2.0,0.8,-0.3,-Math.PI/2,{}],['plate',0.4,0,1.2,0,{}]]; },
+  cam:{ corr:{yaw:0.22,pitch:0.3,dist:16,tgt:[0,1.8,0]}, block:{yaw:0.25,pitch:0.28,dist:9,tgt:[0,1.8,0]} },
+  player:{},
+  keys:[[0,-7.5,0.1],[0.3,-7.5,0.1],[2.8,-0.1,0.1],[4.6,-0.1,0.1],[6.4,1.7,-0.85],[9.6,1.7,-0.85],[11.6,1.7,-0.2],[13.3,6.5,0]],
+  story(t,mode){ const ev = {t};
+    ev.plate = pulse(t,2.6,2.7,5.0,5.2); ev.doors = Math.min(Math.pow(ramp(t,2.8,3.05),2), 1-sm(t,9.4,10.4)); ev.dust = t>3.05 && t<3.9 ? ramp(t,3.05,3.9) : 0;
+    ev.pour = pulse(t,3.8,4.1,8.3,8.7); ev.sand = (sm(t,4.3,6.1) + sm(t,6.4,8.3)) * (1 - sm(t,9.6,11.4)); ev.lever = Math.min(ramp(t,8.9,9.25), 1-ramp(t,13.5,14.2));
+    if (mode==='corr'){ const p = track(this.keys,t), h = heading(this.keys,t); let dx = h.dx, dz = h.dz; if (t>=6.4 && t<9.6){ dx = 0; dz = -1; }
+      const inRoom = p.x>-3.5 && p.x<3.5;
+      ev.p = {x:p.x, y:inRoom?ev.sand:0, z:p.z, dx, dz, walk:p.moving?t*7:0, amp:p.moving?0.55:0, op:Math.min(fadeIn(t,0,0.3),1-sm(t,13.6,14.1)), strike:ramp(t,8.85,9.3)}; }
+    return ev; },
+  extra(ctx){ const r = ctx.root;
+    if (ctx.mode==='block'){ bx(r,M('#ffffff',{map:tex('brick')}),1.4,0.3,1.4,0.4,3.55,0); bx(r,M('#ffffff',{map:tex('brick')}),1,2.4,0.3,2.0,1.2,-0.65); }
+    const st = M('#ffffff',{map:tex('sand'), r:1}); const sand = bx(r,st,7,1,3,0,0,0); const mounds = [];
+    for (const x of (ctx.mode==='corr'?[-2,0,2]:[0.4])){ mounds.push(co(r,M('#dcc68f',{r:1}),0.7,0.35,x,0,0,12)); }
+    if (ctx.mode==='block'){ sand.scale.set(0.3,1,0.3); sand.position.x = 0.4; }
+    const dm = GLOW('#b9b2a4',0), dust = []; for (let i=0;i<16;i++) dust.push(bx(r,dm,0.12,0.12,0.12,0,0,0));
+    return (ev,t) => { const h = ev.sand; sand.visible = h>0.01; sand.scale.y = Math.max(0.01,h); sand.position.y = h/2;
+      mounds.forEach(m => { m.visible = h>0.01 || ev.pour>0.05; m.position.y = h + 0.17*Math.max(ev.pour,0.2); m.scale.set(1,Math.max(0.05,ev.pour),1); });
+      dm.opacity = 0.6*(1-ev.dust)*(ev.dust>0?1:0); dust.forEach((q,i) => { const sx = ctx.mode==='corr' ? (i%2?4:-4) : -2.6, a = i*1.7; q.position.set(sx + Math.cos(a)*ev.dust*1.2, 0.1+ev.dust*0.5*((i%4)/4), Math.sin(a)*1.4*ev.dust); }); }; },
+  looks:{
+    A:{ name:'Glyph slabs', idea:'Heavy stone slabs with a carved border and a great seal glyph that burns red while the room is shut. Sand pours from carved funnel mouths with bronze rims. The lever is a loose brick, a shade paler than its neighbours, that presses in; the plate is a carved flagstone.',
+      parts:[['Slab door blocks with border and seal glyph','model'],['Seal glyph burning red while shut','model','emissive layer, by block state'],['Doors dropping and rising','renderer','block-entity renderer while they move; plain blocks at rest'],['Funnel spouts with bronze rims','model'],['Sand streams','fx'],['Trap sand settling in layers','model','a layered block like snow'],['Loose-brick lever pressing in','model','two block states'],['Plate','model'],['Doors, sand, timer, lever, no drops','rule']],
+      units:{
+        door(g,o){ const pg = grp(g,0,0,0), st = roughM('#9e9888'), dk = M('#6e695e',{r:1}), sealM = M('#ff6b5c',{e:0});
+          bx(pg,st,0.8,4,3,0,2,0); for (const s of [-1,1]){ bx(pg,dk,0.03,0.12,2.9,s*0.41,3.9,0); bx(pg,dk,0.03,0.12,2.9,s*0.41,0.15,0); bx(pg,dk,0.03,3.8,0.12,s*0.41,2,1.4); bx(pg,dk,0.03,3.8,0.12,s*0.41,2,-1.4);
+            const gl = glyph(pg,sealM,GLYPHS[2],1.5,0.1,s*0.42,2.1,0,true); gl.rotation.y = Math.PI/2; }
+          bx(pg,ironM(),0.84,0.12,3.02,0,0.06,0);
+          return (ev) => { pg.position.y = 4*(1-ev.doors); sealM.emissiveIntensity = 1.8*ev.doors; }; },
+        spout(g,o){ bx(g,M('#ffffff',{map:tex('brick')}),1,1,1,0,0.5,0); const br = bronze();
+          lathe(g,M('#2a2520',{r:1,ds:true}),[[0.3,0],[0.24,-0.08],[0.16,-0.2],[0.13,-0.27]],0,0,0,18); to(g,br,0.3,0.03,0,-0.01,0,Math.PI/2,0,0);
+          for (let i=0;i<6;i++){ const a = i/6*TAU; sp(g,goldM(),0.025,Math.cos(a)*0.38,-0.02,Math.sin(a)*0.38,1,1,1,8); }
+          const s = sandStream(g,0.12,1,0);
+          return (ev,t) => s.set(-0.27,(ev.sand||0)-(o.y||0),ev.pour,t); },
+        lever(g){ bx(g,M('#ffffff',{map:tex('brick')}),1,1,1,0,0.5,0); const lb = bx(g,M('#ffffff',{map:tex('brick'), color:new THREE.Color('#d8d2c4')}),0.08,0.22,0.44,0.52,0.6,0.22);
+          const ln = M('#19D3B0',{e:0}); bx(g,ln,0.02,0.02,0.5,0.51,0.45,0.22);
+          return (ev) => { lb.position.x = 0.52 - 0.07*ev.lever; ln.emissiveIntensity = 2*ev.lever; }; },
+        plate(g){ const pg = grp(g,0,0,0); bx(pg,roughM('#a49e8f'),0.9,0.06,0.9,0,0.03,0); glyph(pg,M('#5d5a50',{r:1}),GLYPHS[5],0.5,0.04,0,0.065,0);
+          return (ev) => { pg.position.y = -0.035*ev.plate; }; } } },
+    B:{ name:'Iron portcullis', idea:'Iron grilles of round bars and flat bands, spiked along the foot, that crash down out of the ceiling. Sand runs from bronze hoppers. The lever is an iron ring in a small alcove hidden behind a tattered red banner; the plate is an iron grate.',
+      parts:[['Grille door blocks: bars, bands, rivets, spikes','model'],['Grilles dropping and rising','renderer','block-entity renderer while they move; plain blocks at rest'],['Bronze hopper spouts','model'],['Sand streams','fx'],['Trap sand settling in layers','model','a layered block like snow'],['Alcove and ring pull','model'],['Banner swaying and pushed aside, ring pulled','renderer'],['Grate plate','model'],['Doors, sand, timer, lever, no drops','rule']],
+      units:{
+        door(g){ const pg = grp(g,0,0,0), ir = M('#5b5f66',{m:0.8,r:0.42});
+          for (let i=0;i<7;i++){ const z = -1.35+i*0.45; cy(pg,ir,0.05,0.05,3.9,0,2.05,z,8); co(pg,ir,0.065,0.28,0,0.0,z,6,Math.PI,0,0); }
+          for (const y of [0.5,1.3,2.1,2.9,3.7]){ bx(pg,ir,0.1,0.08,3.0,0,y,0); for (let i=0;i<7;i++) sp(pg,ir,0.035,0.06,y,-1.35+i*0.45,1,1,1,6); }
+          return (ev) => { pg.position.y = 4*(1-ev.doors); }; },
+        spout(g,o){ bx(g,M('#ffffff',{map:tex('brick')}),1,1,1,0,0.5,0); const br = bronze();
+          bx(g,br,0.66,0.06,0.66,0,-0.03,0); const h = co(g,br,0.44,0.42,0,-0.27,0,4,Math.PI,Math.PI/4,0); bx(g,darkM(),0.12,0.02,0.12,0,-0.47,0);
+          const s = sandStream(g,0.09,1,0); return (ev,t) => s.set(-0.47,(ev.sand||0)-(o.y||0),ev.pour,t); },
+        lever(g){ const br = M('#ffffff',{map:tex('brick')}); bx(g,br,0.6,1,1,-0.2,0.5,0); bx(g,br,0.4,0.2,1,0.3,0.1,0); bx(g,br,0.4,0.2,1,0.3,0.9,0); bx(g,br,0.4,0.6,0.2,0.3,0.5,0.4); bx(g,br,0.4,0.6,0.2,0.3,0.5,-0.4);
+          bx(g,darkM(),0.02,0.6,0.6,0.11,0.5,0); const ring = grp(g,0.15,0.55,0); to(ring,ironM(),0.08,0.018,0,-0.08,0,0,Math.PI/2,0); bx(ring,ironM(),0.08,0.04,0.04,0,0,0);
+          const ban = grp(g,0.56,1.0,0); cy(ban,M('#5a3d22'),0.02,0.02,0.9,0,0,0,6,Math.PI/2,0,0);
+          const cl = M('#8b2f2f',{ds:true,r:1}); bx(ban,cl,0.02,0.9,0.7,0,-0.46,0); bx(ban,M('#c9a227',{ds:true}),0.022,0.08,0.7,0,-0.15,0); bx(ban,M('#5a1e1e',{ds:true}),0.022,0.2,0.18,0,-0.85,0.18);
+          return (ev,t) => { ban.rotation.x = 0.05*Math.sin(t*1.3) - 0.9*ev.lever; ring.position.x = 0.15+0.15*ev.lever; }; },
+        plate(g){ const pg = grp(g,0,0,0), ir = M('#5b5f66',{m:0.8,r:0.42}); for (const s of [-1,1]){ bx(pg,ir,0.9,0.06,0.08,0,0.03,s*0.41); bx(pg,ir,0.08,0.06,0.9,s*0.41,0.03,0); }
+          for (let i=0;i<5;i++) bx(pg,ir,0.05,0.05,0.8,-0.3+i*0.15,0.03,0); return (ev) => { pg.position.y = -0.035*ev.plate; }; } } },
+    C:{ name:'Shard-sealed doors', idea:'Polished dark stone doors set with a round seal of glyphs that turns a quarter as the doors shut, with seams that glow teal when open and violet when sealed. The ceiling tiles crack open to let the sand through. The lever is a dull shard in a carved socket that turns and lights; the plate is a mosaic tile that sinks.',
+      parts:[['Polished door blocks with seal disc and seams','model'],['Seal disc turning, seams changing colour','renderer'],['Doors dropping and rising','renderer','block-entity renderer while they move; plain blocks at rest'],['Ceiling tiles cracking open','renderer'],['Sand streams through the cracks','fx'],['Trap sand settling in layers','model','a layered block like snow'],['Shard socket lever turning and lighting','model','two block states'],['Mosaic plate','model'],['Doors, sand, timer, lever, no drops','rule']],
+      units:{
+        door(g){ const pg = grp(g,0,0,0), st = M('#ffffff',{map:tex('deep'), r:0.4, m:0.1}), seam = M('#19D3B0',{e:1});
+          bx(pg,st,0.8,4,3,0,2,0); for (const s of [-1,1]){ for (const y of [1.0,3.0]) bx(pg,seam,0.02,0.03,3.0,s*0.41,y,0); for (const z of [-1,1]) bx(pg,seam,0.02,4,0.03,s*0.41,2,z); }
+          const discs = []; for (const s of [-1,1]){ const d = grp(pg,s*0.42,2,0); cy(d,roughM('#a8a39a'),0.75,0.75,0.06,0,0,0,32,0,0,Math.PI/2); to(d,goldM(),0.75,0.04,0,0,0,0,Math.PI/2,0,TAU,40);
+            for (let i=0;i<6;i++){ const a = i/6*TAU; const gl = glyph(d,M('#B58CFF',{e:0.6}),GLYPHS[i],0.22,0.03,s*0.04,Math.cos(a)*0.5,Math.sin(a)*0.5,true); gl.rotation.y = Math.PI/2; } discs.push(d); }
+          const c0 = new THREE.Color('#19D3B0'), c1 = new THREE.Color('#B58CFF');
+          return (ev) => { pg.position.y = 4*(1-ev.doors); discs.forEach(d => d.rotation.x = ev.doors*Math.PI/2); seam.emissive.copy(c0).lerp(c1,ev.doors); seam.color.copy(seam.emissive); }; },
+        spout(g,o){ bx(g,M('#ffffff',{map:tex('brick')}),1,0.9,1,0,0.55,0); const pieces = []; const tl = M('#ffffff',{map:tex('tile')});
+          for (const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ const hg = grp(g,a*0.5,0.1,b*0.5); bx(hg,tl,0.48,0.1,0.48,-a*0.25,-0.05,-b*0.25); pieces.push({hg,a,b}); }
+          const s = sandStream(g,0.05,3,0.16);
+          return (ev,t) => { pieces.forEach(p => { p.hg.rotation.set(p.b*0.5*ev.pour,0,-p.a*0.5*ev.pour); }); s.set(0.0,(ev.sand||0)-(o.y||0),ev.pour,t); }; },
+        lever(g){ bx(g,roughM('#9a968a'),1,1,1,0,0.5,0); to(g,roughM('#b8b3a6'),0.15,0.04,0.5,0.55,0,0,Math.PI/2,0); bx(g,darkM(),0.02,0.22,0.22,0.5,0.55,0);
+          const cm = M('#19D3B0',{e:0.08,r:0.3}); const c = oc(g,cm,0.09,0.53,0.55,0,0.7,1.5,0.7);
+          return (ev) => { c.rotation.x = ev.lever*Math.PI/2; cm.emissiveIntensity = 0.08 + 2*ev.lever; }; },
+        plate(g){ const pg = grp(g,0,0,0); bx(pg,M('#ffffff',{map:tex('mosaic')}),0.9,0.06,0.9,0,0.03,0); to(pg,bronze(),0.3,0.015,0,0.065,0,Math.PI/2,0,0);
+          return (ev) => { pg.position.y = -0.045*ev.plate; }; } } } } });
+
+/* ---------- 7. Flame Vents ---------- */
+const VP = 3;
+const fireOf = (g,t) => { const u = (((t-g)%VP)+VP)%VP; return u<1 ? sm(u,0,0.1)*(1-sm(u,0.85,1)) : 0; };
+const warnOf = (g,t) => { const u = (((t-g)%VP)+VP)%VP; return u>=2.5 ? ramp(u,2.5,3) : 0; };
+const vgroup = (x,z) => ((x+z)%3+3)%3;
+BLOCKS.push({ id:'vents', n:7, name:'Flame Vents', sub:'', band:'mid', L:11,
+  lede:'Floor vents that burst fire on a rhythm, on for a second and off for two, in three staggered groups across a stretch of floor. Embers glow just before each burst, so a careful player can read the beat and cross.',
+  stand:[['vent','Flame Vents'],['flame','a burst']],
+  does:['Each vent belongs to one of three groups by its place in the patch; the groups take turns.','Before each burst its embers glow and it hisses; then a column of flame stands over it.','Anything in the column takes fire damage as if standing in fire and is set alight for a few seconds. Fire resistance protects as usual.','The flames never light blocks or spread.','The beat comes from the world\'s clock, so every player sees the same burst at the same moment.'],
+  nums:[['Burst','1 s on, 2 s off'],['Groups','3, a second apart'],['Warning glow','0.5 s before each burst'],['Flame height','2 blocks'],['In the flame','fire damage as in fire (1 each half second)'],['Set alight for','3 s']],
+  beats:[[0,'A player reaches a floor of vents.'],[1.8,'The vents burst in turn: on for a second, off for two, in three staggered groups (example). Embers glow half a second before each burst.'],[3.6,'Crossing means reading the beat...'],[4.6,'...and a player caught in a burst takes fire damage and is set alight (example: as standing in fire, then 3 s alight).'],[7.0,'Fire resistance protects as usual, and the flames never set blocks alight.']],
+  corr:{}, spots:{corr:[], block:[]},
+  init(){ const skip = []; for (let x=-2;x<=2;x++) for (let z=-1;z<=1;z++){ skip.push(`${x},-1,${z}`); this.spots.corr.push(['vent',x,-1,z,0,{g:vgroup(x,z)}, x===0&&z===-1?'Flame Vents':null,'s',3.2]); }
+    for (let x=-1;x<=1;x++) this.spots.block.push(['vent',x,0,0,0,{g:vgroup(x,0)}]); this.corr = {skip, lanterns:[-5,5]}; },
+  cam:{ corr:{yaw:0.3,pitch:0.3,dist:14,tgt:[0,1.0,0]}, block:{yaw:0.5,pitch:0.4,dist:5.6,tgt:[0,0.9,0]} },
+  player:{},
+  keys:[[0,-7.5,0],[0.3,-7.5,0],[1.8,-3.6,0],[3.6,-3.6,0],[6.4,3.4,0],[7.4,6.2,0]],
+  caught(s){ const p = track(this.keys,s), x = Math.round(p.x), z = Math.round(p.z); if (x<-2||x>2||z<-1||z>1) return false; return fireOf(vgroup(x,z),s) > 0.5; },
+  story(t,mode){ const ev = {t, fire:g => fireOf(g,t), warn:g => warnOf(g,t)};
+    if (mode==='corr'){ const p = track(this.keys,t), h = heading(this.keys,t); let last = -99; for (let s=t; s>t-3.5; s-=0.05) if (this.caught(s)){ last = s; break; }
+      ev.burn = last>-99 ? clamp((3.2-(t-last))/0.4,0,1) : 0; ev.hurt = last>-99 && t-last<0.3 ? 1 : 0;
+      ev.p = {x:p.x, y:0, z:p.z, dx:h.dx, dz:h.dz, walk:p.moving?t*7:0, amp:p.moving?0.55:0, op:Math.min(fadeIn(t,0,0.3),1-sm(t,9.8,10.3)), burn:ev.burn}; }
+    return ev; },
+  extra(ctx){ const Ls = []; for (let gI=0; gI<3; gI++){ const L = new THREE.PointLight(0xff8a3a,0,7,2); let sx = 0, sz = 0, n = 0;
+      for (const s of ctx.block.spots[ctx.mode]) if (s[5].g===gI){ sx += s[1]; sz += s[3]; n++; } L.position.set(n?sx/n:0, ctx.mode==='corr'?1.2:1.6, n?sz/n:0); ctx.root.add(L); Ls.push(L); }
+    return (ev) => { Ls.forEach((L,i) => L.intensity = 2.2*ev.fire(i) + 0.4*ev.warn(i)); }; },
+  looks:{
+    A:{ name:'Iron grate', idea:'A stone floor block with a square well under an iron grate, coals glowing at the bottom and soot round the rim. The coals brighten just before it fires; the flame stands up through the bars.',
+      parts:[['Stone block, square well, iron grate, soot ring','model'],['Coals at the bottom','model','emissive layer'],['Coals brightening before a burst','renderer'],['The flame column','fx'],['Beat, fire damage, burning','rule']],
+      units:{ vent(g,o){ const st = M('#ffffff',{map:tex('stone')}), dk = M('#1c1714',{r:1}), ir = M('#3c3f46',{m:0.7,r:0.5});
+          bx(g,st,1,0.68,1,0,0.34,0); for (const s of [-1,1]){ bx(g,st,1,0.32,0.18,0,0.84,s*0.41); bx(g,st,0.18,0.32,0.64,s*0.41,0.84,0); }
+          bx(g,dk,0.64,0.02,0.64,0,0.69,0); const em = M('#ff5a1a',{e:0.4}); const r = rng(3+o.g*17+((g.position.x*7)|0)); for (let i=0;i<7;i++) bx(g,em,0.08+r()*0.06,0.05,0.08+r()*0.06,(r()-0.5)*0.5,0.72,(r()-0.5)*0.5,0,r()*3,0);
+          for (let i=0;i<5;i++) bx(g,ir,0.06,0.06,0.66,-0.26+i*0.13,0.97,0); for (const s of [-1,1]) bx(g,ir,0.66,0.05,0.06,0,0.95,s*0.2);
+          for (const s of [-1,1]){ bx(g,M('#2a2622',{r:1}),0.98,0.006,0.06,0,1.002,s*0.38); bx(g,M('#2a2622',{r:1}),0.06,0.006,0.98,s*0.38,1.002,0); }
+          const f = flame(grp(g,0,1,0),{h:2.0,r:0.32,n:5});
+          return (ev,t) => { const k = ev.fire(o.g), w = ev.warn(o.g); em.emissiveIntensity = 0.4 + 2.2*w + 2.5*k + 0.15*Math.sin(t*7+o.g); f.set(k,t); }; } } },
+    B:{ name:'Bronze nozzle', idea:'A bronze disc set flush in the floor, cut with six radial slots round a raised nozzle, ringed with rivets. The nozzle rim glows red before it fires a tall, narrow jet with a blue heart.',
+      parts:[['Stone block, bronze disc, slots, nozzle, rivets','model'],['Nozzle rim glowing before a burst','renderer'],['The narrow jet','fx'],['Beat, fire damage, burning','rule']],
+      units:{ vent(g,o){ bx(g,M('#ffffff',{map:tex('stone')}),1,1,1,0,0.5,0); const br = bronze(), dk = darkM();
+          cy(g,br,0.42,0.44,0.04,0,1.0,0,32); for (let i=0;i<6;i++){ const a = i/6*TAU; bx(g,dk,0.2,0.012,0.04,Math.cos(a)*0.26,1.022,Math.sin(a)*0.26,0,-a,0); }
+          for (let i=0;i<10;i++){ const a = i/10*TAU; sp(g,goldM(),0.018,Math.cos(a)*0.38,1.025,Math.sin(a)*0.38,1,0.6,1,6); }
+          cy(g,br,0.12,0.14,0.08,0,1.06,0,20); const rim = M('#ff4a2a',{e:0}); to(g,rim,0.1,0.02,0,1.1,0,Math.PI/2,0,0); cy(g,dk,0.08,0.08,0.01,0,1.1,0,16);
+          const f = flame(grp(g,0,1.1,0),{h:2.4,r:0.18,n:3,c3:'#7fb8ff'});
+          return (ev,t) => { const k = ev.fire(o.g), w = ev.warn(o.g); rim.emissiveIntensity = 2.5*w + 1.5*k; f.set(k,t); }; } } },
+    C:{ name:'Cracked seam', idea:'A block of dark stone split by seams that glow like lava, a few broken chunks lying on top. The seams brighten before it fires, and wide, licking flames pour up out of the cracks.',
+      parts:[['Dark stone block with seams and broken chunks','model'],['Glowing seams','model','emissive layer'],['Seams brightening before a burst','renderer'],['The licking flames','fx'],['Beat, fire damage, burning','rule']],
+      units:{ vent(g,o){ bx(g,deepM(),1,1,1,0,0.5,0); const sm_ = M('#ff6a1a',{e:0.5}), r = rng(41+o.g*13+((g.position.x*5+g.position.z*3)|0));
+          let x = -0.42, z = (r()-0.5)*0.6; for (let i=0;i<7;i++){ const nx = x+0.12+r()*0.06, nz = clamp(z+(r()-0.5)*0.3,-0.42,0.42), L = Math.hypot(nx-x,nz-z);
+            bx(g,sm_,L+0.02,0.012,0.035,(x+nx)/2,1.004,(z+nz)/2,0,-Math.atan2(nz-z,nx-x),0); if (i===3){ bx(g,sm_,0.3,0.012,0.03,x,1.004,z+0.12,0,1.2,0); } x = nx; z = nz; }
+          for (let i=0;i<3;i++) ic(g,M('#ffffff',{map:tex('deep')}),0.07+r()*0.04,(r()-0.5)*0.7,1.03,(r()-0.5)*0.7,1,0.6,1);
+          const f = flame(grp(g,0,1,0),{h:1.5,r:0.42,n:7});
+          return (ev,t) => { const k = ev.fire(o.g), w = ev.warn(o.g); sm_.emissiveIntensity = 0.5 + 2.5*w + 2.5*k + 0.2*Math.sin(t*5+o.g*2); f.set(k,t); }; } } } } });
+
+/* ======================= the page: one band per block, a viewer and its card ======================= */
+const HOW = {model:['Baked model','model'], renderer:['Block-entity renderer','renderer'], anim:['Animation','anim'], fx:['Particles','fx'], rule:['Server rule','rule']};
+const BAND = {mild:'Mild', mid:'Mid', deadly:'Deadly'};
+const H1 = {rune:1, stone:1, tile:1, vent:1, mount:1, lever:1, plate:1, spout:1, statue:2, mirror:2};
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const main = document.getElementById('blocks');
+const viewers = [];
+
+function cardHTML(b, lk){
+  const look = b.looks[lk];
+  return `<h3>${esc(b.name)}${b.sub ? ' <span class="note" style="font-family:\'IBM Plex Sans\'">'+esc(b.sub)+'</span>' : ''}<span class="tag ${b.band}">${BAND[b.band]}</span></h3>
+  <div><h3 style="color:var(--gold)">Look ${lk}: ${esc(look.name)}</h3><p class="note">${esc(look.idea)}</p></div>
+  <table><tr><th>Part</th><th>Made as</th></tr>${look.parts.map(([p,h,d]) => `<tr><td>${esc(p)}${d ? '<br><span class="note">'+esc(d)+'</span>' : ''}</td><td><span class="how ${HOW[h][1]}">${HOW[h][0]}</span></td></tr>`).join('')}</table>
+  <div><h3>What it does</h3><ul class="note">${b.does.map(d => '<li>'+esc(d)+'</li>').join('')}</ul></div>
+  <div><h3>Numbers <span class="eg">EXAMPLES</span></h3><table>${b.nums.map(([k,v]) => `<tr><td class="note">${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table></div>
+  <p class="note">On the dungeon pages now: ${b.stand.map(([k,t]) => `<i class="sw" style="background:${K[k][0]}"></i>${esc(t)}`).join(', ')}, as plain stand-ins.</p>`;
+}
+
+function dispose(o){ o.traverse(c => { if (c.geometry) c.geometry.dispose(); if (c.material){ const ms = Array.isArray(c.material) ? c.material : [c.material]; ms.forEach(m => m.dispose()); } }); }
+
+function makeViewer(b){
+  if (b.init && !b.inited){ b.init(); b.inited = true; }
+  const sec = document.createElement('section'); sec.className = 'band wrap'; sec.id = b.id;
+  sec.innerHTML = `<h2>${b.n}. ${esc(b.name)}${b.sub ? ' '+esc(b.sub) : ''}<span class="tag ${b.band}">${BAND[b.band]}</span></h2><p class="lede">${esc(b.lede)}</p>
+    <div class="dg"><div class="view" id="v-${b.id}" role="img" aria-label="${esc(b.name)}: three looks, in a corridor cutaway or alone"></div><div class="card" id="c-${b.id}"></div></div>`;
+  main.appendChild(sec);
+  const host = sec.querySelector('.view'), card = sec.querySelector('.card');
+  const st = {look:'A', mode:'corr', t:0, paused:reduced, turn:false, yaw:0, pitch:0, dist:10, tgt:[0,1,0], vis:false, wheel:false};
+  card.innerHTML = cardHTML(b, st.look);
+  if (typeof THREE === 'undefined'){ host.innerHTML = '<p class="note" style="padding:16px">The 3D viewer needs three.js from cdnjs, which did not load.</p>'; return; }
+  const canvas = document.createElement('canvas'); host.appendChild(canvas);
+  const top = document.createElement('div'); top.className = 'top'; host.appendChild(top);
+  const bar = document.createElement('div'); bar.className = 'bar'; host.appendChild(bar);
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio||1, 2));
+  const scene = new THREE.Scene(); scene.background = new THREE.Color('#0C0E12');
+  /* a small room of soft lights for metal to reflect */
+  const env = new THREE.Scene(); env.add(new THREE.Mesh(new THREE.BoxGeometry(20,20,20), new THREE.MeshBasicMaterial({color:0x1a1d24, side:THREE.BackSide})));
+  for (const [x,y,z,c] of [[0,9,0,0xbfc8d8],[8,3,5,0xffc27a],[-8,4,-3,0x8fa6c8]]){ const p = new THREE.Mesh(new THREE.PlaneGeometry(6,6), new THREE.MeshBasicMaterial({color:c, side:THREE.DoubleSide})); p.position.set(x,y,z); p.lookAt(0,0,0); env.add(p); }
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(env, 0.04).texture;
+  const cam = new THREE.PerspectiveCamera(36, 1, 0.1, 200);
+  scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x2a2018, 0.5));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.55); sun.position.set(5,9,8); scene.add(sun);
+  const fill = new THREE.DirectionalLight(0x8fa6c8, 0.25); fill.position.set(-6,4,-5); scene.add(fill);
+  let root = null, anims = [], fig = null, extra = null, labels = [];
+
+  const key = (text, on, pressed) => { const k = document.createElement('button'); k.className = 'key'; k.type = 'button'; k.textContent = text; if (pressed!=null) k.setAttribute('aria-pressed', pressed); k.addEventListener('click', on); return k; };
+  const gap = () => { const s = document.createElement('span'); s.className = 'gap'; return s; };
+  const lookKeys = ['A','B','C'].map(l => key(l, () => { st.look = l; sync(); rebuild(); card.innerHTML = cardHTML(b, st.look); }, l===st.look));
+  const kCorr = key('IN CORRIDOR', () => { st.mode = 'corr'; aim(); sync(); rebuild(); }, true), kBlock = key('BLOCK ALONE', () => { st.mode = 'block'; aim(); sync(); rebuild(); }, false);
+  const kPause = key(st.paused ? 'PLAY' : 'PAUSE', () => { st.paused = !st.paused; kPause.textContent = st.paused ? 'PLAY' : 'PAUSE'; });
+  const kTurn = key('TURN', () => { st.turn = !st.turn; kTurn.setAttribute('aria-pressed', st.turn); }, false);
+  const kIn = key('+', () => { st.dist = Math.max(2, st.dist*0.85); }), kOut = key('−', () => { st.dist = Math.min(40, st.dist/0.85); });
+  kIn.setAttribute('aria-label','Zoom in'); kOut.setAttribute('aria-label','Zoom out');
+  lookKeys.forEach(k => top.appendChild(k)); top.appendChild(gap()); top.appendChild(kCorr); top.appendChild(kBlock); top.appendChild(gap()); top.appendChild(kPause); top.appendChild(kTurn); top.appendChild(kIn); top.appendChild(kOut);
+  const beat = document.createElement('div'); beat.className = 'beat'; beat.setAttribute('aria-live','off'); bar.appendChild(beat);
+  const tl = document.createElement('label'); tl.className = 'tl'; tl.innerHTML = '<span>TIME</span>'; const range = document.createElement('input'); range.type = 'range'; range.min = 0; range.max = b.L; range.step = 0.01; range.value = 0; range.setAttribute('aria-label','Time in the loop'); tl.appendChild(range); bar.appendChild(tl);
+  range.addEventListener('input', () => { st.t = +range.value; st.paused = true; kPause.textContent = 'PLAY'; });
+  function sync(){ lookKeys.forEach((k,i) => k.setAttribute('aria-pressed', 'ABC'[i]===st.look)); kCorr.setAttribute('aria-pressed', st.mode==='corr'); kBlock.setAttribute('aria-pressed', st.mode==='block'); kTurn.setAttribute('aria-pressed', st.turn); }
+  function aim(){ const c = b.cam[st.mode]; st.yaw = c.yaw; st.pitch = c.pitch; st.dist = c.dist; st.tgt = c.tgt.slice(); st.turn = st.mode==='block' && !reduced; }
+
+  function rebuild(){
+    if (root){ scene.remove(root); dispose(root); } labels.forEach(l => l.el.remove()); labels = [];
+    root = new THREE.Group(); scene.add(root);
+    const look = b.looks[st.look], ctx = {root, mode:st.mode, block:b, look}; anims = [];
+    if (st.mode==='corr') corridor(root, b.corr); else bench(root, 7, 5);
+    for (const s of b.spots[st.mode]){ const [unit,x,y,z,yaw,opt,label,cls,ly] = s; const g = grp(root,x,y,z,0,yaw,0);
+      const fn = look.units[unit](g, Object.assign({yaw}, opt||{}), ctx); if (fn) anims.push(fn);
+      if (st.mode==='block' && H1[unit] && unit!=='mount') cellBox(root,x,y,z,H1[unit]);
+      if (label && st.mode==='corr'){ const el = document.createElement('div'); el.className = 'lbl '+(cls||''); el.textContent = label; host.appendChild(el); labels.push({el, p:new THREE.Vector3(x, y+(ly||1), z)}); } }
+    fig = null; if (b.player && st.mode==='corr'){ fig = figure(b.player); root.add(fig.g); }
+    extra = b.extra ? b.extra(ctx) : null;
+    apply(st.t);
+  }
+  function apply(t){
+    const ev = b.story(t, st.mode);
+    for (const f of anims) f(ev,t);
+    if (extra) extra(ev,t);
+    if (fig && ev.p){ const p = ev.p; fig.at(p.x,p.y||0,p.z,p.dx,p.dz); fig.walk(p.walk||0,p.amp||0); fig.opacity(p.op==null?1:p.op);
+      if (p.strike>0 && p.strike<1) fig.strike(p.strike); fig.burn(p.burn||0,t); fig.g.rotation.z = p.flinch ? 0.25*p.flinch : 0; }
+    let txt = b.beats[0][1], n = 1; b.beats.forEach(([bt,s],i) => { if (t>=bt){ txt = s; n = i+1; } });
+    const html = `<b>${n}/${b.beats.length}</b>${esc(txt)}`; if (beat.innerHTML !== html) beat.innerHTML = html;
+    range.value = t.toFixed(2);
+  }
+  /* drag to turn; after a click on the view, the wheel zooms (so the page still scrolls past it) */
+  let drag = null;
+  canvas.addEventListener('pointerdown', e => { drag = {x:e.clientX, y:e.clientY, yaw:st.yaw, pitch:st.pitch}; st.wheel = true; canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing'; });
+  canvas.addEventListener('pointermove', e => { if (!drag) return; st.yaw = drag.yaw - (e.clientX-drag.x)*0.008; st.pitch = clamp(drag.pitch + (e.clientY-drag.y)*0.006, -0.15, 1.35); });
+  const end = () => { drag = null; canvas.style.cursor = 'grab'; }; canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
+  host.addEventListener('pointerleave', () => { st.wheel = false; });
+  canvas.addEventListener('wheel', e => { if (!st.wheel) return; e.preventDefault(); st.dist = clamp(st.dist*Math.pow(1.0015, e.deltaY), 2, 40); }, {passive:false});
+  function resize(){ const w = host.clientWidth||400, h = host.clientHeight||300; renderer.setSize(w,h,false); cam.aspect = w/h; cam.updateProjectionMatrix(); }
+  new ResizeObserver(resize).observe(host); resize();
+  new IntersectionObserver(es => { for (const e of es) st.vis = e.isIntersecting; }, {rootMargin:'120px'}).observe(host);
+  const v3 = new THREE.Vector3();
+  function render(dt){
+    if (!st.paused) st.t = (st.t + dt) % b.L;
+    if (st.turn) st.yaw += dt*0.3;
+    apply(st.t);
+    /* a narrow view stands further back, so the whole stretch of corridor still fits */
+    const [tx,ty,tz] = st.tgt, cp = Math.cos(st.pitch), D = st.dist * (st.mode==='corr' ? clamp(1.45/cam.aspect,1,2.1) : clamp(1.1/cam.aspect,1,1.7));
+    cam.position.set(tx + Math.sin(st.yaw)*cp*D, ty + Math.sin(st.pitch)*D, tz + Math.cos(st.yaw)*cp*D); cam.lookAt(tx,ty,tz);
+    renderer.render(scene, cam);
+    const w = host.clientWidth, h = host.clientHeight;
+    for (const l of labels){ v3.copy(l.p).project(cam); const on = v3.z<1 && Math.abs(v3.x)<1.05 && Math.abs(v3.y)<1.05; l.el.style.display = on ? '' : 'none';
+      if (on){ l.el.style.left = ((v3.x+1)/2*w)+'px'; l.el.style.top = ((1-v3.y)/2*h)+'px'; } }
+  }
+  aim(); if (reduced) st.t = b.beats[Math.min(2,b.beats.length-1)][0] + 0.3;
+  rebuild();
+  viewers.push({st, render});
+}
+
+function start(){
+  BLOCKS.forEach(makeViewer);
+  let last = performance.now();
+  const loop = now => { const dt = Math.min(0.05, Math.max(0,(now-last)/1000)); last = now;
+    for (const v of viewers) if (v.st.vis && !document.hidden) v.render(dt);
+    requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+start();
+
+}
+</script>
+</body>
+</html>

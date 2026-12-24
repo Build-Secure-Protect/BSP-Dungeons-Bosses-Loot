@@ -1,0 +1,33 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "ring": "bsp_dungeons_bosses_loot:block/vault_door/ring_0",
+    "particle": "bsp_dungeons_bosses_loot:block/vault_door/ring_0"
+  },
+  "elements": [
+    {
+      "from": [
+        -3.2,
+        -3.2,
+        8.72
+      ],
+      "to": [
+        19.2,
+        19.2,
+        8.72
+      ],
+      "faces": {
+        "south": {
+          "texture": "#ring",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

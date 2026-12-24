@@ -1,0 +1,9 @@
+{
+  "parent": "bsp_dungeons_bosses_loot:block/turning_plinth/base",
+  "textures": {
+    "stone": "bsp_dungeons_bosses_loot:block/vault_door/basalt_stone",
+    "dark": "bsp_dungeons_bosses_loot:block/vault_door/basalt_dark",
+    "bronze": "bsp_dungeons_bosses_loot:block/vault_door/bronze",
+    "cut": "bsp_dungeons_bosses_loot:block/turning_plinth/cut"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "bsp_dungeons_bosses_loot:block/puzzle_piece/temple_block"
+    }
+  }
+}

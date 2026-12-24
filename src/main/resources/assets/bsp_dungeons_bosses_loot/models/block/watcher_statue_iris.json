@@ -1,0 +1,402 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "stone": "bsp_dungeons_bosses_loot:block/watcher_statue_stone",
+    "feathers": "bsp_dungeons_bosses_loot:block/watcher_statue_feathers",
+    "wing": "bsp_dungeons_bosses_loot:block/watcher_statue_wing",
+    "band": "bsp_dungeons_bosses_loot:block/watcher_statue_band",
+    "perch": "bsp_dungeons_bosses_loot:block/watcher_statue_perch",
+    "perch_top": "bsp_dungeons_bosses_loot:block/watcher_statue_perch_top",
+    "rim": "bsp_dungeons_bosses_loot:block/watcher_statue_rim",
+    "face": "bsp_dungeons_bosses_loot:block/watcher_statue_face",
+    "bronze": "bsp_dungeons_bosses_loot:block/watcher_statue_bronze",
+    "gold": "bsp_dungeons_bosses_loot:block/watcher_statue_gold",
+    "lens": "bsp_dungeons_bosses_loot:block/watcher_statue_lens",
+    "pupil": "bsp_dungeons_bosses_loot:block/watcher_statue_pupil",
+    "glow": "bsp_dungeons_bosses_loot:block/watcher_statue_glow",
+    "particle": "bsp_dungeons_bosses_loot:block/watcher_statue_stone"
+  },
+  "elements": [
+    {
+      "from": [
+        9.15,
+        24.45,
+        2.6
+      ],
+      "to": [
+        9.65,
+        25.55,
+        2.9
+      ],
+      "faces": {
+        "west": {
+          "texture": "#gold",
+          "uv": [
+            2.6,
+            0.0,
+            2.9,
+            1.1
+          ]
+        },
+        "east": {
+          "texture": "#gold",
+          "uv": [
+            13.1,
+            0.0,
+            13.4,
+            1.1
+          ]
+        },
+        "down": {
+          "texture": "#gold",
+          "uv": [
+            9.15,
+            13.1,
+            9.65,
+            13.4
+          ]
+        },
+        "up": {
+          "texture": "#gold",
+          "uv": [
+            9.15,
+            2.6,
+            9.65,
+            2.9
+          ]
+        },
+        "north": {
+          "texture": "#gold",
+          "uv": [
+            6.35,
+            0.0,
+            6.85,
+            1.1
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        8.4399,
+        25.7399,
+        2.6
+      ],
+      "to": [
+        9.5399,
+        26.2399,
+        2.9
+      ],
+      "faces": {
+        "west": {
+          "texture": "#gold",
+          "uv": [
+            2.6,
+            0.0,
+            2.9,
+            0.5
+          ]
+        },
+        "east": {
+          "texture": "#gold",
+          "uv": [
+            13.1,
+            0.0,
+            13.4,
+            0.5
+          ]
+        },
+        "down": {
+          "texture": "#gold",
+          "uv": [
+            8.4399,
+            13.1,
+            9.5399,
+            13.4
+          ]
+        },
+        "up": {
+          "texture": "#gold",
+          "uv": [
+            8.4399,
+            2.6,
+            9.5399,
+            2.9
+          ]
+        },
+        "north": {
+          "texture": "#gold",
+          "uv": [
+            6.4601,
+            0.0,
+            7.5601,
+            0.5
+          ]
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [
+          8.9899,
+          25.9899,
+          2.75
+        ]
+      }
+    },
+    {
+      "from": [
+        7.45,
+        26.15,
+        2.6
+      ],
+      "to": [
+        8.55,
+        26.65,
+        2.9
+      ],
+      "faces": {
+        "west": {
+          "texture": "#gold",
+          "uv": [
+            2.6,
+            0.0,
+            2.9,
+            0.5
+          ]
+        },
+        "east": {
+          "texture": "#gold",
+          "uv": [
+            13.1,
+            0.0,
+            13.4,
+            0.5
+          ]
+        },
+        "down": {
+          "texture": "#gold",
+          "uv": [
+            7.45,
+            13.1,
+            8.55,
+            13.4
+          ]
+        },
+        "up": {
+          "texture": "#gold",
+          "uv": [
+            7.45,
+            2.6,
+            8.55,
+            2.9
+          ]
+        },
+        "north": {
+          "texture": "#gold",
+          "uv": [
+            7.45,
+            0.0,
+            8.55,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6.4601,
+        25.7399,
+        2.6
+      ],
+      "to": [
+        7.5601,
+        26.2399,
+        2.9
+      ],
+      "faces": {
+        "west": {
+          "texture": "#gold",
+          "uv": [
+            2.6,
+            0.0,
+            2.9,
+            0.5
+          ]
+        },
+        "east": {
+          "texture": "#gold",
+          "uv": [
+            13.1,
+            0.0,
+            13.4,
+            0.5
+          ]
+        },
+        "down": {
+          "texture": "#gold",
+          "uv": [
+            6.4601,
+            13.1,
+            7.5601,
+            13.4
+          ]
+        },
+        "up": {
+          "texture": "#gold",
+          "uv": [
+            6.4601,
+            2.6,
+            7.5601,
+            2.9
+          ]
+        },
+        "north": {
+          "texture": "#gold",
+          "uv": [
+            8.4399,
+            0.0,
+            9.5399,
+            0.5
+          ]
+        }
+      },
+      "rotation": {
+        "angle": -45,
+        "axis": "z",
+        "origin": [
+          7.0101,
+          25.9899,
+          2.75
+        ]
+      }
+    },
+    {
+      "from": [
+        6.35,
+        24.45,
+        2.6
+      ],
+      "to": [
+        6.85,
+        25.55,
+        2.9
+      ],
+      "faces": {
+        "west": {
+          "texture": "#gold",
+          "uv": [
+            2.6,
+            0.0,
+            2.9,
+            1.1
+          ]
+        },
+        "east": {
+          "texture": "#gold",
+          "uv": [
+            13.1,
+            0.0,
+            13.4,
+            1.1
+          ]
+        },
+        "down": {
+          "texture": "#gold",
+          "uv": [
+            6.35,
+            13.1,
+            6.85,
+            13.4
+          ]
+        },
+        "up": {
+          "texture": "#gold",
+          "uv": [
+            6.35,
+            2.6,
+            6.85,
+            2.9
+          ]
+        },
+        "north": {
+          "texture": "#gold",
+          "uv": [
+            9.15,
+            0.0,
+            9.65,
+            1.1
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6.4601,
+        23.7601,
+        2.6
+      ],
+      "to": [
+        7.5601,
+        24.2601,
+        2.9
+      ],
+      "faces": {
+        "west": {
+          "texture": "#gold",
+          "uv": [
+            2.6,
+            0.0,
+            2.9,
+            0.5
+          ]
+        },
+        "east": {
+          "texture": "#gold",
+          "uv": [
+            13.1,
+            0.0,
+            13.4,
+            0.5
+          ]
+        },
+        "down": {
+          "texture": "#gold",
+          "uv": [
+            6.4601,
+            13.1,
+            7.5601,
+            13.4
+          ]
+        },
+        "up": {
+          "texture": "#gold",
+          "uv": [
+            6.4601,
+            2.6,
+            7.5601,
+            2.9
+          ]
+        },
+        "north": {
+          "texture": "#gold",
+          "uv": [
+            8.4399,
+            0.0,
+            9.5399,
+            0.5
+          ]
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [
+          7.0101,
+          24.0101,
+          2.75
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,325 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "light": "bsp_dungeons_bosses_loot:block/marked_tile/light_lit",
+    "particle": "bsp_dungeons_bosses_loot:block/marked_tile/light_lit"
+  },
+  "elements": [
+    {
+      "from": [
+        0.32,
+        15.88,
+        0.32
+      ],
+      "to": [
+        15.68,
+        16.04,
+        0.96
+      ],
+      "faces": {
+        "west": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            0.64,
+            0.16
+          ],
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            0.64,
+            0.16
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            15.36,
+            0.64
+          ],
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            15.36,
+            0.64
+          ],
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            15.36,
+            0.16
+          ],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            15.36,
+            0.16
+          ],
+          "tintindex": 0
+        }
+      },
+      "shade": false,
+      "forge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "from": [
+        0.32,
+        15.88,
+        15.04
+      ],
+      "to": [
+        15.68,
+        16.04,
+        15.68
+      ],
+      "faces": {
+        "west": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            0.64,
+            0.16
+          ],
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            0.64,
+            0.16
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            15.36,
+            0.64
+          ],
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            15.36,
+            0.64
+          ],
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            15.36,
+            0.16
+          ],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            15.36,
+            0.16
+          ],
+          "tintindex": 0
+        }
+      },
+      "shade": false,
+      "forge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "from": [
+        0.32,
+        15.88,
+        0.96
+      ],
+      "to": [
+        0.96,
+        16.04,
+        15.04
+      ],
+      "faces": {
+        "west": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            14.08,
+            0.16
+          ],
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            14.08,
+            0.16
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            0.64,
+            14.08
+          ],
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            0.64,
+            14.08
+          ],
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            0.64,
+            0.16
+          ],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            0.64,
+            0.16
+          ],
+          "tintindex": 0
+        }
+      },
+      "shade": false,
+      "forge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "from": [
+        15.04,
+        15.88,
+        0.96
+      ],
+      "to": [
+        15.68,
+        16.04,
+        15.04
+      ],
+      "faces": {
+        "west": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            14.08,
+            0.16
+          ],
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            14.08,
+            0.16
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            0.64,
+            14.08
+          ],
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            0.64,
+            14.08
+          ],
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            0.64,
+            0.16
+          ],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            0.64,
+            0.16
+          ],
+          "tintindex": 0
+        }
+      },
+      "shade": false,
+      "forge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    }
+  ]
+}

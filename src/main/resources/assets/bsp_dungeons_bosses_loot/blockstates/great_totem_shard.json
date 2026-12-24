@@ -1,0 +1,56 @@
+{
+  "variants": {
+    "facing=up,part=base": {
+      "model": "bsp_dungeons_bosses_loot:block/great_totem_shard_base"
+    },
+    "facing=down,part=base": {
+      "model": "bsp_dungeons_bosses_loot:block/great_totem_shard_base",
+      "x": 180
+    },
+    "facing=north,part=base": {
+      "model": "bsp_dungeons_bosses_loot:block/great_totem_shard_base",
+      "x": 90
+    },
+    "facing=south,part=base": {
+      "model": "bsp_dungeons_bosses_loot:block/great_totem_shard_base",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east,part=base": {
+      "model": "bsp_dungeons_bosses_loot:block/great_totem_shard_base",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west,part=base": {
+      "model": "bsp_dungeons_bosses_loot:block/great_totem_shard_base",
+      "x": 90,
+      "y": 270
+    },
+    "facing=up,part=tip": {
+      "model": "bsp_dungeons_bosses_loot:block/great_totem_shard_tip"
+    },
+    "facing=down,part=tip": {
+      "model": "bsp_dungeons_bosses_loot:block/great_totem_shard_tip",
+      "x": 180
+    },
+    "facing=north,part=tip": {
+      "model": "bsp_dungeons_bosses_loot:block/great_totem_shard_tip",
+      "x": 90
+    },
+    "facing=south,part=tip": {
+      "model": "bsp_dungeons_bosses_loot:block/great_totem_shard_tip",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east,part=tip": {
+      "model": "bsp_dungeons_bosses_loot:block/great_totem_shard_tip",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west,part=tip": {
+      "model": "bsp_dungeons_bosses_loot:block/great_totem_shard_tip",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

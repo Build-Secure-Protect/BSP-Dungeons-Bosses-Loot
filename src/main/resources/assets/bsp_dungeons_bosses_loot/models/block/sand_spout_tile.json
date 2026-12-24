@@ -1,0 +1,45 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "stone": "bsp_dungeons_bosses_loot:block/sand_spout_stone",
+    "bottom": "bsp_dungeons_bosses_loot:block/sand_spout_bottom",
+    "well": "bsp_dungeons_bosses_loot:block/sand_spout_well",
+    "tile": "bsp_dungeons_bosses_loot:block/sand_spout_tile",
+    "particle": "bsp_dungeons_bosses_loot:block/sand_spout_tile"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        3
+      ],
+      "to": [
+        8,
+        1,
+        8
+      ],
+      "faces": {
+        "west": {
+          "texture": "#tile"
+        },
+        "east": {
+          "texture": "#tile"
+        },
+        "down": {
+          "texture": "#tile",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#well"
+        },
+        "north": {
+          "texture": "#tile"
+        },
+        "south": {
+          "texture": "#tile"
+        }
+      }
+    }
+  ]
+}

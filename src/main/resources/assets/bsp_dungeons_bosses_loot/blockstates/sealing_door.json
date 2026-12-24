@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "axis=z,shut=true": {
+      "model": "bsp_dungeons_bosses_loot:block/sealing_door"
+    },
+    "axis=z,shut=false,top=true": {
+      "model": "bsp_dungeons_bosses_loot:block/sealing_door_foot"
+    },
+    "axis=z,shut=false,top=false": {
+      "model": "bsp_dungeons_bosses_loot:block/sealing_door_open"
+    },
+    "axis=x,shut=true": {
+      "model": "bsp_dungeons_bosses_loot:block/sealing_door",
+      "y": 90
+    },
+    "axis=x,shut=false,top=true": {
+      "model": "bsp_dungeons_bosses_loot:block/sealing_door_foot",
+      "y": 90
+    },
+    "axis=x,shut=false,top=false": {
+      "model": "bsp_dungeons_bosses_loot:block/sealing_door_open",
+      "y": 90
+    }
+  }
+}

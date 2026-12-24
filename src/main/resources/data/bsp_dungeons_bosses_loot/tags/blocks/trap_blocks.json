@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "bsp_dungeons_bosses_loot:crumbling_tiles",
+    "bsp_dungeons_bosses_loot:flame_vents",
+    "bsp_dungeons_bosses_loot:memory_stone",
+    "bsp_dungeons_bosses_loot:mirror_shade",
+    "bsp_dungeons_bosses_loot:pendulum_blade",
+    "bsp_dungeons_bosses_loot:recall_rune",
+    "bsp_dungeons_bosses_loot:sand_spout",
+    "bsp_dungeons_bosses_loot:sealing_door",
+    "bsp_dungeons_bosses_loot:sealing_lever",
+    "bsp_dungeons_bosses_loot:sealing_plate",
+    "bsp_dungeons_bosses_loot:watcher_statue",
+    {
+      "id": "bsp_dungeons_bosses_loot:test_trap",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,482 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "stone": "bsp_dungeons_bosses_loot:block/watcher_statue_stone",
+    "feathers": "bsp_dungeons_bosses_loot:block/watcher_statue_feathers",
+    "wing": "bsp_dungeons_bosses_loot:block/watcher_statue_wing",
+    "band": "bsp_dungeons_bosses_loot:block/watcher_statue_band",
+    "perch": "bsp_dungeons_bosses_loot:block/watcher_statue_perch",
+    "perch_top": "bsp_dungeons_bosses_loot:block/watcher_statue_perch_top",
+    "rim": "bsp_dungeons_bosses_loot:block/watcher_statue_rim",
+    "face": "bsp_dungeons_bosses_loot:block/watcher_statue_face",
+    "bronze": "bsp_dungeons_bosses_loot:block/watcher_statue_bronze",
+    "gold": "bsp_dungeons_bosses_loot:block/watcher_statue_gold",
+    "lens": "bsp_dungeons_bosses_loot:block/watcher_statue_lens",
+    "pupil": "bsp_dungeons_bosses_loot:block/watcher_statue_pupil",
+    "glow": "bsp_dungeons_bosses_loot:block/watcher_statue_glow",
+    "particle": "bsp_dungeons_bosses_loot:block/watcher_statue_stone"
+  },
+  "elements": [
+    {
+      "from": [
+        2.75,
+        0,
+        2.75
+      ],
+      "to": [
+        13.25,
+        3,
+        13.25
+      ],
+      "faces": {
+        "west": {
+          "texture": "#stone"
+        },
+        "east": {
+          "texture": "#stone"
+        },
+        "up": {
+          "texture": "#stone"
+        },
+        "north": {
+          "texture": "#feathers"
+        },
+        "south": {
+          "texture": "#stone"
+        }
+      }
+    },
+    {
+      "from": [
+        3.25,
+        3,
+        3.25
+      ],
+      "to": [
+        12.75,
+        6,
+        12.75
+      ],
+      "faces": {
+        "west": {
+          "texture": "#stone"
+        },
+        "east": {
+          "texture": "#stone"
+        },
+        "down": {
+          "texture": "#stone"
+        },
+        "up": {
+          "texture": "#stone"
+        },
+        "north": {
+          "texture": "#feathers"
+        },
+        "south": {
+          "texture": "#stone"
+        }
+      }
+    },
+    {
+      "from": [
+        4.5,
+        6,
+        5
+      ],
+      "to": [
+        11.5,
+        7.5,
+        11.5
+      ],
+      "faces": {
+        "west": {
+          "texture": "#stone"
+        },
+        "east": {
+          "texture": "#stone"
+        },
+        "down": {
+          "texture": "#stone"
+        },
+        "up": {
+          "texture": "#stone"
+        },
+        "north": {
+          "texture": "#feathers"
+        },
+        "south": {
+          "texture": "#stone"
+        }
+      }
+    },
+    {
+      "from": [
+        4.1,
+        0,
+        2.25
+      ],
+      "to": [
+        5.9,
+        2.5,
+        2.75
+      ],
+      "faces": {
+        "west": {
+          "texture": "#feathers"
+        },
+        "east": {
+          "texture": "#feathers"
+        },
+        "down": {
+          "texture": "#feathers"
+        },
+        "north": {
+          "texture": "#feathers"
+        }
+      }
+    },
+    {
+      "from": [
+        6.1,
+        0,
+        2.25
+      ],
+      "to": [
+        7.9,
+        2.5,
+        2.75
+      ],
+      "faces": {
+        "west": {
+          "texture": "#feathers"
+        },
+        "east": {
+          "texture": "#feathers"
+        },
+        "down": {
+          "texture": "#feathers"
+        },
+        "north": {
+          "texture": "#feathers"
+        }
+      }
+    },
+    {
+      "from": [
+        8.1,
+        0,
+        2.25
+      ],
+      "to": [
+        9.9,
+        2.5,
+        2.75
+      ],
+      "faces": {
+        "west": {
+          "texture": "#feathers"
+        },
+        "east": {
+          "texture": "#feathers"
+        },
+        "down": {
+          "texture": "#feathers"
+        },
+        "north": {
+          "texture": "#feathers"
+        }
+      }
+    },
+    {
+      "from": [
+        10.1,
+        0,
+        2.25
+      ],
+      "to": [
+        11.9,
+        2.5,
+        2.75
+      ],
+      "faces": {
+        "west": {
+          "texture": "#feathers"
+        },
+        "east": {
+          "texture": "#feathers"
+        },
+        "down": {
+          "texture": "#feathers"
+        },
+        "north": {
+          "texture": "#feathers"
+        }
+      }
+    },
+    {
+      "from": [
+        5.6,
+        2.5,
+        2.25
+      ],
+      "to": [
+        7.4,
+        5,
+        2.75
+      ],
+      "faces": {
+        "west": {
+          "texture": "#feathers"
+        },
+        "east": {
+          "texture": "#feathers"
+        },
+        "down": {
+          "texture": "#feathers"
+        },
+        "north": {
+          "texture": "#feathers"
+        }
+      }
+    },
+    {
+      "from": [
+        7.6,
+        2.5,
+        2.25
+      ],
+      "to": [
+        9.4,
+        5,
+        2.75
+      ],
+      "faces": {
+        "west": {
+          "texture": "#feathers"
+        },
+        "east": {
+          "texture": "#feathers"
+        },
+        "down": {
+          "texture": "#feathers"
+        },
+        "north": {
+          "texture": "#feathers"
+        }
+      }
+    },
+    {
+      "from": [
+        9.6,
+        2.5,
+        2.25
+      ],
+      "to": [
+        11.4,
+        5,
+        2.75
+      ],
+      "faces": {
+        "west": {
+          "texture": "#feathers"
+        },
+        "east": {
+          "texture": "#feathers"
+        },
+        "down": {
+          "texture": "#feathers"
+        },
+        "north": {
+          "texture": "#feathers"
+        }
+      }
+    },
+    {
+      "from": [
+        1.5,
+        0,
+        4.5
+      ],
+      "to": [
+        3.25,
+        5,
+        13
+      ],
+      "faces": {
+        "west": {
+          "texture": "#wing"
+        },
+        "east": {
+          "texture": "#wing"
+        },
+        "up": {
+          "texture": "#stone"
+        },
+        "north": {
+          "texture": "#band"
+        },
+        "south": {
+          "texture": "#band"
+        }
+      }
+    },
+    {
+      "from": [
+        2.0,
+        5,
+        5.5
+      ],
+      "to": [
+        3.5,
+        6.5,
+        11.5
+      ],
+      "faces": {
+        "west": {
+          "texture": "#wing"
+        },
+        "east": {
+          "texture": "#wing"
+        },
+        "down": {
+          "texture": "#wing"
+        },
+        "up": {
+          "texture": "#wing"
+        },
+        "north": {
+          "texture": "#wing"
+        },
+        "south": {
+          "texture": "#wing"
+        }
+      }
+    },
+    {
+      "from": [
+        1.0,
+        1.5,
+        5
+      ],
+      "to": [
+        1.5,
+        2.5,
+        12.5
+      ],
+      "faces": {
+        "west": {
+          "texture": "#band"
+        },
+        "east": {
+          "texture": "#band"
+        },
+        "down": {
+          "texture": "#band"
+        },
+        "up": {
+          "texture": "#band"
+        },
+        "north": {
+          "texture": "#band"
+        },
+        "south": {
+          "texture": "#band"
+        }
+      }
+    },
+    {
+      "from": [
+        12.75,
+        0,
+        4.5
+      ],
+      "to": [
+        14.5,
+        5,
+        13
+      ],
+      "faces": {
+        "west": {
+          "texture": "#wing"
+        },
+        "east": {
+          "texture": "#wing"
+        },
+        "up": {
+          "texture": "#stone"
+        },
+        "north": {
+          "texture": "#band"
+        },
+        "south": {
+          "texture": "#band"
+        }
+      }
+    },
+    {
+      "from": [
+        12.5,
+        5,
+        5.5
+      ],
+      "to": [
+        14.0,
+        6.5,
+        11.5
+      ],
+      "faces": {
+        "west": {
+          "texture": "#wing"
+        },
+        "east": {
+          "texture": "#wing"
+        },
+        "down": {
+          "texture": "#wing"
+        },
+        "up": {
+          "texture": "#wing"
+        },
+        "north": {
+          "texture": "#wing"
+        },
+        "south": {
+          "texture": "#wing"
+        }
+      }
+    },
+    {
+      "from": [
+        14.5,
+        1.5,
+        5
+      ],
+      "to": [
+        15.0,
+        2.5,
+        12.5
+      ],
+      "faces": {
+        "west": {
+          "texture": "#band"
+        },
+        "east": {
+          "texture": "#band"
+        },
+        "down": {
+          "texture": "#band"
+        },
+        "up": {
+          "texture": "#band"
+        },
+        "north": {
+          "texture": "#band"
+        },
+        "south": {
+          "texture": "#band"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "structures": [
+    {
+      "structure": "bsp_dungeons_bosses_loot:carvers_deep_1s",
+      "weight": 1
+    },
+    {
+      "structure": "bsp_dungeons_bosses_loot:carvers_deep_1m",
+      "weight": 1
+    },
+    {
+      "structure": "bsp_dungeons_bosses_loot:carvers_deep_1l",
+      "weight": 1
+    },
+    {
+      "structure": "bsp_dungeons_bosses_loot:carvers_deep_2s",
+      "weight": 1
+    },
+    {
+      "structure": "bsp_dungeons_bosses_loot:carvers_deep_2m",
+      "weight": 1
+    },
+    {
+      "structure": "bsp_dungeons_bosses_loot:carvers_deep_2l",
+      "weight": 1
+    },
+    {
+      "structure": "bsp_dungeons_bosses_loot:carvers_deep_3s",
+      "weight": 1
+    },
+    {
+      "structure": "bsp_dungeons_bosses_loot:carvers_deep_3m",
+      "weight": 1
+    },
+    {
+      "structure": "bsp_dungeons_bosses_loot:carvers_deep_3l",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 64,
+    "separation": 32,
+    "salt": 1846203917
+  }
+}

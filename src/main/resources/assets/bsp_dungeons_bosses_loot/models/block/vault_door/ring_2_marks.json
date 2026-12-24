@@ -1,0 +1,102 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "marks": "bsp_dungeons_bosses_loot:block/vault_door/ring_2_marks",
+    "glow": "bsp_dungeons_bosses_loot:block/vault_door/glow",
+    "particle": "bsp_dungeons_bosses_loot:block/vault_door/glow"
+  },
+  "elements": [
+    {
+      "from": [
+        -3.2,
+        -3.2,
+        9.04
+      ],
+      "to": [
+        19.2,
+        19.2,
+        9.04
+      ],
+      "faces": {
+        "south": {
+          "texture": "#marks",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6.4,
+        6.4,
+        6.72
+      ],
+      "to": [
+        9.6,
+        9.6,
+        9.92
+      ],
+      "faces": {
+        "west": {
+          "texture": "#glow",
+          "uv": [
+            6.72,
+            6.4,
+            9.92,
+            9.6
+          ]
+        },
+        "east": {
+          "texture": "#glow",
+          "uv": [
+            6.08,
+            6.4,
+            9.28,
+            9.6
+          ]
+        },
+        "down": {
+          "texture": "#glow",
+          "uv": [
+            6.4,
+            6.08,
+            9.6,
+            9.28
+          ]
+        },
+        "up": {
+          "texture": "#glow",
+          "uv": [
+            6.4,
+            6.72,
+            9.6,
+            9.92
+          ]
+        },
+        "north": {
+          "texture": "#glow",
+          "uv": [
+            6.4,
+            6.4,
+            9.6,
+            9.6
+          ]
+        },
+        "south": {
+          "texture": "#glow",
+          "uv": [
+            6.4,
+            6.4,
+            9.6,
+            9.6
+          ]
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

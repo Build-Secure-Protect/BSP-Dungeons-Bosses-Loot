@@ -1,0 +1,82 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "light": "bsp_dungeons_bosses_loot:block/marked_tile/light_solved",
+    "particle": "bsp_dungeons_bosses_loot:block/marked_tile/light_solved"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        15.52,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        0.32
+      ],
+      "faces": {
+        "west": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            0.32,
+            0.48
+          ]
+        },
+        "east": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            0.32,
+            0.48
+          ]
+        },
+        "down": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            16.0,
+            0.32
+          ]
+        },
+        "up": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            16.0,
+            0.32
+          ]
+        },
+        "north": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            16.0,
+            0.48
+          ]
+        },
+        "south": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            16.0,
+            0.48
+          ]
+        }
+      },
+      "shade": false,
+      "forge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "side": "bsp_dungeons_bosses_loot:block/recall_rune_side",
+    "top": "bsp_dungeons_bosses_loot:block/recall_rune_top",
+    "disc": "bsp_dungeons_bosses_loot:block/recall_rune_disc",
+    "glyphs": "bsp_dungeons_bosses_loot:block/recall_rune_glyphs",
+    "glyphs_glow": "bsp_dungeons_bosses_loot:block/recall_rune_glyphs_glow",
+    "bronze": "bsp_dungeons_bosses_loot:block/recall_rune_bronze",
+    "violet": "bsp_dungeons_bosses_loot:block/recall_rune_violet",
+    "gem": "bsp_dungeons_bosses_loot:block/recall_rune_gem",
+    "particle": "bsp_dungeons_bosses_loot:block/recall_rune_top"
+  },
+  "elements": [
+    {
+      "from": [
+        7.2,
+        16.9,
+        7.2
+      ],
+      "to": [
+        8.8,
+        18.5,
+        8.8
+      ],
+      "faces": {
+        "west": {
+          "texture": "#gem",
+          "uv": [
+            7.2,
+            0.0,
+            8.8,
+            1.6
+          ]
+        },
+        "east": {
+          "texture": "#gem",
+          "uv": [
+            7.2,
+            0.0,
+            8.8,
+            1.6
+          ]
+        },
+        "down": {
+          "texture": "#gem",
+          "uv": [
+            7.2,
+            7.2,
+            8.8,
+            8.8
+          ]
+        },
+        "up": {
+          "texture": "#gem",
+          "uv": [
+            7.2,
+            7.2,
+            8.8,
+            8.8
+          ]
+        },
+        "north": {
+          "texture": "#gem",
+          "uv": [
+            7.2,
+            0.0,
+            8.8,
+            1.6
+          ]
+        },
+        "south": {
+          "texture": "#gem",
+          "uv": [
+            7.2,
+            0.0,
+            8.8,
+            1.6
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          17.7,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      },
+      "shade": false,
+      "forge_data": {
+        "block_light": 14,
+        "sky_light": 14
+      }
+    },
+    {
+      "from": [
+        7.55,
+        16.3,
+        7.55
+      ],
+      "to": [
+        8.45,
+        19.1,
+        8.45
+      ],
+      "faces": {
+        "west": {
+          "texture": "#gem",
+          "uv": [
+            7.55,
+            0.0,
+            8.45,
+            2.8
+          ]
+        },
+        "east": {
+          "texture": "#gem",
+          "uv": [
+            7.55,
+            0.0,
+            8.45,
+            2.8
+          ]
+        },
+        "down": {
+          "texture": "#gem",
+          "uv": [
+            7.55,
+            7.55,
+            8.45,
+            8.45
+          ]
+        },
+        "up": {
+          "texture": "#gem",
+          "uv": [
+            7.55,
+            7.55,
+            8.45,
+            8.45
+          ]
+        },
+        "north": {
+          "texture": "#gem",
+          "uv": [
+            7.55,
+            0.0,
+            8.45,
+            2.8
+          ]
+        },
+        "south": {
+          "texture": "#gem",
+          "uv": [
+            7.55,
+            0.0,
+            8.45,
+            2.8
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          17.7,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      },
+      "shade": false,
+      "forge_data": {
+        "block_light": 14,
+        "sky_light": 14
+      }
+    }
+  ]
+}
