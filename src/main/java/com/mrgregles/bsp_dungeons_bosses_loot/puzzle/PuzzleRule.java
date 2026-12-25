@@ -39,4 +39,16 @@ public interface PuzzleRule {
      */
     default void catchUp(ServerLevel level, DungeonCopy copy, BlockPos spot, long seed) {
     }
+
+    /**
+     * The copy {@code copyId} was removed (D349, DBL-5a): the rule drops whatever it keeps for it (its saved start, a timer
+     * waiting). Called once, on the server thread, after the copy has left the copy index.
+     */
+    default void forget(ServerLevel level, int copyId) {
+    }
+
+    /** Whether the rule keeps anything for the copy {@code copyId} (for the GameTests of {@link #forget}). */
+    default boolean keeps(ServerLevel level, int copyId) {
+        return false;
+    }
 }

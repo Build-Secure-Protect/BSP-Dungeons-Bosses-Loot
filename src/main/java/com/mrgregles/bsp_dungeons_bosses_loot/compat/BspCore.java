@@ -8,6 +8,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.fml.ModList;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * BSP-Core, which this mod requires, reached only through its {@code api} package. Every call to the api stays in the
@@ -80,15 +82,63 @@ public final class BspCore {
     /** GameTests: back to the real BSP-Core, with nothing remembered. */
     public static void resetForTests() {
         testCheck = null;
+        testTotems = null;
         absentForTests = false;
         broken = false;
+        totemsBroken = false;
         warned = false;
+    }
+
+    // ---- placing a dungeon by command (DBL-5a, D533: warnings only, D11) ----------------------------------------------
+
+    /** What a placement report reads of BSP-Core: the totems near, the steal radius and whether totems are banned here. */
+    public record TotemNews(List<BlockPos> totems, int stealRadius, boolean noTotemServer, boolean asked) {
+    }
+
+    /** A stand-in for the totem lookups, for the GameTests. */
+    @FunctionalInterface
+    public interface TotemCheck {
+        TotemNews near(ServerLevel level, BlockPos pos, int radius);
+    }
+
+    @Nullable
+    private static TotemCheck testTotems;
+    private static boolean totemsBroken;
+
+    /**
+     * The Shatter Totems placed within {@code radius} blocks of {@code pos} in {@code level} (BSP-Core's {@code BspTotems.placedNear}),
+     * with the steal radius and the no-totem flag; {@code asked} false (and nothing found) when the api cannot be asked.
+     */
+    public static TotemNews totemsNear(ServerLevel level, BlockPos pos, int radius) {
+        TotemCheck check = testTotems;
+        if (check != null) return check.near(level, pos, radius);
+        if (absentForTests || totemsBroken || !ModList.get().isLoaded(MODID)) return new TotemNews(List.of(), 16, false, false);
+        try {
+            return Api.totems(level, pos, radius);
+        } catch (LinkageError e) {
+            totemsBroken = true;
+            warnOnce("BSP-Core's totem api is not the one this build knows, so placement reports cannot name totems", e);
+        } catch (RuntimeException e) {
+            warnOnce("BSP-Core's totems could not be read for a placement report", e);
+        }
+        return new TotemNews(List.of(), 16, false, false);
+    }
+
+    /** GameTests: answer the totem lookups with {@code check} (null for BSP-Core again). */
+    public static void setTotemCheckForTests(@Nullable TotemCheck check) {
+        testTotems = check;
     }
 
     private static final class Api {
         @Nullable
         static Component why(ServerPlayer player, ServerLevel toLevel, BlockPos to) {
             return com.mrgregles.bsp_core.api.BspWarpWard.why(player, toLevel, to);
+        }
+
+        static TotemNews totems(ServerLevel level, BlockPos pos, int radius) {
+            List<BlockPos> found = new ArrayList<>();
+            for (var placed : com.mrgregles.bsp_core.api.BspTotems.placedNear(level, pos, radius)) found.add(placed.where().pos());
+            return new TotemNews(found, com.mrgregles.bsp_core.api.BspTotems.stealRadius(), com.mrgregles.bsp_core.api.BspZones.isNoTotemServer(), true);
         }
     }
 }

@@ -48,6 +48,23 @@ public final class PuzzleRules {
         RULES.remove(id);
     }
 
+    /** A copy was removed (D349): every rule drops what it keeps for it. A rule that throws is logged and the others still run. */
+    public static void forget(ServerLevel level, int copyId) {
+        for (Map.Entry<String, PuzzleRule> e : RULES.entrySet()) {
+            try {
+                e.getValue().forget(level, copyId);
+            } catch (RuntimeException ex) {
+                BspDungeonsBossesLoot.LOGGER.error("BSP-Dungeons-Bosses-Loot: the puzzle rule {} failed to forget copy {}", e.getKey(), copyId, ex);
+            }
+        }
+    }
+
+    /** Whether any rule keeps anything for the copy {@code copyId} (the GameTests). */
+    public static boolean anyKeeps(ServerLevel level, int copyId) {
+        for (PuzzleRule r : RULES.values()) if (r.keeps(level, copyId)) return true;
+        return false;
+    }
+
     @Nullable
     public static PuzzleRule rule(String id) {
         return RULES.get(id);

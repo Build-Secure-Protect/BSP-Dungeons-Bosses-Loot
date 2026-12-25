@@ -63,6 +63,16 @@ import java.util.function.Predicate;
  * the mirrors turn to the next try (a start that could not be checked, its room not loaded at the return).
  */
 public final class LightOfTheShard implements PuzzleRule {
+
+    @Override
+    public void forget(ServerLevel level, int copyId) {
+        Starts.get(level).forget(copyId);
+    }
+
+    @Override
+    public boolean keeps(ServerLevel level, int copyId) {
+        return Starts.get(level).has(copyId);
+    }
     /** The puzzle's id in a copy's parts. */
     public static final String ID = "light_of_the_shard";
     public static final LightOfTheShard RULE = new LightOfTheShard();
@@ -336,6 +346,15 @@ public final class LightOfTheShard implements PuzzleRule {
 
         static Starts get(ServerLevel level) {
             return level.getDataStorage().computeIfAbsent(Starts::load, Starts::new, NAME);
+        }
+
+        /** Drops the copy's entry (D349): its copy was removed. */
+        void forget(int copyId) {
+            if (byCopy.remove(copyId) != null) setDirty();
+        }
+
+        boolean has(int copyId) {
+            return byCopy.containsKey(copyId);
         }
 
         void put(int copyId, long seed, int tryNo, boolean turned) {

@@ -76,6 +76,18 @@ import java.util.SplittableRandom;
  */
 @Mod.EventBusSubscriber(modid = BspDungeonsBossesLoot.MODID)
 public final class FittingStones implements PuzzleRule {
+
+    @Override
+    public void forget(ServerLevel level, int copyId) {
+        Starts.get(level).forget(copyId);
+        Map<Integer, Long> due = AGAIN.get(level.dimension());
+        if (due != null) due.remove(copyId);
+    }
+
+    @Override
+    public boolean keeps(ServerLevel level, int copyId) {
+        return Starts.get(level).has(copyId);
+    }
     /** The puzzle's id in a copy's parts. */
     public static final String ID = "fitting_stones";
     public static final FittingStones RULE = new FittingStones();
@@ -670,6 +682,15 @@ public final class FittingStones implements PuzzleRule {
 
         static Starts get(ServerLevel level) {
             return level.getDataStorage().computeIfAbsent(Starts::load, Starts::new, NAME);
+        }
+
+        /** Drops the copy's entry (D349): its copy was removed. */
+        void forget(int copyId) {
+            if (byCopy.remove(copyId) != null) setDirty();
+        }
+
+        boolean has(int copyId) {
+            return byCopy.containsKey(copyId);
         }
 
         void put(int copyId, long seed, boolean moved) {

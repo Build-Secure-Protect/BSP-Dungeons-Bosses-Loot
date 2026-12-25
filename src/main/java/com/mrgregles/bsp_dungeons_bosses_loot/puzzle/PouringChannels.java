@@ -60,6 +60,16 @@ import java.util.Map;
  * thrown to the next try instead), as the light of the shard's lens (D290).
  */
 public final class PouringChannels implements PuzzleRule {
+
+    @Override
+    public void forget(ServerLevel level, int copyId) {
+        Starts.get(level).forget(copyId);
+    }
+
+    @Override
+    public boolean keeps(ServerLevel level, int copyId) {
+        return Starts.get(level).has(copyId);
+    }
     /** The puzzle's id in a copy's parts. */
     public static final String ID = "pouring_channels";
     public static final PouringChannels RULE = new PouringChannels();
@@ -302,6 +312,15 @@ public final class PouringChannels implements PuzzleRule {
 
         static Starts get(ServerLevel level) {
             return level.getDataStorage().computeIfAbsent(Starts::load, Starts::new, NAME);
+        }
+
+        /** Drops the copy's entry (D349): its copy was removed. */
+        void forget(int copyId) {
+            if (byCopy.remove(copyId) != null) setDirty();
+        }
+
+        boolean has(int copyId) {
+            return byCopy.containsKey(copyId);
         }
 
         void put(int copyId, long seed, int tryNo, boolean thrown) {

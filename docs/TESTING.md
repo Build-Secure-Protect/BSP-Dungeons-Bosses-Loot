@@ -774,6 +774,25 @@ DBL-4c (2026-12-24) measured these in a dev world with the game's own biomes onl
 - No "Tried to load a block entity" or "Tried to access a block entity before it was created" line in the dev log after making twelve copies (D488); the pack's log still needs looking at.
 - [ ] Walk-through (D525), in a dev client with `level-seed=20261224` in a new world: the middle Slanted Mine near 2290, 13330 and the large Open Pit near -11220, 11670. DBL-4d's slope rule no longer makes either in new land, so place each first at its start chunk's middle, which rolls the same copy: `/place structure bsp_dungeons_bosses_loot:carvers_deep_2m 2296 100 13336` and `/place structure bsp_dungeons_bosses_loot:carvers_deep_1l -11224 100 11672`. Both stand on sloping ground where some rooms are open at the side; note whether the openings look like part of the dungeon or like missing walls, and whether a room opens into a cave.
 
+## DBL-5a1: placing a dungeon by command, and removing it (2026-12-25, unreleased)
+Use a server with the jar and the pack, as an operator. GameTests drive the job in far test land; what only a running game shows:
+
+- [ ] `/dbl place carvers_deep` where you stand shows the report and a green `[Place]`; clicking it queues the job and, a moment later, the copy stands round you on the ground (step out first: a player inside refuses the site). Tab completion offers the dungeon and its forms.
+- [ ] `/dbl place carvers_deep 3l at <x> <z>` for land far from any player says the land is not loaded; run again a few seconds later, it shows the report.
+- [ ] Clicking `[Place]` more than a minute after the report says it is too old.
+- [ ] While the copy is written, the server keeps up (no lag spike over a few ticks); Distant Horizons shows the copy once its chunks are sent again.
+- [ ] Trees standing on the footprint are gone, none left floating over the copy; the land round it is untouched.
+- [ ] A pond, a totem, a Region Guard claim and a hillside near or under a site each give their refusal or warning.
+- [ ] The placed copy works as one made with new land: its guards wake, its puzzle can be solved, its chests give loot once.
+- [ ] `/dbl_dev seal` (dev runs only) inside it names its turn.
+- [ ] `/dbl remove` inside it, then `[Remove]`, puts back the land as it was, trees and chests included; nothing drops on the ground. `/dbl remove` in a copy made with new land is refused.
+- [ ] A restart in the middle of writing or removing finishes the job after the restart.
+- [ ] Walking into a copy while it is being written pauses it (the staff member who started it is told once); walking out lets it finish.
+- [ ] `/dbl remove` while someone stands in the copy is refused, naming them.
+- [ ] Guards of a removed copy that were far away (their land not loaded) are gone when you go back there.
+- [ ] `/dbl placed` lists the copy, then nothing once it is removed.
+- [ ] On a Mohist server, the same.
+
 ## DBL-4e: the size is rolled first (2026-12-24, unreleased)
 Use a server with the jar and the pack, in a new world or land never visited. GameTests check the pick in a test overworld of their own; what only real land shows:
 

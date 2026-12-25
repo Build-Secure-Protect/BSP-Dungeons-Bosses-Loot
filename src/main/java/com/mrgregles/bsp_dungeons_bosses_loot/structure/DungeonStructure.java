@@ -126,7 +126,7 @@ public final class DungeonStructure extends Structure {
     }
 
     /** The lowest corner of a copy of {@code file} turned {@code turn} whose page origin stands at ({@code x}, {@code z}), its lowest level at {@code cornerY}. */
-    static BlockPos footprintCorner(DungeonFile file, Turn turn, int x, int cornerY, int z) {
+    public static BlockPos footprintCorner(DungeonFile file, Turn turn, int x, int cornerY, int z) {
         return new BlockPos(x - turn.x(file.originX, file.originZ), cornerY, z - turn.z(file.originX, file.originZ));
     }
 
@@ -222,7 +222,7 @@ public final class DungeonStructure extends Structure {
 
     /**
      * The turn (0 to 3 quarters clockwise) of the copy registered under {@code key} (D504, for {@code /dbl_dev seal}), read
-     * from its saved start in its middle chunk: {@link #TURN_UNKNOWN} while that chunk is not loaded (nothing is loaded for
+     * from its saved start in its middle chunk (a copy {@code /dbl place} made: from its placement's record): {@link #TURN_UNKNOWN} while that chunk is not loaded (nothing is loaded for
      * it) or holds no piece of that seed; null when the key names no copy a structure made (a dev room's copy has no key).
      */
     @Nullable
@@ -241,6 +241,9 @@ public final class DungeonStructure extends Structure {
         } catch (NumberFormatException e) {
             return null;
         }
+        // a copy /dbl place made keeps no start: its turn is in the placement's record (DBL-5a)
+        Integer placed = com.mrgregles.bsp_dungeons_bosses_loot.place.Placements.turnOf(level, key);
+        if (placed != null) return placed;
         net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
         if (chunk == null) return TURN_UNKNOWN;
         for (net.minecraft.world.level.levelgen.structure.StructureStart start : chunk.getAllStarts().values()) {

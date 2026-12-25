@@ -220,6 +220,20 @@ public final class Guards {
         return new Mark(ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, dim), t.getInt("copy"), t.getInt("spot"));
     }
 
+    /**
+     * D540: a guard whose copy is no longer in its dimension's copy index (the copy was removed while the guard's chunk was
+     * not loaded) is taken away as it joins the world, loaded from disk or added, so no guard of a gone copy stays as an
+     * ordinary mob. Reads only the index.
+     */
+    @SubscribeEvent
+    public static void onJoin(net.minecraftforge.event.entity.EntityJoinLevelEvent event) {
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        Mark mark = markOf(event.getEntity());
+        if (mark == null) return;
+        ServerLevel home = level.getServer().getLevel(mark.dimension());
+        if (home != null && CopyIndex.get(home).byId(mark.copy()) == null) event.setCanceled(true);
+    }
+
     /** A guard leaves the world for good (killed or taken out; not unloaded, not changing dimension): its spot counts it no more. */
     @SubscribeEvent
     public static void onLeave(EntityLeaveLevelEvent event) {

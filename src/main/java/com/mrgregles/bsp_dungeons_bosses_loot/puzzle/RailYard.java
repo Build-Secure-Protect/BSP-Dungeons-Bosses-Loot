@@ -97,6 +97,19 @@ import java.util.UUID;
  */
 @Mod.EventBusSubscriber(modid = BspDungeonsBossesLoot.MODID)
 public final class RailYard implements PuzzleRule {
+
+    /** D349: a removed copy's run is dropped (the yard keeps no saved start; its cart goes with the copy's land). */
+    @Override
+    public void forget(ServerLevel level, int copyId) {
+        Map<Integer, Run> m = RUNS.get(level.dimension());
+        if (m != null) m.remove(copyId);
+    }
+
+    @Override
+    public boolean keeps(ServerLevel level, int copyId) {
+        Map<Integer, Run> m = RUNS.get(level.dimension());
+        return m != null && m.containsKey(copyId);
+    }
     /** The puzzle's id in a copy's parts. */
     public static final String ID = "rail_yard";
     public static final RailYard RULE = new RailYard();
