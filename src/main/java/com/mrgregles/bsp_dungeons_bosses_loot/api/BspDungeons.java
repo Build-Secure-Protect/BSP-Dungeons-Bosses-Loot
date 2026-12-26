@@ -9,8 +9,8 @@ package com.mrgregles.bsp_dungeons_bosses_loot.api;
  * copies a constant into the caller's own class.
  */
 public final class BspDungeons {
-    /** The api's version: 1 is the empty package of the first build; 2 adds placing dungeons ({@link #placements()}). */
-    public static final int VERSION = 2;
+    /** The api's version: 1 is the empty package of the first build; 2 adds placing dungeons ({@link #placements()}); 3 places them under water and lava (report codes UNDER, LAVA and AIRLOCK, job phase AIRLOCK). */
+    public static final int VERSION = 3;
 
     private BspDungeons() {
     }

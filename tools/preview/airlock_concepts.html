@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The airlock: three ways in under water and lava</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a designer's board for one new piece, the two-door airlock of a dungeon copy placed under water or lava (D50), three looks for the owner to pick from
+   IDEA a copy sits on the bed of a sea or a lava lake with its rooms dry behind sealed walls; the way in is a lock that keeps the fluid out
+   PICTURE one three.js viewer: a cutaway of the bed, the lock and the copy's dry hall, a swimmer going in on a loop, in water or in lava
+   COLOUR BSP dark board: ground #0F1115, panels #10151C, slots #0C0E12; teal open, violet sealed, gold examples, red refusals
+   TYPE Silkscreen for labels and keys, IBM Plex Sans for text
+   LAYOUT title band; the viewer left with its card right (stacked under 900px); the steps of each look side by side; placing under fluid; picks */
+:root{color-scheme:dark;--bg:#0F1115;--panel:#10151C;--slot:#0C0E12;--dim:#2A2F3A;--muted:#9AA3B5;--ink:#E6E9F0;--teal:#19D3B0;--violet:#B58CFF;--gold:#FFD23A;--red:#FF6B5C;--sea:#2f6fa8;--lava:#ff6a1a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.6vw,44px) max(4vw,16px)}
+h1{font:400 clamp(30px,4.4vw,46px)/1.05 Silkscreen,monospace;margin:0 0 10px;text-wrap:balance}
+h2{font:400 clamp(22px,2.8vw,30px)/1.1 Silkscreen,monospace;margin:0 0 6px;text-wrap:balance}
+h3{font:400 17px/1.2 Silkscreen,monospace;margin:0 0 4px}
+p{margin:0 0 10px;max-width:72ch}
+.lede{color:var(--muted);max-width:82ch}
+.note{color:var(--muted);font-size:14px}
+.wrap{max-width:1240px;margin:0 auto}
+.dg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.dg{grid-template-columns:minmax(0,1fr)}}
+.view{position:relative;background:var(--slot);border:1px solid var(--dim);height:clamp(480px,70vh,660px);overflow:hidden}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.lbl{position:absolute;transform:translate(-50%,-100%);font:400 11px/1 Silkscreen,monospace;color:var(--ink);background:rgba(12,14,18,.82);border:1px solid var(--dim);padding:3px 5px;white-space:nowrap;pointer-events:none}
+.lbl.s{border-color:var(--violet);color:#e2d2ff}.lbl.e{border-color:var(--teal)}.lbl.p{border-color:var(--gold)}.lbl.r{border-color:var(--red);color:#ffc7bf}
+.top{position:absolute;left:8px;top:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px}
+.top .gap{width:8px}
+.bar{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}
+.beat{font:600 13px/1.35 "IBM Plex Sans",sans-serif;color:var(--ink);background:rgba(12,14,18,.86);border:1px solid var(--dim);padding:6px 8px;min-height:2.9em}
+.beat b{font:400 11px/1 Silkscreen,monospace;color:var(--gold);margin-right:6px}
+.tl{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--dim);padding:0 8px;min-height:36px;font:400 12px Silkscreen,monospace}
+.tl input{flex:1;accent-color:var(--teal);min-height:28px}
+.key{font:400 13px/1 Silkscreen,monospace;background:var(--panel);color:var(--ink);border:1px solid var(--dim);min-height:36px;min-width:36px;padding:0 10px;cursor:pointer}
+.key:hover{border-color:var(--muted)}.key:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.key[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}
+.card{background:var(--panel);border:1px solid var(--dim);padding:16px;display:flex;flex-direction:column;gap:10px}
+.card ul{margin:0;padding-left:18px}.card li{margin:2px 0}
+.card table{border-collapse:collapse;width:100%;font-size:14px}
+.card td,.card th{border-top:1px solid var(--dim);padding:5px 8px 5px 0;vertical-align:top;text-align:left}
+.card th{font:400 11px/1.3 Silkscreen,monospace;color:var(--muted);border-top:0}
+.how{font:400 11px/1.3 Silkscreen,monospace;white-space:nowrap}
+.how.model{color:var(--muted)}.how.renderer{color:var(--violet)}.how.fx{color:var(--gold)}.how.rule{color:var(--red)}
+.eg{font:400 10px/1 Silkscreen,monospace;color:var(--gold);border:1px solid #5a4c1a;padding:2px 4px;margin-left:6px;vertical-align:2px}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.steps ol{margin:6px 0 0;padding-left:20px;font-size:14px;color:var(--muted)}.steps li{margin:3px 0}
+.steps .t{font:400 12px/1 Silkscreen,monospace;color:var(--gold)}
+.row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-top:8px}
+.row i{display:block;height:10px;background:var(--teal)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="band wrap">
+  <h1>The airlock: three ways in under water and lava</h1>
+  <p class="lede">Staff may place a dungeon copy on the bed of a sea or a lava lake. Its rooms stay dry behind sealed walls, and the way in is an airlock with two doors that never lets the water or lava follow you in (D50). Three looks, each played on a loop below: pick one in chat.</p>
+</header>
+<main>
+<section class="band wrap" id="lock" style="padding-top:0">
+  <div class="dg"><div class="view" id="view" role="img" aria-label="The airlock: three looks, in water or in lava, with a swimmer going in"></div><div class="card" id="card"></div></div>
+</section>
+
+<section class="band wrap" id="steps">
+  <h2>Getting in, step by step</h2>
+  <p class="lede">The same trip through each look. Times are examples; each bar is the share of the trip from the copy's edge to its dry hall.</p>
+  <div class="steps">
+    <div class="card"><h3>A Drain lock</h3><div class="row"><i style="width:62%"></i>about 7 s</div><ol><li>Open the outer door (the inner one is shut): the chamber floods.</li><li>Step in; the outer door shuts behind you.</li><li>Turn the valve wheel: the chamber drains through its grate.</li><li>The inner door opens into the dry hall.</li></ol></div>
+    <div class="card"><h3>B Moon pool</h3><div class="row"><i style="width:80%"></i>about 9 s</div><ol><li>Dive into the well beside the house.</li><li>Swim the short passage under its floor.</li><li>Open the hatch from below and climb out of the pool: water never climbs, so the room is dry.</li><li>The hatch shuts; the inner door opens.</li></ol></div>
+    <div class="card"><h3>C Turning drum</h3><div class="row"><i style="width:56%"></i>about 6 s</div><ol><li>Step into the drum, which faces the water, flooded.</li><li>Pull its lever: it turns half round, carrying you, and drains as it turns.</li><li>It faces the dry hall: step out.</li><li>Empty, it turns back and floods for the next one.</li></ol></div>
+  </div>
+</section>
+
+<section class="band wrap" id="placing">
+  <h2>Placing a copy under water or lava</h2>
+  <div class="picks">
+    <div class="card"><h3>On the bed</h3><p class="note">The copy's middle stands on the bed under the fluid, not on its surface. Its rooms are dug into the bed as on land.</p></div>
+    <div class="card"><h3>Sealed walls</h3><p class="note">Every block of water or lava beside the copy's rooms already becomes plain stone of the land when the copy is written, so nothing pours in.</p></div>
+    <div class="card"><h3>Open to the sky</h3><p class="note">A part of the copy that is open to the sky, such as the Open Pit's pit or a hut's door, would fill. Where it meets the fluid it needs a roof or a wall of its own: asked in chat.</p></div>
+    <div class="card"><h3>Staff only</h3><p class="note">Only <code>/dbl place</code> and the staff panel put a copy there; new land and automatic placement never pick such a spot. Removal puts the fluid back as it was.</p></div>
+  </div>
+</section>
+
+<section class="band wrap" id="picks">
+  <h2>Your picks</h2>
+  <p class="note">Answer in chat by number; anything left out takes its default. Example numbers and sample loops throughout: nothing on this page is made by the mod yet.</p>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+/* ---------- seeded random ---------- */
+function rng(seed){ let s = seed % 2147483647; if (s <= 0) s += 2147483646; return () => (s = s * 16807 % 2147483647) / 2147483647; }
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TAU = Math.PI * 2;
+
+/* ---------- timing helpers for the loops ---------- */
+const clamp = (v,a,b) => v<a ? a : v>b ? b : v;
+const ramp = (t,a,b) => clamp((t-a)/(b-a),0,1);
+const sm = (t,a,b) => { const u = ramp(t,a,b); return u*u*(3-2*u); };
+const pulse = (t,a,b,c,d) => Math.min(sm(t,a,b), 1-sm(t,c,d));
+const lerp = (a,b,u) => a + (b-a)*u;
+const wrapA = a => { while (a>Math.PI) a -= TAU; while (a<-Math.PI) a += TAU; return a; };
+/* a walk along keys [[t,x,z],...]: position, heading and whether moving */
+function track(keys, t){
+  if (t <= keys[0][0]) return {x:keys[0][1], z:keys[0][2], dx:1, dz:0, moving:false, speed:0};
+  for (let i=1;i<keys.length;i++){ const a = keys[i-1], b = keys[i];
+    if (t <= b[0]){ const u = (t-a[0])/(b[0]-a[0]||1), dx = b[1]-a[1], dz = b[2]-a[2], d = Math.hypot(dx,dz);
+      return {x:lerp(a[1],b[1],u), z:lerp(a[2],b[2],u), dx:d?dx/d:1, dz:d?dz/d:0, moving:d>0.001, speed:d/(b[0]-a[0]||1)}; } }
+  const l = keys[keys.length-1]; return {x:l[1], z:l[2], dx:1, dz:0, moving:false, speed:0};
+}
+/* the heading a figure faces; kept when it stops */
+function heading(keys, t){ let h = {dx:1,dz:0}; for (let i=1;i<keys.length;i++){ const a = keys[i-1], b = keys[i]; if (keys[i-1][0] > t) break;
+  const dx = b[1]-a[1], dz = b[2]-a[2], d = Math.hypot(dx,dz); if (d>0.001) h = {dx:dx/d, dz:dz/d}; } return h; }
+
+/* ---------- materials and pixel textures (16 px a block, as the game draws them) ---------- */
+function M(c,o){ o = o||{};
+  const m = new THREE.MeshStandardMaterial({color:new THREE.Color(c), roughness:o.r!=null?o.r:0.88, metalness:o.m||0, flatShading:!!o.f});
+  if (o.e){ m.emissive = new THREE.Color(o.ec||c); m.emissiveIntensity = o.e; }
+  if (o.op!=null){ m.transparent = true; m.opacity = o.op; m.depthWrite = !!o.dw; }
+  if (o.ds) m.side = THREE.DoubleSide;
+  if (o.map) m.map = o.map;
+  return m; }
+function GLOW(c,op){ const m = new THREE.MeshBasicMaterial({color:new THREE.Color(c), transparent:true, opacity:op==null?0.6:op, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide}); return m; }
+const TEX = {};
+function hexRGB(h){ const n = parseInt(h.slice(1),16); return [(n>>16)&255,(n>>8)&255,n&255]; }
+
+/* ---------- stone variants (NB11): the setting's blocks and the new blocks' stone ---------- */
+const PALS = [
+  {key:'TEMPLE', name:'temple stone', wall:['brick','mossy','cracked'], floor:'tile', under:'stone', deep:'deep', carve:'#b3ad9c', dark:'#6e695e', accent:'#cfc9b5', mos:['#4a5274','#5d4e8a','#3e6478','#6b5a9a','#2e3a58','#857a5e']},
+  {key:'BLACKSTONE', name:'blackstone (the Kiln)', wall:['bbrick','bbrick','bbrickc'], floor:'btile', under:'bstone', deep:'bstone', carve:'#5f5868', dark:'#2a252f', accent:'#b08f3e', mos:['#3d3742','#8f7633','#5d5766','#6e2c2c','#2b272f','#b5481d']},
+  {key:'BASALT', name:'basalt and bone (the Ossuary)', wall:['basalt','basalt','bone'], floor:'bonetile', under:'basalt', deep:'basalt', carve:'#77767d', dark:'#3a393f', accent:'#ddd6bd', mos:['#d6cfb6','#4d4b53','#2b6e6a','#8a8478','#3f332b','#a7a196']},
+  {key:'END STONE', name:'end stone (the Sanctum)', wall:['endbr','endbr','endst'], floor:'purp', under:'endst', deep:'obsid', carve:'#e3dea9', dark:'#9d976a', accent:'#b98fc0', mos:['#a679a6','#d9d5a0','#1d1630','#6a2fc0','#b994b9','#cfca8f']}
+];
+let PAL = PALS[0];
+
+function shade(h,d){ const [R,G,B] = hexRGB(h); const f = v => clamp(v+d,0,255)|0; return '#'+[f(R),f(G),f(B)].map(v => v.toString(16).padStart(2,'0')).join(''); }
+const BRICKY = new Set(['brick','mossy','cracked','bbrick','bbrickc','endbr','basalt']);
+const TILEY = new Set(['tile','btile','bonetile','purp']);
+function tex(kind){
+  if (TEX[kind]) return TEX[kind];
+  const c = document.createElement('canvas'); c.width = 16; c.height = 16; const g = c.getContext('2d');
+  let seed = 7; for (const ch of kind) seed = (seed*31 + ch.charCodeAt(0)) % 99991; const r = rng(seed);
+  const px = (x,y,h,j) => { const [R,G,B] = hexRGB(h), d = (r()-0.5)*(j==null?26:j); g.fillStyle = `rgb(${clamp(R+d,0,255)|0},${clamp(G+d,0,255)|0},${clamp(B+d,0,255)|0})`; g.fillRect(x,y,1,1); };
+  const base = {brick:'#7a7c82', mossy:'#74776f', cracked:'#6e7076', tile:'#44454c', stone:'#717278', deep:'#4b4c53', sand:'#d9c48e',
+    gravel:'#7f7a72', wood:'#6b4a2b', rough:'#8f8b7d', dark:'#2e2c33', bronze:'#9a6b33', iron:'#a4a8ae', obsid:'#1d1828', soil:'#5a4430',
+    grain:'#dedcd6', bbrick:'#3d3742', bbrickc:'#332e38', btile:'#2f2a35', bstone:'#2b272f', basalt:'#55565c', bone:'#d6cfb6', bonetile:'#bdb59c',
+    endbr:'#cfca8f', endst:'#d9d5a0', purp:'#a679a6'}[kind] || '#777777';
+  for (let y=0;y<16;y++) for (let x=0;x<16;x++) px(x,y,base, kind==='sand'?30:kind==='gravel'?60:kind==='grain'?18:24);
+  if (BRICKY.has(kind)){ const mo = shade(base,-34), hi = shade(base,14);
+    for (let x=0;x<16;x++){ px(x,0,mo,10); px(x,8,mo,10); }
+    for (let y=1;y<8;y++){ px(0,y,mo,10); } for (let y=9;y<16;y++){ px(8,y,mo,10); }
+    for (let x=1;x<16;x++){ px(x,1,hi,10); px(x,9,hi,10); } }
+  if (kind==='mossy') for (let i=0;i<34;i++){ const x = (r()*16)|0, y = (r()*16)|0; px(x,y,'#4f6b3c',30); if (r()<0.6) px(clamp(x+1,0,15),y,'#5f7c45',30); }
+  if (kind==='cracked' || kind==='bbrickc'){ let x = 3, y = 2; for (let i=0;i<14;i++){ px(x,y,shade(base,-40),8); x = clamp(x+((r()*3)|0)-1+ (i%2),0,15); y = clamp(y+1,0,15); } }
+  if (kind==='bone'){ for (let y=0;y<16;y+=4) for (let x=0;x<16;x++) px(x,y,'#b9b29a',10); }
+  if (TILEY.has(kind)){ const mo = shade(base,-26); for (let i=0;i<16;i++){ px(i,0,mo,8); px(i,8,mo,8); px(0,i,mo,8); px(8,i,mo,8); } }
+  if (kind==='wood'){ for (let x=0;x<16;x++){ px(x,4,'#4f3720',10); px(x,9,'#4f3720',10); px(x,14,'#4f3720',10); } }
+  if (kind==='obsid'){ for (let i=0;i<10;i++) px((r()*16)|0,(r()*16)|0,'#4a2f7a',20); }
+  const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter;
+  return TEX[kind] = t; }
+
+/* ---------- shape helpers: each adds a mesh to g and returns it ---------- */
+function place(o,g,x,y,z,rx,ry,rz){ o.position.set(x||0,y||0,z||0); if (rx||ry||rz) o.rotation.set(rx||0,ry||0,rz||0); g.add(o); return o; }
+const bx = (g,m,w,h,d,x,y,z,rx,ry,rz) => place(new THREE.Mesh(new THREE.BoxGeometry(w,h,d), m), g,x,y,z,rx,ry,rz);
+const cy = (g,m,rt,rb,h,x,y,z,seg,rx,ry,rz) => place(new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||16), m), g,x,y,z,rx,ry,rz);
+const co = (g,m,r,h,x,y,z,seg,rx,ry,rz) => place(new THREE.Mesh(new THREE.ConeGeometry(r,h,seg||12), m), g,x,y,z,rx,ry,rz);
+const sp = (g,m,r,x,y,z,sx,sy,sz,seg) => { const o = place(new THREE.Mesh(new THREE.SphereGeometry(r,seg||16,Math.max(6,(seg||16)>>1)), m), g,x,y,z); o.scale.set(sx||1,sy||1,sz||1); return o; };
+const to = (g,m,R,t,x,y,z,rx,ry,rz,arc,seg) => place(new THREE.Mesh(new THREE.TorusGeometry(R,t,8,seg||28,arc||TAU), m), g,x,y,z,rx,ry,rz);
+const oc = (g,m,r,x,y,z,sx,sy,sz) => { const o = place(new THREE.Mesh(new THREE.OctahedronGeometry(r,0), m), g,x,y,z); o.scale.set(sx||1,sy||1,sz||1); return o; };
+const ic = (g,m,r,x,y,z,sx,sy,sz,d) => { const o = place(new THREE.Mesh(new THREE.DodecahedronGeometry(r,d||0), m), g,x,y,z); o.scale.set(sx||1,sy||1,sz||1); return o; };
+const ex = (g,m,shape,depth,x,y,z,rx,ry,rz,bev) => place(new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth, bevelEnabled:!!bev, bevelThickness:bev||0, bevelSize:bev||0, bevelSegments:2, curveSegments:18}), m), g,x,y,z,rx,ry,rz);
+const lathe = (g,m,pts,x,y,z,seg) => place(new THREE.Mesh(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0],p[1])), seg||20), m), g,x,y,z);
+const grp = (g,x,y,z,rx,ry,rz) => place(new THREE.Group(), g,x,y,z,rx,ry,rz);
+/* a glyph drawn as short bars on a face: segs [[x0,y0,x1,y1],...] in a unit square, laid flat (y up) or upright */
+function glyph(g,m,segs,size,thick,x,y,z,upright){ const gg = grp(g,x,y,z); for (const [a,b,c,d] of segs){
+  const L = Math.hypot(c-a,d-b)*size, mx = ((a+c)/2-0.5)*size, my = ((b+d)/2-0.5)*size, ang = Math.atan2(d-b,c-a);
+  if (upright) bx(gg,m,L+thick,thick,thick*0.8,mx,my,0,0,0,ang); else bx(gg,m,L+thick,thick*0.8,thick,mx,0,-my,0,ang,0); } return gg; }
+const GLYPHS = [ [[0.2,0,0.2,1],[0.2,1,0.75,0.75],[0.75,0.75,0.2,0.5],[0.2,0.5,0.8,0]], [[0.5,0,0.5,1],[0.15,0.7,0.85,0.7],[0.2,0.2,0.5,0.5],[0.8,0.2,0.5,0.5]],
+  [[0.2,0,0.8,1],[0.8,0,0.2,1],[0.5,0,0.5,0.35]], [[0.2,1,0.2,0],[0.2,0,0.8,0],[0.8,0,0.8,0.6],[0.8,0.6,0.4,0.6]], [[0.5,0,0.5,1],[0.5,1,0.15,0.6],[0.5,1,0.85,0.6],[0.2,0.25,0.8,0.25]],
+  [[0.2,0,0.5,1],[0.5,1,0.8,0],[0.3,0.4,0.7,0.4]], [[0.15,0.5,0.85,0.5],[0.5,0.15,0.5,0.85],[0.25,0.25,0.75,0.75]], [[0.2,1,0.8,1],[0.8,1,0.2,0],[0.2,0,0.8,0]] ];
+/* the outline of one block's space, to show size on the bench */
+function cellBox(g,x,y,z,h){ const e = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1,h||1,1)), new THREE.LineBasicMaterial({color:0x3a4150, transparent:true, opacity:0.9}));
+  return place(e,g,x,y+(h||1)/2,z); }
+
+/* ---------- a player figure (and the boss, a dark stand-in) ---------- */
+function figure(o){ o = o||{};
+  const g = new THREE.Group(), mats = [];
+  const mk = (c,opt) => { const m = o.shade ? M(o.shade, {op:o.op==null?0.82:o.op, e:0.25, r:0.5}) : M(c,opt); mats.push(m); return m; };
+  const skin = mk('#c99d78'), shirt = mk(o.shirt||'#1d8f7c'), trim = mk('#e6d9b8'), pants = mk('#3b4152'), boot = mk('#2a2522'), hair = mk('#3a2a1c');
+  const legL = grp(g,0,0.72,-0.13), legR = grp(g,0,0.72,0.13);
+  for (const lg of [legL,legR]){ bx(lg,pants,0.24,0.6,0.24,0,-0.3,0); bx(lg,boot,0.26,0.14,0.26,0.01,-0.65,0); }
+  const body = grp(g,0,0.72,0);
+  bx(body,shirt,0.26,0.72,0.5,0,0.36,0); bx(body,trim,0.27,0.06,0.5,0,0.06,0); bx(body,mk('#5a3b22'),0.28,0.07,0.52,0,0.14,0);
+  const armL = grp(g,0,1.38,-0.37), armR = grp(g,0,1.38,0.37);
+  for (const ar of [armL,armR]){ bx(ar,shirt,0.22,0.3,0.22,0,-0.12,0); bx(ar,skin,0.21,0.4,0.21,0,-0.47,0); }
+  const head = grp(g,0,1.44,0);
+  bx(head,skin,0.44,0.44,0.44,0,0.22,0); bx(head,hair,0.46,0.12,0.46,0,0.42,0); bx(head,hair,0.18,0.3,0.46,-0.15,0.27,0);
+  const eyeM = o.shade ? M('#ff4a3a',{e:2.2}) : mk('#2b2b33'); if (o.shade) mats.push(eyeM);
+  bx(head,eyeM,0.02,0.06,0.08,0.225,0.24,-0.1); bx(head,eyeM,0.02,0.06,0.08,0.225,0.24,0.1);
+  if (o.horns){ const hm = M('#2a2228',{r:0.6}); mats.push(hm); for (const s of [-1,1]){ co(head,hm,0.07,0.36,-0.04,0.6,s*0.2,8,s*0.5,0,0); } bx(head,hm,0.5,0.06,0.5,0,0.48,0); }
+  let pickHead = null;
+  if (o.pick){ pickHead = M('#6fd6e0',{m:0.7,r:0.3}); mats.push(pickHead); const pk = grp(armR,0.05,-0.62,0);
+    bx(pk,mk('#6b4a2b'),0.06,0.95,0.06,0,0.38,0); const hg = grp(pk,0,0.84,0);
+    bx(hg,pickHead,0.08,0.09,0.5,0,0,0); co(hg,pickHead,0.045,0.18,0,-0.03,0.32,6,Math.PI/2+0.4,0,0); co(hg,pickHead,0.045,0.18,0,-0.03,-0.32,6,-Math.PI/2-0.4,0,0);
+    pk.rotation.z = -1.25; }
+  const api = { g, head, armL, armR,
+    at(x,y,z,dx,dz){ g.position.set(x,y,z); g.rotation.y = Math.atan2(-dz,dx); },
+    walk(ph,amp){ const s = Math.sin(ph)*amp; legL.rotation.z = s; legR.rotation.z = -s; armL.rotation.z = -s*0.8; armR.rotation.z = s*0.8; },
+    strike(k){ armR.rotation.z = lerp(armR.rotation.z, 1.9*Math.sin(k*Math.PI), clamp(k*4,0,1)); },
+    reach(k){ armR.rotation.z = lerp(armR.rotation.z, 1.35, k); },
+    glint(k){ if (pickHead){ pickHead.emissive.set('#B58CFF'); pickHead.emissiveIntensity = k*0.9; } },
+    opacity(a){ g.visible = a>0.02; for (const m of mats){ if (!m.userData.op0) m.userData.op0 = m.opacity; m.transparent = true; m.opacity = a*m.userData.op0; m.depthWrite = a>0.98 && !o.shade; } } };
+  return api; }
+
+const pStone = (c) => M(c||PAL.carve,{map:tex('grain'), r:0.93});
+const pDark = () => M(PAL.dark,{map:tex('grain'), r:0.97});
+const pAcc = () => M(PAL.accent,{map:tex('grain'), r:0.9});
+const bronze = () => M('#a8752f',{m:0.75,r:0.35});
+const goldM = () => M('#d4ab2c',{m:0.8,r:0.3});
+const ironM = () => M('#9ea3ab',{m:0.8,r:0.32});
+const darkM = () => M('#0b0a0f',{r:1});
+const fadeIn = (t,a,b) => sm(t,a,b);
+const SEAL = new THREE.Color('#B58CFF'), OPEN = new THREE.Color('#19D3B0'), GOLD = new THREE.Color('#FFD23A'), RED = new THREE.Color('#FF6B5C');
+const cTmp = new THREE.Color();
+/* a seal's colour: violet sealed, teal (or gold, when the puzzle opened it) as it opens, red while it refuses a hand */
+function sealColour(m, ev, e0){ cTmp.copy(SEAL).lerp(ev.gold ? GOLD : OPEN, ev.seal==null?0:1-ev.seal);
+  if (ev.refuse) cTmp.lerp(RED, ev.refuse); m.emissive.copy(cTmp); m.color.copy(cTmp).multiplyScalar(0.25); m.emissiveIntensity = (e0||1.4)*0.62*(1+0.5*(ev.refuse||0)); }
+/* a glyph laid flat at height y: bars w wide and h high */
+function flatGlyph(g,m,segs,size,w,h,y){ const gg = grp(g,0,0,0); for (const [a,b,c,d] of segs){
+  const L = Math.hypot(c-a,d-b)*size, mx = ((a+c)/2-0.5)*size, my = ((b+d)/2-0.5)*size, ang = Math.atan2(d-b,c-a);
+  bx(gg,m,L+w,h,w,mx,y,-my,0,ang,0); } return gg; }
+/* a glyph standing on a face that looks toward +x */
+function wallGlyph(g,m,segs,size,thick,x,y,z){ const gl = glyph(g,m,segs,size,thick,x,y,z,true); gl.rotation.y = Math.PI/2; return gl; }
+/* a group whose +y is the block's face: up for a floor block, toward local +x for a wall, down for a ceiling; its origin is the block's centre */
+function faceGroup(g,face){ const fg = grp(g,0,0.5,0); if (face==='side') fg.rotation.z = -Math.PI/2; else if (face==='down') fg.rotation.x = Math.PI; return fg; }
+
+/* ======================= the airlock: the scene, three looks, the viewer ======================= */
+/* x runs from the open bed (x < 0) through the lock to the copy's dry hall (x 8 and on); the bed's top is y 0; the near
+   side (+z) is cut away; a cell at (x, y, z) fills x-0.5..x+0.5, y..y+1, z-0.5..z+0.5 */
+const FL = {
+  water:{key:'WATER', c:'#2f6fa8', op:0.3, e:0.12, bed:['sand','gravel'], under:'stone', light:0x6fa8ff, swimmer:null},
+  lava:{key:'LAVA', c:'#ff6a1a', op:0.62, e:1.05, bed:['basalt','bstone'], under:'bstone', light:0xff7a2a, swimmer:'#ffb36b'}
+};
+const SURFACE = 9;
+function fluidM(f, op){ return M(FL[f].c, {e:FL[f].e, op:op==null?FL[f].op:op, r:0.2, ds:true}); }
+function Cells(){ const m = new Map(), k = (x,y,z) => x+','+y+','+z;
+  const c = { put(x,y,z,t){ m.set(k(x,y,z),{x,y,z,t}); return c; }, cut(x,y,z){ m.delete(k(x,y,z)); return c; },
+    fill(x0,y0,z0,x1,y1,z1,t){ for (let x=x0;x<=x1;x++) for (let y=y0;y<=y1;y++) for (let z=z0;z<=z1;z++) c.put(x,y,z, typeof t==='function' ? t(x,y,z) : t); return c; },
+    clear(x0,y0,z0,x1,y1,z1){ for (let x=x0;x<=x1;x++) for (let y=y0;y<=y1;y++) for (let z=z0;z<=z1;z++) c.cut(x,y,z); return c; },
+    list(){ return [...m.values()]; } };
+  return c; }
+function solid(root, cells){ const by = {}; for (const c of cells) (by[c.t] || (by[c.t] = [])).push(c);
+  const box = new THREE.BoxGeometry(1,1,1), d = new THREE.Object3D();
+  for (const t in by){ const arr = by[t], m = new THREE.InstancedMesh(box, M('#ffffff',{map:tex(t), r:0.95}), arr.length);
+    arr.forEach((c,i) => { d.position.set(c.x, c.y+0.5, c.z); d.updateMatrix(); m.setMatrixAt(i, d.matrix); }); m.instanceMatrix.needsUpdate = true; root.add(m); } }
+/* a box of fluid from (x0,y0,z0) to (x1,y1,z1) */
+function pool(g, m, x0,y0,z0,x1,y1,z1){ return bx(g, m, x1-x0, y1-y0, z1-z0, (x0+x1)/2, (y0+y1)/2, (z0+z1)/2); }
+/* a fluid box whose height follows a level: keep its bottom, scale its height */
+function level(g, m, x0,y0,z0,x1,h,z1){ const o = pool(g, m, x0,0,z0,x1,1,z1); o.position.y = y0;
+  o.geometry.translate(0,0.5,0); return { set(v){ o.visible = v>0.02; o.scale.y = Math.max(0.01,v); } }; }
+/* a lantern on a wall that faces +z (the back wall) */
+function lantern(root,x,y,z){ const lg = grp(root,x,y,z); const iron = M('#3c3f46',{m:0.6,r:0.5});
+  bx(lg,iron,0.06,0.06,0.3,0,0.32,-0.08); bx(lg,iron,0.3,0.05,0.3,0,0.22,0); bx(lg,M('#ffcf6b',{e:1.6}),0.22,0.26,0.22,0,0.05,0); bx(lg,iron,0.3,0.05,0.3,0,-0.1,0);
+  for (const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]) bx(lg,iron,0.03,0.3,0.03,a*0.12,0.06,b*0.12);
+  const L = new THREE.PointLight(0xffc27a, 0.8, 8, 2); L.position.set(x,y-0.2,z+0.6); root.add(L); }
+/* bubbles that rise from a point, or swirl into one: n small glows */
+function bubbles(g,n,c){ const m = GLOW(c||'#dff3ff',0.7), bs = []; for (let k=0;k<n;k++) bs.push({o:sp(g,m,0.06+0.03*(k%3),0,0,0,1,1,1,8), ph:k/n, a:k*2.39});
+  return (t,k,fn) => { m.opacity = 0.7*k; for (const b of bs){ b.o.visible = k>0.02; if (!b.o.visible) continue; const u = (t*0.6 + b.ph) % 1; const [x,y,z] = fn(u,b.a); b.o.position.set(x,y,z); } }; }
+/* a 3D walk along keys [[t,x,y,z],...] */
+function track3(keys, t){
+  if (t <= keys[0][0]) return {x:keys[0][1], y:keys[0][2], z:keys[0][3], dx:1, dy:0, dz:0, moving:false};
+  for (let i=1;i<keys.length;i++){ const a = keys[i-1], b = keys[i];
+    if (t <= b[0]){ const u = (t-a[0])/(b[0]-a[0]||1), dx = b[1]-a[1], dy = b[2]-a[2], dz = b[3]-a[3], d = Math.hypot(dx,dy,dz);
+      return {x:lerp(a[1],b[1],u), y:lerp(a[2],b[2],u), z:lerp(a[3],b[3],u), dx:d?dx/d:1, dy:d?dy/d:0, dz:d?dz/d:0, moving:d>0.001}; } }
+  const l = keys[keys.length-1]; return {x:l[1], y:l[2], z:l[3], dx:1, dy:0, dz:0, moving:false};
+}
+/* a door's interlock lamp: teal when a hand may open it, red while the other door is open or the chamber is busy */
+function lamp(g,x,y,z){ const m = M('#19D3B0',{e:1.6}); bx(g,pDark(),0.12,0.26,0.26,x,y,z); const b = bx(g,m,0.06,0.16,0.16,x+0.06,y,z);
+  return k => { cTmp.copy(OPEN).lerp(RED,k); m.emissive.copy(cTmp); m.color.copy(cTmp).multiplyScalar(0.3); }; }
+/* a stone door 3 wide and 3 high in a doorway at x, sliding down into the floor (A) or up into the lintel (B); front toward -x */
+function stoneDoor(g, x, way){ const st = pStone(), dk = pDark(), br = bronze(), seal = M('#B58CFF',{e:1.4,r:0.3});
+  const d = grp(g,x,0,0);
+  bx(d,st,0.36,2.96,2.96,0,1.5,-0.0); for (const y of [0.5,2.5]) bx(d,br,0.4,0.1,2.96,0,y,0);
+  for (const z of [-1,0,1]) bx(d,dk,0.38,2.9,0.04,0,1.5,z*0.98+0.0);
+  to(d,br,0.55,0.07,-0.2,1.5,0,0,Math.PI/2,0); to(d,seal,0.38,0.04,-0.21,1.5,0,0,Math.PI/2,0,TAU,24); wallGlyph(d,seal,GLYPHS[(x*7|0)%GLYPHS.length],0.42,0.05,-0.22,1.5,0).rotation.y = -Math.PI/2;
+  return (k, sealed) => { d.position.y = way==='up' ? 3.0*k : -3.02*k; cTmp.copy(SEAL).lerp(OPEN,1-sealed); seal.emissive.copy(cTmp); seal.color.copy(cTmp).multiplyScalar(0.25); }; }
+function swimmerKit(root, f){ const aura = sp(root, GLOW(FL[f].swimmer||'#ffffff', 0), 0.9, 0,1,0, 0.75,1.25,0.75, 14); return aura; }
+
+const LOCK = { id:'lock', name:'Dungeon airlock', where:'Copies placed under water or lava',
+  shared:['Only a copy that staff place under water or lava gets one, where its entrance is; new land never puts a copy there (D50).',
+    'A hand opens it; a mob never does. A door never shuts on anyone in its way, and from inside a hand always opens it.',
+    'It works the same under lava. Reaching it there needs fire resistance; inside, the copy is as on land.',
+    'It is part of the copy: it cannot be broken, blown up or moved while the copy stands, and it goes when the copy is removed.',
+    'Nothing here loads the world: its moving parts keep time by the world\'s clock.'],
+  looks:{} };
+
+/* ---------- A. the drain lock ---------- */
+LOCK.looks.A = { name:'Drain lock', L:16,
+  idea:'A squat gatehouse on the bed with two sealed stone doors and a chamber between them. Only one door opens at a time; once both are shut, a valve wheel drains the chamber through a bronze grate in its floor, and a gauge on the wall shows it empty.',
+  parts:[['Gatehouse walls, door frames, grate, gauge housing','model'],['Two doors sinking into the floor and rising','renderer'],['The valve wheel turning; the gauge\'s level','renderer'],['Bubbles swirling into the grate as it drains','fx'],['One door open at a time; the chamber drained only with both shut; never shutting on anyone','rule']],
+  does:['Outer door: opens to a hand while the inner door is shut; the chamber floods in a second.','It shuts by itself once the doorway is clear; the wheel then drains the chamber (the fluid in its own blocks only).','Inner door: opens once the chamber is dry. Going out runs it backwards: the chamber floods before the outer door opens.'],
+  nums:[['Doors opening, shutting','0.8 s, 1 s'],['Chamber flooding','0.8 s'],['Draining','2 s'],['Chamber','4 long, 3 wide, 3 high'],['Whole lock','7 by 5, 5 high']],
+  cam:{yaw:-0.62,pitch:0.34,dist:19,tgt:[1.5,1.4,-0.5]},
+  keys:[[0,-9,0,0],[2.4,-1.2,0,0],[3.9,-1.2,0,0],[5.0,2.6,0,0],[8.8,2.6,0,0],[11.4,9.0,0,0],[16,9.0,0,0]],
+  beats:[[0,'A swimmer crosses the bed to the copy: its rooms are dry behind sealed walls.'],[2.4,'A hand on the outer door: the inner one is shut, so it opens and the chamber floods.'],[4.0,'In the chamber. The outer door shuts behind them by itself, never on anyone in its way.'],[6.3,'Both doors shut: the valve wheel turns and the chamber drains through the grate.'],[8.7,'The gauge reads dry: the inner door opens.'],[9.9,'Into the copy\'s own rooms, dry. Going out runs the same steps backwards.'],[11.8,'The inner door shuts; the chamber stays dry until someone comes in.']],
+  story(t){ const ev = {t};
+    ev.out = sm(t,3.0,3.8)*(1-sm(t,5.2,6.2)); ev.inn = sm(t,8.8,9.6)*(1-sm(t,11.8,12.8));
+    ev.lvl = 3*sm(t,3.0,3.8)*(1-sm(t,6.4,8.4)); ev.drain = pulse(t,6.4,6.7,8.2,8.5); ev.wheel = sm(t,6.2,8.4);
+    const p = track3(this.keys.map(k => [k[0],k[1],0,k[3]]), t);
+    ev.p = {x:p.x, y:0, z:0, dx:p.moving?Math.sign(p.dx)||1:1, dz:0, walk:p.moving?t*6:0, amp:p.moving?0.5:0, op:Math.min(sm(t,0,0.3),1-sm(t,14.4,15.2)),
+      reach:Math.max(pulse(t,2.3,2.6,3.0,3.3), pulse(t,6.1,6.4,8.2,8.5)), fluid:p.x<0.5 || (p.x<4.5 && ev.lvl>1.2)};
+    ev.lockOut = Math.max(ev.inn, ev.drain, ev.lvl>0.05 && ev.out<0.01 ? 0.5 : 0); ev.lockIn = Math.max(ev.out, ev.lvl>0.05 ? 1 : 0);
+    return ev; },
+  build(root, f){
+    const r = rng(17), wall = () => { const q = r(); return q<0.16 ? PAL.wall[1] : q<0.3 ? PAL.wall[2] : PAL.wall[0]; };
+    const cells = c => {
+      c.fill(0,0,-2,7,3,-2,wall).fill(0,4,-2,7,4,1,wall).fill(1,-1,-1,7,-1,1,PAL.floor);          // back wall, roof, floor
+      c.fill(0,3,-1,0,3,1,wall).fill(5,3,-1,5,3,1,wall);                                          // lintels
+      c.fill(-1,0,-2,-1,4,-2,wall).fill(-1,4,-1,-1,4,1,wall);                    // the gatehouse's outer jambs
+      c.clear(2,-1,-1,3,-1,0);                                                                   // the grate's pit
+      c.fill(1,-3,-1,4,-2,1,PAL.under).clear(2,-2,-1,3,-2,0);
+      c.fill(2,5,-1,5,5,-1,wall); c.put(3,6,-1,wall).put(4,6,-1,wall); };
+    site(root, f, {top:5, face:-0.2, cells});
+    const g = grp(root,0,0,0), dk = pDark(), br = bronze(), st = pStone();
+    // the grate: bronze bars over a dark pit
+    bx(g,darkM(),2,0.02,2,2.5,-1.0,-0.5); for (let k=0;k<6;k++) bx(g,br,0.06,0.08,2,1.6+k*0.36,-0.04,-0.5); bx(g,br,2,0.08,0.06,2.5,-0.04,-1.45); bx(g,br,2,0.08,0.06,2.5,-0.04,0.45);
+    // the valve wheel on the back wall, the gauge beside it
+    const wheel = grp(g,3.6,1.5,-1.42); to(wheel,br,0.42,0.05,0,0,0,0,0,0); for (let k=0;k<4;k++) bx(wheel,br,0.84,0.05,0.05,0,0,0,0,0,k*Math.PI/4); cy(wheel,dk,0.1,0.1,0.12,0,0,0.04,10,Math.PI/2,0,0);
+    const gauge = grp(g,1.6,1.4,-1.42); bx(gauge,st,0.5,1.4,0.12,0,0,0); bx(gauge,M('#cfe6ff',{op:0.25,r:0.1}),0.22,1.12,0.06,0,0,0.07);
+    const gl = level(gauge, fluidM(f,0.85), -0.1,-0.56,0.05,0.1,1,0.1); for (const y of [-0.6,0.6]) bx(gauge,br,0.5,0.08,0.16,0,y,0.02);
+    const dOut = stoneDoor(g, 0, 'down'), dIn = stoneDoor(g, 5, 'down');
+    const lOut = lamp(g,-0.62,3.5,0), lIn = lamp(g,4.38,3.5,0);
+    // the chamber's fluid, and the fluid that pours in through the open outer door
+    const ch = level(g, fluidM(f,0.5), 0.5,0,-1.5,4.5,1,1.5);
+    const swirl = bubbles(g, 14, f==='lava' ? '#ffd27a' : '#dff3ff');
+    lantern(root,6.5,2.6,-1.35); lantern(root,10,2.6,-1.35);
+    const aura = swimmerKit(root, f);
+    return { labels:[['Outer door','s',[0,3.9,0.6]],['Chamber','e',[2.5,3.4,0.6]],['Inner door','s',[5,3.9,0.6]],['The copy\'s dry hall','p',[10,3.6,0]]],
+      anim(ev,t){ dOut(ev.out, 1-ev.out); dIn(ev.inn, 1-ev.inn); lOut(ev.lockOut); lIn(ev.lockIn);
+        ch.set(ev.lvl); gl.set(ev.lvl/3*1.12);
+        wheel.rotation.z = -ev.wheel*TAU*1.5;
+        swirl(t, ev.drain, (u,a) => { const rr = 0.9*(1-u), an = a + u*6; return [2.5+Math.cos(an)*rr, Math.max(0,ev.lvl*(1-u))+0.05, -0.5+Math.sin(an)*rr]; });
+        const p = ev.p; aura.position.set(p.x, 1, p.z); aura.material.opacity = FL[f].swimmer && p.fluid ? 0.18*(p.op||0) : 0; } }; } };
+
+/* ---------- B. the moon pool ---------- */
+LOCK.looks.B = { name:'Moon pool', L:18,
+  idea:'A vaulted house on the bed with no door in its walls. A well beside it leads down to a short flooded passage under its floor and up into a pool in the middle of the room. Water and lava never climb, so above the pool the room stays dry: the first door is a bronze hatch over the pool, the second a stone door into the copy.',
+  parts:[['House, vault, the pool\'s rim, the well\'s curb','model'],['The hatch sliding aside and back','renderer'],['The well and passage: the copy\'s own cells, flooded','model','the game\'s own fluid rules keep the room dry: nothing has to move any fluid'],['Bubbles behind a swimmer','fx'],['The hatch and the inner door open to a hand, never to a mob, never shut on anyone','rule']],
+  does:['The well, the passage and the pool are full of the fluid the copy stands in; the room over the pool never fills, as in the game a fluid never flows upward.','The hatch keeps out what swims (drowned, fish), and opens to a hand from below or above.','Inner door: a stone door like the drain lock\'s. Going out: open the hatch from above, drop in, swim out.'],
+  nums:[['Hatch sliding','0.8 s'],['Inner door','0.8 s'],['Passage','2 high, 6 long'],['Room','5 by 3, 3 high'],['Whole lock','8 by 5 on the bed, 4 deep under it']],
+  cam:{yaw:-0.5,pitch:0.22,dist:21,tgt:[1.5,-0.6,-0.5]},
+  keys:[[0,-9,0.6,-0.5],[1.8,-1.5,0.6,-0.5],[3.0,-1.5,-3.2,-0.5],[5.0,3.5,-3.2,-0.5],[5.8,3.5,-1.5,-0.5],[6.2,3.5,-1.5,-0.5],[7.2,3.5,-1.5,-0.5],[8.0,3.5,0,-0.5],[8.6,5.2,0,-0.5],[10.4,5.2,0,-0.5],[12.6,9.4,0,-0.5],[18,9.4,0,-0.5]],
+  beats:[[0,'A swimmer crosses the bed. The house on it has no door in its walls.'],[1.8,'Down the well beside it, through a short flooded passage under the floor...'],[5.0,'...up under the pool in the room\'s floor. A fluid never climbs, so above the pool the room is dry.'],[6.2,'A hand on the hatch from below: it slides aside.'],[7.2,'Up out of the pool, into the dry room.'],[9.0,'The hatch slides shut, keeping out what swims.'],[10.4,'The inner door opens into the copy\'s own rooms.'],[13.2,'It shuts behind them. Going out: open the hatch from above, drop in, swim out.']],
+  story(t){ const ev = {t};
+    ev.hatch = sm(t,6.3,7.1)*(1-sm(t,9.0,9.8)); ev.inn = sm(t,10.4,11.2)*(1-sm(t,13.2,14.0));
+    const p = track3(this.keys, t), swim = p.y < -0.05 || p.x < 1;
+    ev.p = {x:p.x, y:p.y, z:p.z, dx:1, dz:0, walk:p.moving?t*(swim?4:6):0, amp:p.moving?(swim?0.35:0.5):0, op:Math.min(sm(t,0,0.3),1-sm(t,16.4,17.2)),
+      reach:pulse(t,6.0,6.3,6.9,7.2), swim:swim && p.moving && Math.abs(p.dy) < 0.6 ? 1 : 0, fluid:swim};
+    ev.lockIn = ev.hatch > 0.01 ? 1 : 0; ev.lockHatch = ev.inn > 0.01 ? 1 : 0;
+    return ev; },
+  build(root, f){
+    const r = rng(23), wall = () => { const q = r(); return q<0.16 ? PAL.wall[1] : q<0.3 ? PAL.wall[2] : PAL.wall[0]; };
+    const cells = c => {
+      c.fill(1,0,-2,7,3,-2,wall).fill(1,0,-1,1,3,1,wall).fill(1,4,-2,7,4,1,wall).fill(7,3,-1,7,3,1,wall).fill(2,-1,-1,7,-1,1,PAL.floor);
+      c.fill(2,5,-2,6,5,-1,wall).fill(3,6,-2,5,6,-2,wall);
+      c.clear(3,-1,-1,4,-1,0);                                                                  // the pool in the floor
+      c.fill(-3,-5,-2,5,-2,1,PAL.under).clear(3,-2,-1,4,-2,0).clear(-2,-4,-1,4,-3,0);             // shaft and passage
+      c.clear(-2,-2,-1,-1,-1,0);                                                                 // the well
+      c.clear(-3,-5,1,5,-1,1);                                                                   // the near side cut away, to show the passage
+      c.fill(-3,0,-2,0,0,-2,wall).put(-3,0,-1,wall).put(-3,0,0,wall).put(0,0,-1,wall).put(0,0,0,wall); };
+    site(root, f, {top:5, face:0.5, cells});
+    const g = grp(root,0,0,0), br = bronze(), st = pStone(), dk = pDark();
+    const fm = fluidM(f,0.5);
+    pool(g,fm,-2.5,-4,-1.5,-0.5,0,0.5); pool(g,fm,-0.5,-4,-1.5,4.5,-2,0.5); pool(g,fm,2.5,-2,-1.5,4.5,-0.12,0.5);
+    // the pool's bronze rim and the hatch: a round plate with a porthole that slides along +x
+    for (const [x,z,w,d] of [[3.5,-1.55,2.1,0.1],[3.5,0.55,2.1,0.1],[2.45,-0.5,0.1,2.1],[4.55,-0.5,0.1,2.1]]) bx(g,br,w,0.06,d,x,0.02,z);
+    const hatch = grp(g,3.5,0.06,-0.5); cy(hatch,br,0.95,0.95,0.1,0,0,0,24); cy(hatch,M('#cfe6ff',{op:0.35,r:0.1}),0.32,0.32,0.11,0,0,0,18); to(hatch,dk,0.34,0.04,0,0.06,0,Math.PI/2,0,0);
+    for (let k=0;k<8;k++) sp(hatch,dk,0.04,Math.cos(k*TAU/8)*0.8,0.06,Math.sin(k*TAU/8)*0.8,1,0.6,1,6);
+    const hseal = M('#B58CFF',{e:1.3}); to(hatch,hseal,0.62,0.03,0,0.06,0,Math.PI/2,0,0,TAU,24);
+    const dIn = stoneDoor(g, 7, 'up'), lIn = lamp(g,6.38,3.5,0), lH = lamp(g,5.0,0.15,-1.2);
+    lantern(root,2.5,2.6,-1.35); lantern(root,5.5,2.6,-1.35); lantern(root,10,2.6,-1.35);
+    const trail = bubbles(g, 10, f==='lava' ? '#ffd27a' : '#dff3ff'); const aura = swimmerKit(root, f);
+    return { labels:[['Well','e',[-1.5,1.2,0.4]],['Flooded passage','e',[1,-1.6,0.6]],['Hatch (first door)','s',[3.5,1.0,0.6]],['Inner door','s',[7,3.9,0.6]],['The copy\'s dry hall','p',[10.5,3.6,0]]],
+      anim(ev,t){ hatch.position.x = 3.5 + 2.0*ev.hatch; cTmp.copy(SEAL).lerp(OPEN,ev.hatch); hseal.emissive.copy(cTmp);
+        dIn(ev.inn, 1-ev.inn); lIn(ev.lockIn); lH(ev.lockHatch);
+        const p = ev.p; trail(t, p.fluid && (p.op||0) > 0.2 ? 1 : 0, (u,a) => [p.x - 0.3 + Math.sin(a+u*4)*0.15, Math.min(p.y + 0.8 + u*1.6, p.y < -0.2 ? -0.2 : SURFACE), p.z + Math.cos(a)*0.2]);
+        aura.position.set(p.x, p.y + 1, p.z); aura.material.opacity = FL[f].swimmer && p.fluid ? 0.18*(p.op||0) : 0; } }; } };
+
+/* ---------- C. the turning drum ---------- */
+LOCK.looks.C = { name:'Turning drum', L:17,
+  idea:'A round tower on the bed with a doorway to the water and one to the copy, and between them a stone drum with one opening. Step into the drum, pull its lever, and it turns half round, carrying you, draining as it turns: only one side is ever open, so the fluid can never get through.',
+  parts:[['Round tower, its two doorways, the domed cap','model'],['The drum turning half round, carrying who stands in it','renderer','the server moves the player with it'],['Steam at the seals; the drum\'s floor draining','fx'],['Turning only with its doorway clear of anyone half in; draining its own blocks as it turns','rule']],
+  does:['The drum is one block-entity filling the tower\'s middle; it faces the water at rest, open and flooded, ready for the next one in.','Its lever turns it half round; it will not turn while anyone stands half in its doorway.','Going out: step in from the dry side, pull the lever, and it turns you to the water.'],
+  nums:[['Turning','2.5 s'],['Draining as it turns','1.5 s'],['Drum','5 across, 3 high'],['Whole lock','7 by 7, 5 high']],
+  cam:{yaw:-0.6,pitch:0.4,dist:19,tgt:[3,1.3,-0.3]},
+  keys:[[0,-9,0,0],[2.6,-0.6,0,0],[4.0,3.2,0,0],[16,3.2,0,0]],
+  beats:[[0,'A swimmer crosses the bed to a round tower; its drum faces the water, open and flooded.'],[2.6,'Into the drum.'],[4.6,'A hand on the drum\'s lever: it turns half round, carrying them. Only one side is ever open.'],[6.4,'As it turns, the water in it drains through its floor.'],[8.0,'It faces the copy\'s rooms now, dry: step out.'],[11.0,'Empty, it turns back to face the water and floods again for the next one.']],
+  story(t){ const ev = {t};
+    ev.turn = sm(t,5.4,7.9)*(1-sm(t,11.0,13.0)); ev.lvl = 3*(1-sm(t,6.4,7.9)) + 3*sm(t,12.6,13.4); if (t < 6.4) ev.lvl = 3; ev.lvl = Math.min(3, ev.lvl);
+    ev.steam = Math.max(pulse(t,5.4,5.7,7.6,7.9), pulse(t,11.0,11.3,12.7,13.0));
+    let x, z = 0, dx = 1, dz = 0, moving = false;
+    if (t < 5.4){ const p = track3(this.keys, t); x = p.x; moving = p.moving; }
+    else if (t < 8.3){ const th = Math.PI*ev.turn; x = 4 - 0.8*Math.cos(th); z = -0.8*Math.sin(th); dx = Math.cos(th); dz = Math.sin(th); }
+    else { const u = sm(t,8.3,10.0); x = lerp(4.8, 9.6, u); moving = t < 10.0; }
+    ev.p = {x, y:0, z, dx, dz, walk:moving?t*6:0, amp:moving?0.5:0, op:Math.min(sm(t,0,0.3),1-sm(t,14.6,15.6)), reach:pulse(t,4.6,4.9,5.2,5.5), fluid:x<1.5 || (t<7.2 && x<5)};
+    return ev; },
+  build(root, f){
+    const r = rng(29), wall = () => { const q = r(); return q<0.16 ? PAL.wall[1] : q<0.3 ? PAL.wall[2] : PAL.wall[0]; };
+    const cx = 4;
+    const cells = c => {
+      for (let x=0;x<=8;x++) for (let z=-4;z<=0;z++){ const d = Math.hypot(x-cx, z); if (d <= 3.6 && d >= 2.6) c.fill(x,0,z,x,3,z,wall); if (d <= 3.6) c.put(x,4,z,wall); if (d <= 3.2) c.put(x,-1,z,PAL.floor); if (d <= 2.2) c.put(x,5,z,wall); }
+      c.clear(0,0,-1,1,2,0).clear(7,0,-1,8,2,0);                                                    // the two doorways
+      c.fill(8,0,-2,8,3,-2,wall).fill(7,-1,-1,8,-1,1,PAL.floor); };
+    site(root, f, {top:6, face:0.5, cells});
+    const g = grp(root,0,0,0), st = pStone(), dk = pDark(), br = bronze(), seal = M('#B58CFF',{e:1.2});
+    const drum = grp(g,cx,0,0), R = 2.0, Ri = 1.5, GAP = 1.5, a0 = 1.5*Math.PI;
+    const shell = (rad) => place(new THREE.Mesh(new THREE.CylinderGeometry(rad,rad,3,40,1,true,a0+GAP/2,TAU-GAP), M(PAL.carve,{map:tex('grain'), r:0.93, ds:true})), drum,0,1.5,0);
+    shell(R); shell(Ri);
+    place(new THREE.Mesh(new THREE.CircleGeometry(R,40), st), drum,0,0.04,0,-Math.PI/2,0,0);
+    place(new THREE.Mesh(new THREE.RingGeometry(Ri,R,40,1,Math.PI+GAP/2,TAU-GAP), M(PAL.carve,{map:tex('grain'), r:0.93, ds:true})), drum,0,2.98,0,-Math.PI/2,0,0);
+    for (const s of [-1,1]){ const a = a0 + s*GAP/2; const cap = bx(drum,dk,R-Ri,3,0.12,Math.sin(a)*(R+Ri)/2,1.5,Math.cos(a)*(R+Ri)/2); cap.rotation.y = a - Math.PI/2; }
+    for (const y of [0.4,1.5,2.6]) place(new THREE.Mesh(new THREE.TorusGeometry(R+0.02,0.05,6,40,TAU-GAP), br), drum,0,y,0,Math.PI/2,0,a0+GAP/2-Math.PI/2);
+    place(new THREE.Mesh(new THREE.TorusGeometry(R+0.04,0.03,6,40,TAU-GAP), seal), drum,0,2.0,0,Math.PI/2,0,a0+GAP/2-Math.PI/2);
+    // the lever inside, on the drum's back wall (toward +x at rest), and the drain grate in its floor
+    const lever = grp(drum, Ri-0.12, 1.2, 0); bx(lever,dk,0.12,0.4,0.3,0,0,0); const arm = grp(lever,-0.05,0,0); bx(arm,br,0.06,0.6,0.06,-0.05,0.25,0); sp(arm,M('#B58CFF',{e:1}),0.07,-0.05,0.56,0,1,1,1,10);
+    for (let k=0;k<5;k++) bx(drum,br,0.06,0.04,1.2,-0.4+k*0.2,0.07,0);
+    const fc = cy(drum, fluidM(f,0.5), Ri-0.04, Ri-0.04, 1, 0, 0, 0, 28); fc.geometry.translate(0,0.5,0); fc.position.y = 0.06;
+    const flMesh = { set(v){ fc.visible = v>0.02; fc.scale.y = Math.max(0.01,v); } };
+    pool(g, fluidM(f,0.5), -0.5,0,-1.5,cx-R,3,0.5);
+    const steam = bubbles(g, 12, '#e8f4ff');
+    lantern(root,7.6,2.6,-1.35); lantern(root,10.5,2.6,-1.35);
+    const aura = swimmerKit(root, f);
+    return { labels:[['Doorway to the water','e',[0.5,3.5,0.6]],['Drum','s',[cx,5.4,0.6]],['Doorway to the copy','e',[7.5,3.5,0.6]],['The copy\'s dry hall','p',[10.5,3.6,0]]],
+      anim(ev,t){ drum.rotation.y = -Math.PI*ev.turn; flMesh.set(ev.lvl); arm.rotation.z = ev.p.reach>0 ? -0.9*ev.p.reach : (ev.turn>0.02 && ev.turn<0.98 ? -0.9 : 0);
+        cTmp.copy(SEAL).lerp(OPEN, ev.turn>0.98 || ev.turn<0.02 ? 1 : 0); seal.emissive.copy(cTmp);
+        steam(t, ev.steam, (u,a) => [cx + Math.sin(a)*R*1.02, 0.3 + u*2.6, Math.cos(a)*R*1.02]);
+        const p = ev.p; aura.position.set(p.x, 1, p.z); aura.material.opacity = FL[f].swimmer && p.fluid ? 0.18*(p.op||0) : 0; } }; } };
+
+/* ---------- the site: the bed, the fluid round the lock, the copy's sealed shell and dry hall ---------- */
+function site(root, f, o){
+  const c = Cells(), r = rng(o.seed||5), wall = () => { const q = r(); return q<0.16 ? PAL.wall[1] : q<0.3 ? PAL.wall[2] : PAL.wall[0]; };
+  const [bedTop, bedMix] = FL[f].bed;
+  for (let x=-12;x<=13;x++) for (let z=-4;z<=1;z++) for (let y=-6;y<=-1;y++) c.put(x,y,z, y===-1 ? (r()<0.25 ? bedMix : bedTop) : y<-4 ? (f==='lava' ? 'bstone' : PAL.deep) : FL[f].under);
+  for (let x=8;x<=13;x++){ c.fill(x,0,-2,x,3,-2,wall).fill(x,4,-2,x,4,1,wall).fill(x,-1,-1,x,-1,1,PAL.floor); c.fill(x,5,-2,x,5,1,FL[f].under); }
+  if (o.cells) o.cells(c, wall);
+  solid(root, c.list());
+  // the fluid: up to the surface left of the lock, and over the lock and the copy
+  const fm = fluidM(f), sx = o.face;
+  pool(root, fm, -12.5, 0, -4.5, sx, SURFACE, 1.5);
+  pool(root, fm, sx, o.top, -4.5, 13.5, SURFACE, 1.5);
+  const surf = pool(root, fluidM(f, f==='lava' ? 0.9 : 0.55), -12.5, SURFACE-0.02, -4.5, 13.5, SURFACE+0.02, 1.5);
+  const sunL = new THREE.PointLight(FL[f].light, f==='lava' ? 1.4 : 0.6, 30, 1.5); sunL.position.set(-3, SURFACE-0.5, 2); root.add(sunL);
+  // the cut edge of the bed, as on the dungeon pages
+  const cut = M('#2c303a',{r:1}); bx(root,cut,26,0.02,0.02,0.5,0,1.51);
+  return { surf };
+}
+
+/* ======================= the viewer ======================= */
+const HOW = {model:['Baked model','model'], renderer:['Block-entity renderer','renderer'], fx:['Particles','fx'], rule:['Server rule','rule']};
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function cardHTML(lk){ const look = LOCK.looks[lk];
+  return `<h3>${esc(LOCK.name)}<span class="note" style="font-family:'IBM Plex Sans'"> · ${esc(LOCK.where)}</span></h3>
+  <div><h3 style="color:var(--gold)">Look ${lk}: ${esc(look.name)}</h3><p class="note">${esc(look.idea)}</p></div>
+  <table><tr><th>Part</th><th>Made as</th></tr>${look.parts.map(([p,h,d]) => `<tr><td>${esc(p)}${d ? '<br><span class="note">'+esc(d)+'</span>' : ''}</td><td><span class="how ${HOW[h][1]}">${HOW[h][0]}</span></td></tr>`).join('')}</table>
+  <div><h3>What it does</h3><ul class="note">${look.does.concat(LOCK.shared).map(d => '<li>'+esc(d)+'</li>').join('')}</ul></div>
+  <div><h3>Numbers <span class="eg">EXAMPLES</span></h3><table>${look.nums.map(([k,v]) => `<tr><td class="note">${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table></div>`; }
+function dispose(o){ o.traverse(c => { if (c.geometry) c.geometry.dispose(); if (c.material){ const ms = Array.isArray(c.material) ? c.material : [c.material]; ms.forEach(m => m.dispose()); } }); }
+
+function makeViewer(){
+  const host = document.getElementById('view'), card = document.getElementById('card');
+  const st = {look:'A', fluid:'water', pal:0, t:0, paused:reduced, turn:false, yaw:0, pitch:0, dist:10, tgt:[0,1,0], vis:false, wheel:false};
+  card.innerHTML = cardHTML(st.look);
+  if (typeof THREE === 'undefined'){ host.innerHTML = '<p class="note" style="padding:16px">The 3D viewer needs three.js from cdnjs, which did not load.</p>'; return null; }
+  const canvas = document.createElement('canvas'); host.appendChild(canvas);
+  const top = document.createElement('div'); top.className = 'top'; host.appendChild(top);
+  const bar = document.createElement('div'); bar.className = 'bar'; host.appendChild(bar);
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio||1, 2));
+  const scene = new THREE.Scene(); scene.background = new THREE.Color('#0C0E12');
+  const env = new THREE.Scene(); env.add(new THREE.Mesh(new THREE.BoxGeometry(20,20,20), new THREE.MeshBasicMaterial({color:0x1a1d24, side:THREE.BackSide})));
+  for (const [x,y,z,c] of [[0,9,0,0xbfc8d8],[8,3,5,0xffc27a],[-8,4,-3,0x8fa6c8]]){ const p = new THREE.Mesh(new THREE.PlaneGeometry(6,6), new THREE.MeshBasicMaterial({color:c, side:THREE.DoubleSide})); p.position.set(x,y,z); p.lookAt(0,0,0); env.add(p); }
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(env, 0.04).texture;
+  const cam = new THREE.PerspectiveCamera(36, 1, 0.1, 200);
+  scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x2a2018, 0.5));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.5); sun.position.set(5,12,8); scene.add(sun);
+  const fill = new THREE.DirectionalLight(0x8fa6c8, 0.25); fill.position.set(-6,4,-5); scene.add(fill);
+  let root = null, anim = null, fig = null, labels = [];
+  const key = (text, on, pressed) => { const k = document.createElement('button'); k.className = 'key'; k.type = 'button'; k.textContent = text; if (pressed!=null) k.setAttribute('aria-pressed', pressed); k.addEventListener('click', on); return k; };
+  const gap = () => { const s = document.createElement('span'); s.className = 'gap'; return s; };
+  const lookKeys = ['A','B','C'].map(l => key(l, () => { st.look = l; st.t = 0; aim(); sync(); rebuild(); card.innerHTML = cardHTML(st.look); }, l===st.look));
+  const fluidKeys = ['water','lava'].map(fk => key(FL[fk].key, () => { st.fluid = fk; sync(); rebuild(); }, fk===st.fluid));
+  const kPal = key('STONE: '+PALS[st.pal].key, () => { st.pal = (st.pal+1)%PALS.length; kPal.textContent = 'STONE: '+PALS[st.pal].key; rebuild(); });
+  kPal.setAttribute('aria-label','Stone variant: cycles temple stone, blackstone, basalt and bone, end stone');
+  const kPause = key(st.paused ? 'PLAY' : 'PAUSE', () => { st.paused = !st.paused; kPause.textContent = st.paused ? 'PLAY' : 'PAUSE'; });
+  const kTurn = key('TURN', () => { st.turn = !st.turn; kTurn.setAttribute('aria-pressed', st.turn); }, false);
+  const kIn = key('+', () => { st.dist = Math.max(4, st.dist*0.85); }), kOut = key('−', () => { st.dist = Math.min(50, st.dist/0.85); });
+  kIn.setAttribute('aria-label','Zoom in'); kOut.setAttribute('aria-label','Zoom out');
+  lookKeys.forEach(k => top.appendChild(k)); top.appendChild(gap()); fluidKeys.forEach(k => top.appendChild(k)); top.appendChild(kPal); top.appendChild(gap()); top.appendChild(kPause); top.appendChild(kTurn); top.appendChild(kIn); top.appendChild(kOut);
+  const beat = document.createElement('div'); beat.className = 'beat'; beat.setAttribute('aria-live','off'); bar.appendChild(beat);
+  const tl = document.createElement('label'); tl.className = 'tl'; tl.innerHTML = '<span>TIME</span>'; const range = document.createElement('input'); range.type = 'range'; range.min = 0; range.step = 0.01; range.value = 0; range.setAttribute('aria-label','Time in the loop'); tl.appendChild(range); bar.appendChild(tl);
+  range.addEventListener('input', () => { st.t = +range.value; st.paused = true; kPause.textContent = 'PLAY'; });
+  function sync(){ lookKeys.forEach((k,i) => k.setAttribute('aria-pressed', 'ABC'[i]===st.look)); fluidKeys.forEach((k,i) => k.setAttribute('aria-pressed', ['water','lava'][i]===st.fluid)); kTurn.setAttribute('aria-pressed', st.turn); range.max = LOCK.looks[st.look].L; }
+  function aim(){ const c = LOCK.looks[st.look].cam; st.yaw = c.yaw; st.pitch = c.pitch; st.dist = c.dist; st.tgt = c.tgt.slice(); }
+  const addLabel = (text, cls, p) => { const el = document.createElement('div'); el.className = 'lbl '+(cls||''); el.textContent = text; host.appendChild(el); labels.push({el, p}); };
+  function rebuild(){
+    if (root){ scene.remove(root); dispose(root); } labels.forEach(l => l.el.remove()); labels = [];
+    PAL = PALS[st.pal];
+    root = new THREE.Group(); scene.add(root);
+    scene.background = new THREE.Color(st.fluid==='lava' ? '#140b08' : '#0a1018');
+    const built = LOCK.looks[st.look].build(root, st.fluid);
+    anim = built.anim;
+    for (const [text,cls,[x,y,z]] of built.labels) addLabel(text, cls, new THREE.Vector3(x,y,z));
+    fig = figure({}); root.add(fig.g);
+    apply(st.t);
+  }
+  function apply(t){
+    const look = LOCK.looks[st.look], ev = look.story(t);
+    anim(ev,t);
+    const p = ev.p; fig.at(p.x,p.y||0,p.z,p.dx,p.dz); fig.walk(p.walk||0,p.amp||0); fig.opacity(p.op==null?1:p.op);
+    fig.g.rotation.z = -1.3*(p.swim||0);
+    if (p.reach>0) fig.reach(p.reach);
+    let txt = look.beats[0][1], n = 1; look.beats.forEach(([bt,s],i) => { if (t>=bt){ txt = s; n = i+1; } });
+    const html = `<b>${n}/${look.beats.length}</b>${esc(st.fluid==='lava' ? txt.replace(/water/g,'lava') : txt)}`; if (beat.innerHTML !== html) beat.innerHTML = html;
+    range.value = t.toFixed(2);
+  }
+  let drag = null;
+  canvas.addEventListener('pointerdown', e => { drag = {x:e.clientX, y:e.clientY, yaw:st.yaw, pitch:st.pitch}; st.wheel = true; canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing'; });
+  canvas.addEventListener('pointermove', e => { if (!drag) return; st.yaw = drag.yaw - (e.clientX-drag.x)*0.008; st.pitch = clamp(drag.pitch + (e.clientY-drag.y)*0.006, -0.3, 1.35); });
+  const end = () => { drag = null; canvas.style.cursor = 'grab'; }; canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
+  host.addEventListener('pointerleave', () => { st.wheel = false; });
+  canvas.addEventListener('wheel', e => { if (!st.wheel) return; e.preventDefault(); st.dist = clamp(st.dist*Math.pow(1.0015, e.deltaY), 4, 50); }, {passive:false});
+  function resize(){ const w = host.clientWidth||400, h = host.clientHeight||300; renderer.setSize(w,h,false); cam.aspect = w/h; cam.updateProjectionMatrix(); }
+  new ResizeObserver(resize).observe(host); resize();
+  new IntersectionObserver(es => { for (const e of es) st.vis = e.isIntersecting; }, {rootMargin:'120px'}).observe(host);
+  const v3 = new THREE.Vector3();
+  function render(dt){
+    const L = LOCK.looks[st.look].L;
+    if (!st.paused) st.t = (st.t + dt) % L;
+    if (st.turn) st.yaw += dt*0.3;
+    apply(st.t);
+    const [tx,ty,tz] = st.tgt, cp = Math.cos(st.pitch), D = st.dist * clamp(1.45/cam.aspect,1,2.1);
+    cam.position.set(tx + Math.sin(st.yaw)*cp*D, ty + Math.sin(st.pitch)*D, tz + Math.cos(st.yaw)*cp*D); cam.lookAt(tx,ty,tz);
+    renderer.render(scene, cam);
+    const w = host.clientWidth, h = host.clientHeight;
+    for (const l of labels){ v3.copy(l.p).project(cam); const on = v3.z<1 && Math.abs(v3.x)<1.05 && Math.abs(v3.y)<1.05; l.el.style.display = on ? '' : 'none';
+      if (on){ l.el.style.left = ((v3.x+1)/2*w)+'px'; l.el.style.top = ((1-v3.y)/2*h)+'px'; } }
+  }
+  aim(); sync(); if (reduced) st.t = LOCK.looks[st.look].beats[2][0] + 0.3;
+  rebuild();
+  return {st, render};
+}
+
+function start(){
+  const v = makeViewer(); if (!v) return;
+  let last = performance.now();
+  const loop = now => { const dt = Math.min(0.05, Math.max(0,(now-last)/1000)); last = now;
+    if (v.st.vis && !document.hidden) v.render(dt);
+    requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+start();
+
+}
+</script>
+</body>
+</html>

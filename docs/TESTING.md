@@ -774,6 +774,17 @@ DBL-4c (2026-12-24) measured these in a dev world with the game's own biomes onl
 - No "Tried to load a block entity" or "Tried to access a block entity before it was created" line in the dev log after making twelve copies (D488); the pack's log still needs looking at.
 - [ ] Walk-through (D525), in a dev client with `level-seed=20261224` in a new world: the middle Slanted Mine near 2290, 13330 and the large Open Pit near -11220, 11670. DBL-4d's slope rule no longer makes either in new land, so place each first at its start chunk's middle, which rolls the same copy: `/place structure bsp_dungeons_bosses_loot:carvers_deep_2m 2296 100 13336` and `/place structure bsp_dungeons_bosses_loot:carvers_deep_1l -11224 100 11672`. Both stand on sloping ground where some rooms are open at the side; note whether the openings look like part of the dungeon or like missing walls, and whether a room opens into a cave.
 
+## DBL-5a3: placing under water and lava (2026-12-26, unreleased)
+GameTests place copies in flooded far land and stir the fluid; what only a running game shows:
+
+- [ ] `/dbl place carvers_deep 1m at <x> <z>` over a deep ocean says the copy goes under water, names the airlock's door, and places it on the bed.
+- [ ] Swimming down the well beside the house, along the way under its floor and up into the pool, the trapdoor opens from below, and you climb out into a dry, lit room; the door opens onto the copy's entrance, and the copy is dry.
+- [ ] The copy's roofs and walls over open rooms are its own stone with sea lanterns; nothing leaks after a while, nor after breaking and putting back a block next to the pool.
+- [ ] Drowned or fish do not come up through the shut trapdoor.
+- [ ] Under a lava lake (or the Nether's lava sea), with fire resistance, the same way in works; after a few minutes nothing in or on the copy has caught fire (the Slanted Mine's headframe is the one to watch).
+- [ ] `/dbl place carvers_deep 3s` over the ocean is refused for its airlock; a site half on a beach is refused for the water.
+- [ ] `/dbl remove` inside it puts back the ocean, the airlock included.
+
 ## DBL-5a2: the placement api (2026-12-26, unreleased)
 GameTests drive the api on a test server; what only a running network shows:
 

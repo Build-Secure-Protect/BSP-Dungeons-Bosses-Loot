@@ -35,6 +35,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -75,6 +77,10 @@ import java.util.concurrent.atomic.AtomicInteger;
  * <p>While a placement writes, it pauses whenever a player stands in its box or ring, and tells the staff member who
  * started it once per pause (D541). A removal is refused when its land is loaded with a player standing inside (D539).
  *
+ * <p><b>Under water or lava</b> (DBL-5a3, D547 to D551): the job holds, saves and puts back its airlock's land with
+ * the copy's (its ring widens once it has read the site), seals the land's fluids beside the copy with the copy's own
+ * stone (D548), and writes the {@link Airlock} in one step after the copy, before it registers it.
+ *
  * <p>One job runs at a time, a step a tick; others wait in order. Server thread only.
  */
 @Mod.EventBusSubscriber(modid = BspDungeonsBossesLoot.MODID)
@@ -90,7 +96,7 @@ public final class Placements extends SavedData {
     /** Numbers for the GameTests' own queues, far from any real placement's. */
     private static final AtomicInteger DETACHED = new AtomicInteger(1_000_000);
 
-    public enum Phase {WAIT, SAVE, WRITE, REGISTER, FORGET, RESTORE}
+    public enum Phase {WAIT, SAVE, WRITE, AIRLOCK, REGISTER, FORGET, RESTORE}
 
     /** A job in the queue: a placement, or a removal of placement {@code land}. */
     public static final class Job {
@@ -100,7 +106,9 @@ public final class Placements extends SavedData {
         public final ResourceLocation form;
         public final long seed;
         public final int x, z, surface;
-        public final BoundingBox box, ring;
+        public final BoundingBox box;
+        /** The box with its ring, and round a copy under water or lava its airlock too (widened once the job reads its site). */
+        public BoundingBox ring;
         /** The placement whose land this job saves (its own number) or puts back. */
         public final int land;
         /** A removal's copy (-1 when it never registered); a placement's is -1. */
@@ -110,6 +118,12 @@ public final class Placements extends SavedData {
         public final UUID byId;
         Phase phase;
         int next;
+        /** Under water or lava (D551): the fluid, the airlock's spot and its well's top, set once the job's site is read. */
+        @Nullable
+        Fluid under;
+        @Nullable
+        Airlock.Spot airlock;
+        int wellTop = Airlock.NO_WELL;
 
         Job(int number, boolean removal, ResourceKey<Level> dimension, ResourceLocation form, long seed, int x, int z, int surface, BoundingBox box,
             BoundingBox ring, int land, int copyId, String by, @Nullable UUID byId, Phase phase, int next) {
@@ -137,6 +151,17 @@ public final class Placements extends SavedData {
 
         public int next() {
             return next;
+        }
+
+        /** The fluid a placement writes its copy under, or null (on dry land, or before its site is read). */
+        @Nullable
+        public Fluid under() {
+            return under;
+        }
+
+        @Nullable
+        public Airlock.Spot airlock() {
+            return airlock;
         }
     }
 
@@ -370,7 +395,7 @@ public final class Placements extends SavedData {
             stepOf(server, level, job);
         } catch (RuntimeException e) {
             BspDungeonsBossesLoot.LOGGER.error("BSP-Dungeons-Bosses-Loot: placement job {} failed at {} {}", job.number, job.phase, job.next, e);
-            if (!job.removal && (job.phase == Phase.WRITE || job.phase == Phase.REGISTER)) {
+            if (!job.removal && (job.phase == Phase.WRITE || job.phase == Phase.AIRLOCK || job.phase == Phase.REGISTER)) {
                 // part of the copy is written: its land stays saved, so standing in it /dbl remove still puts the land back
                 placed.add(new Placed(job.land, job.dimension, -1, "", job.form, job.seed, CopyRolls.roll(file(level, job), job.seed).turn(), job.x, job.z, job.surface,
                         job.box, job.ring, job.by, System.currentTimeMillis()));
@@ -409,12 +434,23 @@ public final class Placements extends SavedData {
                     return;
                 }
                 Site site = Site.at(level, job.form, job.seed, job.x, job.z, job.surface, players.apply(level), busyBesides(job));
+                if (site.ring != null && !site.ring.equals(job.ring)) {
+                    // under water or lava the airlock's land is held too (D549): hold the wider land and wait for it
+                    release(server, job);
+                    job.ring = site.ring;
+                    hold(level, job);
+                    setDirty();
+                    return;
+                }
                 if (site.refused()) {
                     Component why = Component.empty();
                     for (Site.Note n : site.notes) if (n.kind().refuses) why = n.text();
                     refuse(server, job, Site.msg("refused_now", job.number, why));
                     return;
                 }
+                job.under = site.under;
+                job.airlock = site.airlock;
+                job.wellTop = site.wellTop;
                 job.phase = Phase.SAVE;
                 job.next = 0;
             }
@@ -448,9 +484,22 @@ public final class Placements extends SavedData {
                 if (part.minY() == job.ring.minY()) clearPlants(level, land(server, job.land).clears(chunk.toLong()));
                 // the copy's own writer, given this part as its chunk box: it writes the copy's cells in it and seals the land's
                 // fluids in it beside the copy's open cells (the ring's cells too), as worldgen writes a chunk
-                piece(level, job).postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), RandomSource.create(chunk.toLong()), part, chunk,
+                CopyPiece piece = piece(level, job);
+                if (job.under != null) piece.underFluid(Airlock.stone(file(level, job), piece.rolls()));
+                piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), RandomSource.create(chunk.toLong()), part, chunk,
                         job.box.getCenter());
-                if (++job.next >= parts.size()) job.phase = Phase.REGISTER;
+                if (++job.next >= parts.size()) job.phase = job.under != null ? Phase.AIRLOCK : Phase.REGISTER;
+            }
+            case AIRLOCK -> {
+                // D547: written after the copy (over the cells its seal closed), in one step, as quietly as the copy
+                if (job.under == null || job.airlock == null || job.wellTop == Airlock.NO_WELL) throw new IllegalStateException("no airlock to write");
+                DungeonFile f = file(level, job);
+                CopyPiece piece = piece(level, job);
+                java.util.Map<BlockPos, BlockState> cells = Airlock.cells(job.airlock, job.wellTop, job.under, Airlock.stone(f, piece.rolls()), Airlock.copyOf(piece, f));
+                quietly(level, () -> {
+                    for (java.util.Map.Entry<BlockPos, BlockState> e : cells.entrySet()) set(level, e.getKey(), e.getValue(), null);
+                });
+                job.phase = Phase.REGISTER;
             }
             case REGISTER -> {
                 CopyPiece piece = piece(level, job);
@@ -534,7 +583,7 @@ public final class Placements extends SavedData {
     }
 
     /** Whether the job clears {@code state}: a tree or plant (D534) that holds no water or lava. */
-    static boolean clears(BlockState state) {
+    public static boolean clears(BlockState state) {
         return state.is(CLEARS) && state.getFluidState().isEmpty();
     }
 
@@ -679,6 +728,11 @@ public final class Placements extends SavedData {
             if (j.byId != null) t.putUUID("byId", j.byId);
             t.putString("phase", j.phase.name());
             t.putInt("step", j.next);
+            if (j.under != null && j.airlock != null) {
+                t.putString("under", j.under.isSame(Fluids.LAVA) ? "lava" : "water");
+                t.putIntArray("airlock", j.airlock.save());
+                t.putInt("well", j.wellTop);
+            }
             jobs.add(t);
         }
         tag.put("jobs", jobs);
@@ -731,8 +785,14 @@ public final class Placements extends SavedData {
             } catch (IllegalArgumentException e) {
                 continue;
             }
-            p.queue.add(new Job(t.getInt("n"), t.getBoolean("removal"), dimension(t.getString("dim")), form, t.getLong("seed"), xz[0], xz[2], xz[1], b, r,
-                    t.getInt("land"), t.getInt("copy"), t.getString("by"), t.hasUUID("byId") ? t.getUUID("byId") : null, phase, t.getInt("step")));
+            Job job = new Job(t.getInt("n"), t.getBoolean("removal"), dimension(t.getString("dim")), form, t.getLong("seed"), xz[0], xz[2], xz[1], b, r,
+                    t.getInt("land"), t.getInt("copy"), t.getString("by"), t.hasUUID("byId") ? t.getUUID("byId") : null, phase, t.getInt("step"));
+            if (t.contains("under", Tag.TAG_STRING)) {
+                job.under = "lava".equals(t.getString("under")) ? Fluids.LAVA : Fluids.WATER;
+                job.airlock = Airlock.Spot.load(t.getIntArray("airlock"));
+                job.wellTop = t.getInt("well");
+            }
+            p.queue.add(job);
         }
         ListTag list = tag.getList("placed", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {

@@ -38,7 +38,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.border.WorldBorder;
@@ -147,7 +146,7 @@ public class PlacementGameTests {
         return true;
     }
 
-    /** No water or lava on top of any column round the middle (a far test's land may hold a pond): each such top block becomes stone. */
+    /** No water or lava on top of any column round the middle (a far test's land may hold a pond, or kelp): each such top block becomes stone. */
     static void dry(ServerLevel level, BlockPos mid, int half) {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int x = mid.getX() - half; x <= mid.getX() + half; x++) {
@@ -155,7 +154,7 @@ public class PlacementGameTests {
                 for (int k = 0; k < 8; k++) {
                     int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
                     p.set(x, top - 1, z);
-                    if (!(level.getBlockState(p).getBlock() instanceof LiquidBlock)) break;
+                    if (level.getBlockState(p).getFluidState().isEmpty()) break;
                     level.setBlock(p, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                 }
             }

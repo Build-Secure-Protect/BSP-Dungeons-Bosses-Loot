@@ -21,6 +21,8 @@ import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SpawnerBlock;
@@ -67,6 +69,13 @@ public final class CopyPiece extends StructurePiece {
     private BlockPos corner;
     private final long seed;
     private final CopyRolls rolls;
+    /**
+     * A copy placed under water or lava by command (D548): its sealed cells are this stone, with a sea lantern in a roof
+     * over open cells now and then. Never saved: only the placing job sets it, on the piece it writes with; worldgen and
+     * BSP-Region Guard never do.
+     */
+    @Nullable
+    private BlockState underSeal;
 
     public CopyPiece(DungeonFile file, BlockPos corner, long seed, CopyRolls rolls) {
         super(DungeonStructures.COPY_PIECE.get(), 0, box(file, corner, rolls.turn()));
@@ -112,6 +121,22 @@ public final class CopyPiece extends StructurePiece {
     public void move(int x, int y, int z) {
         super.move(x, y, z);
         corner = corner.offset(x, y, z);
+    }
+
+    /** Seals the land's fluids beside this piece with {@code stone} (D548), lighting its roofs: a copy placed under water or lava. */
+    public CopyPiece underFluid(BlockState stone) {
+        this.underSeal = stone;
+        return this;
+    }
+
+    /**
+     * Whether a sealed cell at {@code at} over a copy placed under water or lava is a sea lantern: a cell of a roof (an open
+     * cell of the copy right below it) on a fixed lattice, one in five, so every row or column of a roof meets one.
+     */
+    static boolean roofLantern(BlockPos at, Long2IntMap written, DungeonFile f) {
+        if (Math.floorMod(at.getX() + 2 * at.getZ(), 5) != 0) return false;
+        long below = BlockPos.asLong(at.getX(), at.getY() - 1, at.getZ());
+        return written.containsKey(below) && f.open[written.get(below)];
     }
 
     public ResourceLocation fileId() {
@@ -205,7 +230,10 @@ public final class CopyPiece extends StructurePiece {
      */
     int sealLandFluids(WorldGenLevel level, DungeonFile f, BoundingBox chunkBox) {
         Long2IntOpenHashMap written = new Long2IntOpenHashMap();
-        BoundingBox around = new BoundingBox(chunkBox.minX() - 1, chunkBox.minY() - 1, chunkBox.minZ() - 1, chunkBox.maxX() + 1, chunkBox.maxY() + 1, chunkBox.maxZ() + 1);
+        // under a fluid the copy's cells are read three further out: lava's fire reaches two up and two across (D554)
+        int margin = underSeal != null ? 3 : 1;
+        BoundingBox around = new BoundingBox(chunkBox.minX() - margin, chunkBox.minY() - margin, chunkBox.minZ() - margin, chunkBox.maxX() + margin,
+                chunkBox.maxY() + margin, chunkBox.maxZ() + margin);
         forEachCell(f, around, (pos, state) -> written.put(pos.asLong(), state.intValue()));
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(), n = new BlockPos.MutableBlockPos();
         int sealed = 0;
@@ -217,11 +245,64 @@ public final class CopyPiece extends StructurePiece {
                 if (!chunkBox.isInside(n) || written.containsKey(n.asLong())) continue;
                 BlockState land = level.getBlockState(n);
                 if (land.getFluidState().isEmpty()) continue;
-                level.setBlock(n, land.hasProperty(BlockStateProperties.WATERLOGGED) ? land.setValue(BlockStateProperties.WATERLOGGED, false) : sealWith(level, chunkBox, n), FLAGS);
+                BlockState with;
+                if (land.hasProperty(BlockStateProperties.WATERLOGGED)) with = land.setValue(BlockStateProperties.WATERLOGGED, false);
+                else if (underSeal != null) with = roofLantern(n, written, f) ? Blocks.SEA_LANTERN.defaultBlockState() : underSeal;
+                else with = sealWith(level, chunkBox, n);
+                level.setBlock(n, with, FLAGS);
                 sealed++;
             }
         }
+        if (underSeal != null) sealed += sealLavaFire(level, f, chunkBox, written);
         return sealed;
+    }
+
+    /**
+     * Under a fluid (D554): every lava cell of the land inside {@code chunkBox} from which lava's own fire could reach the
+     * copy becomes the copy's stone too. Lava sets fire, on a random tick, in an air cell one or two cells up and up to
+     * one or two across from it that has something burnable beside it, or on top of a burnable block beside it; so a lava
+     * cell is sealed when a cell one up and one across, or two up and two across, is an air cell of the copy, or a cell
+     * of the land beside a copy block that burns. Read from the copy's page (and this chunk box's lava) only.
+     *
+     * @return how many cells were sealed
+     */
+    private int sealLavaFire(WorldGenLevel level, DungeonFile f, BoundingBox chunkBox, Long2IntMap written) {
+        boolean[] air = new boolean[f.states.length], burns = new boolean[f.states.length];
+        for (int i = 0; i < f.states.length; i++) {
+            BlockState s = f.state(rolls.palette(), i, rolls.turn());
+            air[i] = s.isAir();
+            burns[i] = s.getFlammability(EmptyBlockGetter.INSTANCE, BlockPos.ZERO, Direction.UP) > 0;
+        }
+        BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
+        int sealed = 0;
+        for (BlockPos n : BlockPos.betweenClosed(chunkBox.minX(), chunkBox.minY(), chunkBox.minZ(), chunkBox.maxX(), chunkBox.maxY(), chunkBox.maxZ())) {
+            if (written.containsKey(n.asLong()) || !level.getFluidState(n).is(FluidTags.LAVA)) continue;
+            if (!fireReaches(n, written, air, burns, q)) continue;
+            level.setBlock(n, roofLantern(n, written, f) ? Blocks.SEA_LANTERN.defaultBlockState() : underSeal, FLAGS);
+            sealed++;
+        }
+        return sealed;
+    }
+
+    /** Whether lava at {@code n} could set fire where it reaches the copy (see {@link #sealLavaFire}). */
+    static boolean fireReaches(BlockPos n, Long2IntMap written, boolean[] air, boolean[] burns, BlockPos.MutableBlockPos q) {
+        for (int dy = 1; dy <= 2; dy++) {
+            for (int dx = -dy; dx <= dy; dx++) {
+                for (int dz = -dy; dz <= dy; dz++) {
+                    q.set(n.getX() + dx, n.getY() + dy, n.getZ() + dz);
+                    long at = q.asLong();
+                    if (written.containsKey(at)) {
+                        if (air[written.get(at)]) return true;
+                        continue;
+                    }
+                    for (Direction d : Direction.values()) {
+                        long by = BlockPos.offset(at, d);
+                        if (written.containsKey(by) && burns[written.get(by)]) return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     /**

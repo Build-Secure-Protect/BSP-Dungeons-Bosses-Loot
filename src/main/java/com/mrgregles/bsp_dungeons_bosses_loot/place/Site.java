@@ -18,7 +18,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -44,20 +47,29 @@ import java.util.Set;
  *
  * <p><b>Refused</b> (nothing is placed): land not loaded (nothing is loaded to read it), a box that does not fit the world's
  * height, a ring outside the world border, overlapping another copy (registered, being placed, or a structure start
- * of new land that reaches into the land), water or lava over the footprint (until DBL-5a3), a player inside the ring.
+ * of new land that reaches into the land), water or lava over part of the footprint, or both of them over it, a player
+ * inside the ring; a copy under water or lava whose airlock fits nowhere at its entrance, or whose well meets no fluid.
  * <b>Warned</b> only (D11, staff decide): Shatter Totems within the steal radius plus 32 of the box, Region Guard's regions
  * and claims the ring overlaps, a no-totem server, and a footprint corner whose ground lies more than
  * {@link DungeonStructure#MOST_SLOPE} blocks above or below the middle's.
+ *
+ * <p><b>Under water or lava</b> (DBL-5a3, D547 to D551): when one fluid lies on every column of the footprint, the copy
+ * stands on the bed under it (the ocean-floor surface at the middle), the land's fluids beside it sealed with its own stone
+ * (D548), and an {@link Airlock} stands at its entrance (D549); the report says so, and under lava warns that reaching
+ * it needs fire resistance (D550). The ring then reaches {@link #UNDER_MARGIN} blocks round the box, and round the
+ * airlock too: that land is held, saved and put back with the copy's.
  *
  * <p>Only loaded land is read: every chunk is asked first, and none is loaded for it.
  */
 public final class Site {
     /** How far past the steal radius a totem is still warned about (D533). */
     public static final int TOTEM_MARGIN = 32;
+    /** How far round a copy under water or lava its land reaches (D554): as far as lava's fire reaches toward it. */
+    public static final int UNDER_MARGIN = 3;
 
     public enum Kind {
-        NOT_LOADED(true), HEIGHT(true), BORDER(true), OVERLAP(true), FLUID(true), PLAYER(true),
-        TOTEM(false), NO_TOTEM_SERVER(false), REGION(false), REGION_UNKNOWN(false), SLOPE(false);
+        NOT_LOADED(true), HEIGHT(true), BORDER(true), OVERLAP(true), FLUID(true), PLAYER(true), AIRLOCK(true),
+        TOTEM(false), NO_TOTEM_SERVER(false), REGION(false), REGION_UNKNOWN(false), SLOPE(false), UNDER(false), LAVA(false);
 
         public final boolean refuses;
 
@@ -82,9 +94,22 @@ public final class Site {
     @Nullable
     public final BoundingBox box, ring;
     public final List<Note> notes;
+    /** The fluid the copy stands under (water or lava), or null on dry land. */
+    @Nullable
+    public final Fluid under;
+    /** Under a fluid, where the airlock stands, or null when it fits nowhere. */
+    @Nullable
+    public final Airlock.Spot airlock;
+    /** The airlock's well top ({@link Airlock#wellTop}), {@link Airlock#NO_WELL} when it has none. */
+    public final int wellTop;
 
     private Site(ResourceLocation form, DungeonFile file, long seed, CopyRolls rolls, int x, int z, int surface, @Nullable BlockPos corner,
                  @Nullable BoundingBox box, @Nullable BoundingBox ring, List<Note> notes) {
+        this(form, file, seed, rolls, x, z, surface, corner, box, ring, notes, null, null, Airlock.NO_WELL);
+    }
+
+    private Site(ResourceLocation form, DungeonFile file, long seed, CopyRolls rolls, int x, int z, int surface, @Nullable BlockPos corner,
+                 @Nullable BoundingBox box, @Nullable BoundingBox ring, List<Note> notes, @Nullable Fluid under, @Nullable Airlock.Spot airlock, int wellTop) {
         this.form = form;
         this.file = file;
         this.seed = seed;
@@ -96,6 +121,9 @@ public final class Site {
         this.box = box;
         this.ring = ring;
         this.notes = List.copyOf(notes);
+        this.under = under;
+        this.airlock = airlock;
+        this.wellTop = wellTop;
     }
 
     /** Whether anything in the report refuses the site. */
@@ -131,6 +159,12 @@ public final class Site {
         return DungeonStructure.footprintCorner(file, Turn.of(file, rolls.turn()), x, surface - file.originY, z);
     }
 
+    /** The smallest box holding {@code a} and {@code b}, cut to the world's height. */
+    static BoundingBox span(ServerLevel level, BoundingBox a, BoundingBox b) {
+        return new BoundingBox(Math.min(a.minX(), b.minX()), Math.max(Math.min(a.minY(), b.minY()), level.getMinBuildHeight()), Math.min(a.minZ(), b.minZ()),
+                Math.max(a.maxX(), b.maxX()), Math.min(Math.max(a.maxY(), b.maxY()), level.getMaxBuildHeight() - 1), Math.max(a.maxZ(), b.maxZ()));
+    }
+
     /** The box with a one-block ring round it, cut to the world's height. */
     public static BoundingBox ring(ServerLevel level, BoundingBox box) {
         return new BoundingBox(box.minX() - 1, Math.max(box.minY() - 1, level.getMinBuildHeight()), box.minZ() - 1,
@@ -154,7 +188,8 @@ public final class Site {
 
     /**
      * The site of {@code form} rolled from {@code seed} with its middle at ({@code x}, {@code z}), on the real surface there
-     * (D534). {@code players} are those who may not stand inside; {@code busy} the rings of copies being placed now.
+     * (D534), or on the bed when water or lava lies on the middle (D551). {@code players} are those who may not stand
+     * inside; {@code busy} the rings of copies being placed now.
      */
     public static Site survey(ServerLevel level, ResourceLocation form, long seed, int x, int z, Collection<? extends Player> players, Collection<BoundingBox> busy) {
         DungeonFile file = fileOf(level, form);
@@ -164,6 +199,7 @@ public final class Site {
             return new Site(form, file, seed, rolls, x, z, 0, null, null, null, List.of(new Note(Kind.NOT_LOADED, msg("not_loaded", x, z))));
         }
         int surface = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        if (!level.getFluidState(new BlockPos(x, surface - 1, z)).isEmpty()) surface = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
         return at(level, form, file, seed, rolls, x, z, surface, players, busy);
     }
 
@@ -184,19 +220,58 @@ public final class Site {
             notes.add(new Note(Kind.NOT_LOADED, msg("not_loaded", x, z)));
             return new Site(form, file, seed, rolls, x, z, surface, corner, box, ring, notes);
         }
+        // D551: one fluid on every column of the footprint puts the copy under it; on some columns, or both fluids, refuses
+        int[] fluid = fluidColumns(level, box);
+        int columns = box.getXSpan() * box.getZSpan();
+        Fluid under = null;
+        Airlock.Spot lock = null;
+        int wellTop = Airlock.NO_WELL;
+        if (fluid[0] == columns) under = Fluids.WATER;
+        else if (fluid[1] == columns) under = Fluids.LAVA;
+        else if (fluid[0] > 0 && fluid[1] > 0 && fluid[0] + fluid[1] == columns) notes.add(new Note(Kind.FLUID, msg("fluid_mixed")));
+        else if (fluid[0] + fluid[1] > 0) notes.add(new Note(Kind.FLUID, msg("fluid", fluid[0] + fluid[1], columns)));
+        if (under != null) {
+            // D554: lava's fire reaches the copy from up to three blocks out, so under a fluid the land held, sealed and
+            // put back reaches that far round the box
+            ring = span(level, ring, new BoundingBox(box.minX() - UNDER_MARGIN, box.minY() - UNDER_MARGIN, box.minZ() - UNDER_MARGIN,
+                    box.maxX() + UNDER_MARGIN, box.maxY() + UNDER_MARGIN, box.maxZ() + UNDER_MARGIN));
+            if (!loaded(level, ring)) {
+                notes.add(new Note(Kind.NOT_LOADED, msg("not_loaded", x, z)));
+                return new Site(form, file, seed, rolls, x, z, surface, corner, box, ring, notes, under, null, Airlock.NO_WELL);
+            }
+            Airlock.Copy copy = Airlock.copyOf(new CopyPiece(file, corner, seed, rolls), file);
+            lock = Airlock.find(copy, under.isSame(Fluids.LAVA));
+            if (lock == null) {
+                notes.add(new Note(Kind.AIRLOCK, msg("airlock_none")));
+            } else {
+                // the airlock's land is held, saved and put back with the copy's (D548, D549)
+                BoundingBox reach = Airlock.reach(lock);
+                ring = span(level, ring, new BoundingBox(reach.minX() - 1, reach.minY() - 1, reach.minZ() - 1, reach.maxX() + 1, reach.maxY() + 1, reach.maxZ() + 1));
+                if (!loaded(level, ring)) {
+                    notes.add(new Note(Kind.NOT_LOADED, msg("not_loaded", lock.door().getX(), lock.door().getZ())));
+                    return new Site(form, file, seed, rolls, x, z, surface, corner, box, ring, notes, under, lock, wellTop);
+                }
+                if (reach.minY() < level.getMinBuildHeight() || reach.maxY() >= level.getMaxBuildHeight()) {
+                    notes.add(new Note(Kind.HEIGHT, msg("height", reach.minY(), reach.maxY(), level.getMinBuildHeight(), level.getMaxBuildHeight() - 1)));
+                } else {
+                    wellTop = Airlock.wellTop(level, lock, under, copy);
+                    if (wellTop == Airlock.NO_WELL) notes.add(new Note(Kind.AIRLOCK, msg("airlock_well", fluidName(under), Airlock.WELL_MOST)));
+                }
+                notes.add(new Note(Kind.UNDER, msg("under", fluidName(under), lock.door().getX(), lock.door().getY(), lock.door().getZ())));
+                if (under == Fluids.LAVA) notes.add(new Note(Kind.LAVA, msg("under_lava")));
+            }
+        }
         if (box.minY() < level.getMinBuildHeight() || box.maxY() >= level.getMaxBuildHeight()) {
             notes.add(new Note(Kind.HEIGHT, msg("height", box.minY(), box.maxY(), level.getMinBuildHeight(), level.getMaxBuildHeight() - 1)));
         }
         if (!insideBorder(level.getWorldBorder(), ring)) notes.add(new Note(Kind.BORDER, msg("border")));
         overlaps(level, ring, busy, notes);
-        int fluid = fluidColumns(level, box);
-        if (fluid > 0) notes.add(new Note(Kind.FLUID, msg("fluid", fluid)));
         AABB inside = AABB.of(ring);
         for (Player p : players) {
             if (p.getBoundingBox().intersects(inside)) notes.add(new Note(Kind.PLAYER, msg("player", p.getGameProfile().getName())));
         }
-        warnings(level, box, ring, x, z, surface, notes);
-        return new Site(form, file, seed, rolls, x, z, surface, corner, box, ring, notes);
+        warnings(level, box, ring, x, z, surface, under != null, notes);
+        return new Site(form, file, seed, rolls, x, z, surface, corner, box, ring, notes, under, lock, wellTop);
     }
 
     /** Registered copies, copies being placed, and starts of new land whose copies reach into {@code ring}. */
@@ -233,21 +308,31 @@ public final class Site {
         }
     }
 
-    /** How many of the footprint's columns have water or lava on top (any fluid block, still or flowing). */
-    static int fluidColumns(ServerLevel level, BoundingBox box) {
-        int n = 0;
+    /**
+     * How many of the footprint's columns have water on top, and how many lava (still or flowing, or a block holding it,
+     * as kelp or a waterlogged block holds water).
+     */
+    static int[] fluidColumns(ServerLevel level, BoundingBox box) {
+        int[] n = new int[2];
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int px = box.minX(); px <= box.maxX(); px++) {
             for (int pz = box.minZ(); pz <= box.maxZ(); pz++) {
                 int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, px, pz);
                 p.set(px, top - 1, pz);
-                if (level.getBlockState(p).getBlock() instanceof LiquidBlock) n++;
+                FluidState f = level.getFluidState(p);
+                if (f.is(FluidTags.WATER)) n[0]++;
+                else if (f.is(FluidTags.LAVA)) n[1]++;
             }
         }
         return n;
     }
 
-    private static void warnings(ServerLevel level, BoundingBox box, BoundingBox ring, int x, int z, int surface, List<Note> notes) {
+    /** The fluid's name in the report's words. */
+    static Component fluidName(Fluid fluid) {
+        return msg(fluid.isSame(Fluids.LAVA) ? "fluid_lava" : "fluid_water");
+    }
+
+    private static void warnings(ServerLevel level, BoundingBox box, BoundingBox ring, int x, int z, int surface, boolean under, List<Note> notes) {
         // Shatter Totems: asked well beyond the steal radius, then each measured from the box
         int half = (int) Math.ceil(Math.hypot(box.getXSpan(), box.getZSpan()) / 2 + box.getYSpan());
         BspCore.TotemNews news = BspCore.totemsNear(level, new BlockPos(x, surface, z), 256 + half);
@@ -270,7 +355,9 @@ public final class Site {
         else if (!regions.asked() && RegionGuard.present()) notes.add(new Note(Kind.REGION_UNKNOWN, msg("region_unknown")));
         int most = 0;
         int[][] corners = {{box.minX(), box.minZ()}, {box.maxX(), box.minZ()}, {box.minX(), box.maxZ()}, {box.maxX(), box.maxZ()}};
-        for (int[] c : corners) most = Math.max(most, Math.abs(level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, c[0], c[1]) - surface));
+        // under a fluid the ground is the bed's (D551)
+        Heightmap.Types ground = under ? Heightmap.Types.OCEAN_FLOOR : Heightmap.Types.MOTION_BLOCKING_NO_LEAVES;
+        for (int[] c : corners) most = Math.max(most, Math.abs(level.getHeight(ground, c[0], c[1]) - surface));
         if (most > DungeonStructure.MOST_SLOPE) notes.add(new Note(Kind.SLOPE, msg("slope", most, DungeonStructure.MOST_SLOPE)));
     }
 

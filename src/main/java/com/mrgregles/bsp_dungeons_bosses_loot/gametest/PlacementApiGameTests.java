@@ -203,11 +203,11 @@ public class PlacementApiGameTests {
      * forms, three of each size; and from any thread but the server's every action is refused and every list is empty.
      */
     @GameTest(template = EMPTY)
-    public void the_api_lists_the_dungeons_is_version_2_and_refuses_other_threads(GameTestHelper h) throws Exception {
+    public void the_api_lists_the_dungeons_is_version_3_and_refuses_other_threads(GameTestHelper h) throws Exception {
         ServerLevel level = h.getLevel();
         MinecraftServer server = level.getServer();
         int version = Class.forName("com.mrgregles.bsp_dungeons_bosses_loot.api.BspDungeons").getField("VERSION").getInt(null);
-        check(version == 2, "the api's version is " + version);
+        check(version == 3, "the api's version is " + version);
         DungeonPlacements api = BspDungeons.placements();
         check(api == BspDungeons.placements(), "the api is not one instance");
         List<DungeonPlacements.Dungeon> dungeons = api.dungeons(level);
