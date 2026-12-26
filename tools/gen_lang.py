@@ -70,6 +70,11 @@ KEYS = {
     f"message.{MOD}.place.job_remove": "removing",
     f"message.{MOD}.place.remove_refused_player": "Dungeon copy %s is not removed: %s stands inside it.",
     f"message.{MOD}.place.paused": "Placement job %s is paused: %s stands where the copy is being written. It goes on once no one is inside.",
+    f"message.{MOD}.place.thread": "The placement api answers on the server thread only.",
+    f"message.{MOD}.place.no_report": "No site report %s waits to be started (it was started already, refused, or made before a restart).",
+    f"message.{MOD}.place.no_job": "No job %s waits in the queue.",
+    f"message.{MOD}.place.cancel_started": "Job %s has started: it runs to its end (a finished copy can be removed).",
+    f"message.{MOD}.place.cancelled": "Job %s is cancelled.",
     # trap blocks (trap/TrapBlocks); the items take the blocks' names
     f"block.{MOD}.crumbling_tiles": "Crumbling Tiles",
     f"block.{MOD}.crumbling_tiles_rubble": "Crumbling Tiles Rubble",

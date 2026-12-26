@@ -142,7 +142,7 @@ public final class Placements extends SavedData {
 
     /** A copy this placed, kept until it is removed: what removal needs, and its turn for {@code /dbl_dev seal}. */
     public record Placed(int number, ResourceKey<Level> dimension, int copyId, String key, ResourceLocation form, long seed, int turn,
-                         int x, int z, int surface, BoundingBox box, BoundingBox ring, String by) {
+                         int x, int z, int surface, BoundingBox box, BoundingBox ring, String by, long at) {
     }
 
     private final ArrayDeque<Job> queue = new ArrayDeque<>();
@@ -151,7 +151,7 @@ public final class Placements extends SavedData {
     /** The jobs whose tickets this run has added (tickets are not saved: a restart adds them again). */
     private final Set<Integer> held = new HashSet<>();
     /** The jobs paused for a player inside since they last wrote (D541): the starter is told once per pause. */
-    private final Set<Integer> paused = new HashSet<>();
+    private final java.util.Map<Integer, String> paused = new java.util.HashMap<>();
     /** Who may stand in a job's land: the level's players (GameTests stand in their own). */
     private java.util.function.Function<ServerLevel, Collection<? extends Player>> players = ServerLevel::players;
 
@@ -222,25 +222,55 @@ public final class Placements extends SavedData {
         Job job = new Job(n, false, level.dimension(), form, seed, x, z, surface, box, Site.ring(level, box), n, -1, by, byId, Phase.WAIT, 0);
         queue.add(job);
         setDirty();
+        post(new com.mrgregles.bsp_dungeons_bosses_loot.api.event.DungeonPlacementEvent.Queued(job.dimension, job.number, job.removal, job.form.getPath(), job.by));
         return job;
     }
 
-    /** Drops job {@code number} while it still waits for its land (nothing saved or written yet). Returns whether it did. */
+    /** Drops job {@code number} while it still waits (nothing saved or written yet, D543). Returns whether it did. */
     public boolean cancel(MinecraftServer server, int number) {
+        return cancel(server, number, "server");
+    }
+
+    /** As {@link #cancel(MinecraftServer, int)}, naming who cancelled it in the log and the event. */
+    public boolean cancel(MinecraftServer server, int number, String by) {
         for (Job j : queue) {
             if (j.number != number) continue;
             if (j.phase != Phase.WAIT) return false;
             release(server, j);
             queue.remove(j);
             setDirty();
+            BspDungeonsBossesLoot.LOGGER.info("BSP-Dungeons-Bosses-Loot: placement job {} cancelled by {}", j.number, by);
+            post(new com.mrgregles.bsp_dungeons_bosses_loot.api.event.DungeonPlacementEvent.Cancelled(j.dimension, j.number, j.removal, j.form.getPath(), j.by, by));
             return true;
         }
         return false;
     }
 
+    /** The job numbered {@code number}, or null. */
+    @Nullable
+    public Job job(int number) {
+        for (Job j : queue) if (j.number == number) return j;
+        return null;
+    }
+
+    /** Posts a job's news on Forge's bus (D544); a listener that throws is logged and the job goes on. */
+    static void post(com.mrgregles.bsp_dungeons_bosses_loot.api.event.DungeonPlacementEvent event) {
+        try {
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event);
+        } catch (RuntimeException e) {
+            BspDungeonsBossesLoot.LOGGER.error("BSP-Dungeons-Bosses-Loot: a listener of {} failed", event.getClass().getSimpleName(), e);
+        }
+    }
+
     /** GameTests: the players this queue sees in a level instead of the level's own. */
     public void setPlayersForTests(java.util.function.Function<ServerLevel, Collection<? extends Player>> players) {
         this.players = players;
+    }
+
+    /** The player job {@code number} waits for while they stand inside it (D541), or null. */
+    @Nullable
+    public String pausedFor(int number) {
+        return paused.get(number);
     }
 
     /** How many times job {@code number} has paused for a player since it was queued (the GameTests). */
@@ -269,6 +299,7 @@ public final class Placements extends SavedData {
         Job job = new Job(nextNumber++, true, p.dimension(), p.form(), p.seed(), p.x(), p.z(), p.surface(), p.box(), p.ring(), p.number(), p.copyId(), by, byId, Phase.WAIT, 0);
         queue.add(job);
         setDirty();
+        post(new com.mrgregles.bsp_dungeons_bosses_loot.api.event.DungeonPlacementEvent.Queued(job.dimension, job.number, job.removal, job.form.getPath(), job.by));
         return job;
     }
 
@@ -332,7 +363,7 @@ public final class Placements extends SavedData {
         if (job == null) return;
         ServerLevel level = server.getLevel(job.dimension);
         if (level == null) {
-            finish(server, job, Site.msg("no_level", job.dimension.location().toString()));
+            refuse(server, job, Site.msg("no_level", job.dimension.location().toString()));
             return;
         }
         try {
@@ -342,9 +373,9 @@ public final class Placements extends SavedData {
             if (!job.removal && (job.phase == Phase.WRITE || job.phase == Phase.REGISTER)) {
                 // part of the copy is written: its land stays saved, so standing in it /dbl remove still puts the land back
                 placed.add(new Placed(job.land, job.dimension, -1, "", job.form, job.seed, CopyRolls.roll(file(level, job), job.seed).turn(), job.x, job.z, job.surface,
-                        job.box, job.ring, job.by));
+                        job.box, job.ring, job.by, System.currentTimeMillis()));
             }
-            finish(server, job, Site.msg(job.removal ? "remove_failed" : "place_failed", job.number));
+            refuse(server, job, Site.msg(job.removal ? "remove_failed" : "place_failed", job.number));
         }
         setDirty();
     }
@@ -371,7 +402,7 @@ public final class Placements extends SavedData {
                     // D539: never with a player inside; the copy and its land stay as they are
                     String inside = playerInside(players.apply(level), job.ring);
                     if (inside != null) {
-                        finish(server, job, Site.msg("remove_refused_player", job.copyId, inside));
+                        refuse(server, job, Site.msg("remove_refused_player", job.copyId, inside));
                         return;
                     }
                     job.phase = Phase.FORGET;
@@ -381,7 +412,7 @@ public final class Placements extends SavedData {
                 if (site.refused()) {
                     Component why = Component.empty();
                     for (Site.Note n : site.notes) if (n.kind().refuses) why = n.text();
-                    finish(server, job, Site.msg("refused_now", job.number, why));
+                    refuse(server, job, Site.msg("refused_now", job.number, why));
                     return;
                 }
                 job.phase = Phase.SAVE;
@@ -396,15 +427,17 @@ public final class Placements extends SavedData {
                 if (++job.next >= parts.size()) {
                     job.phase = Phase.WRITE;
                     job.next = 0;
+                    post(new com.mrgregles.bsp_dungeons_bosses_loot.api.event.DungeonPlacementEvent.Writing(job.dimension, job.number, job.form.getPath(), job.by));
                 }
             }
             case WRITE -> {
                 // D541: no writing while a player stands in the box or its ring; the starter is told once per pause
                 String inside = playerInside(players.apply(level), job.ring);
                 if (inside != null) {
-                    if (paused.add(job.number)) {
+                    if (paused.put(job.number, inside) == null) {
                         pauseCount.merge(job.number, 1, Integer::sum);
                         tell(server, job, Site.msg("paused", job.number, inside));
+                        post(new com.mrgregles.bsp_dungeons_bosses_loot.api.event.DungeonPlacementEvent.Paused(job.dimension, job.number, job.form.getPath(), job.by, inside));
                     }
                     return;
                 }
@@ -426,8 +459,9 @@ public final class Placements extends SavedData {
                 String key = record.key(level.dimension());
                 DungeonCopy copy = CopyRegistrar.register(level, record, key);
                 placed.add(new Placed(job.land, job.dimension, copy == null ? -1 : copy.id(), key, job.form, job.seed, piece.rolls().turn(), job.x, job.z, job.surface,
-                        job.box, job.ring, job.by));
+                        job.box, job.ring, job.by, System.currentTimeMillis()));
                 finish(server, job, copy == null ? Site.msg("placed_unregistered", job.number) : Site.msg("placed", job.number, copy.id(), job.x, job.surface, job.z));
+                post(new com.mrgregles.bsp_dungeons_bosses_loot.api.event.DungeonPlacementEvent.Done(job.dimension, job.number, job.form.getPath(), job.by, copy == null ? -1 : copy.id(), job.x, job.surface, job.z));
             }
             case FORGET -> {
                 forget(level, job.copyId, job.box);
@@ -447,6 +481,7 @@ public final class Placements extends SavedData {
                 land.clear();
                 placed.removeIf(p -> p.number() == job.land);
                 finish(server, job, Site.msg("removed", job.copyId));
+                post(new com.mrgregles.bsp_dungeons_bosses_loot.api.event.DungeonPlacementEvent.Removed(job.dimension, job.number, job.form.getPath(), job.by, job.copyId));
             }
         }
     }
@@ -481,6 +516,12 @@ public final class Placements extends SavedData {
         paused.remove(job.number);
         setDirty();
         tell(server, job, message);
+    }
+
+    /** Ends a job that did not do its work (refused when checked, or failed), with its news (D544). */
+    private void refuse(MinecraftServer server, Job job, Component message) {
+        finish(server, job, message);
+        post(new com.mrgregles.bsp_dungeons_bosses_loot.api.event.DungeonPlacementEvent.Refused(job.dimension, job.number, job.removal, job.form.getPath(), job.by, message.getString()));
     }
 
     /** Logs {@code message} and tells the staff member who started the job, if they are online. */
@@ -655,6 +696,7 @@ public final class Placements extends SavedData {
             t.put("box", new IntArrayTag(box(p.box())));
             t.put("ring", new IntArrayTag(box(p.ring())));
             t.putString("by", p.by());
+            t.putLong("at", p.at());
             list.add(t);
         }
         tag.put("placed", list);
@@ -700,7 +742,7 @@ public final class Placements extends SavedData {
             ResourceLocation form = ResourceLocation.tryParse(t.getString("form"));
             if (b == null || r == null || xz.length != 3 || form == null) continue;
             p.placed.add(new Placed(t.getInt("n"), dimension(t.getString("dim")), t.getInt("copy"), t.getString("key"), form, t.getLong("seed"), t.getInt("turn"),
-                    xz[0], xz[2], xz[1], b, r, t.getString("by")));
+                    xz[0], xz[2], xz[1], b, r, t.getString("by"), t.getLong("at")));
         }
     }
 }

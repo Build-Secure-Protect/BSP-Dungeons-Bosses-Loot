@@ -9,9 +9,14 @@ package com.mrgregles.bsp_dungeons_bosses_loot.api;
  * copies a constant into the caller's own class.
  */
 public final class BspDungeons {
-    /** The api's version: 1 is the empty package of the first build. */
-    public static final int VERSION = 1;
+    /** The api's version: 1 is the empty package of the first build; 2 adds placing dungeons ({@link #placements()}). */
+    public static final int VERSION = 2;
 
     private BspDungeons() {
+    }
+
+    /** Placing dungeon copies onto a world and removing them (version 2). */
+    public static DungeonPlacements placements() {
+        return com.mrgregles.bsp_dungeons_bosses_loot.place.PlacementApi.INSTANCE;
     }
 }

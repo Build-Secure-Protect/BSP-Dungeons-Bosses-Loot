@@ -774,6 +774,13 @@ DBL-4c (2026-12-24) measured these in a dev world with the game's own biomes onl
 - No "Tried to load a block entity" or "Tried to access a block entity before it was created" line in the dev log after making twelve copies (D488); the pack's log still needs looking at.
 - [ ] Walk-through (D525), in a dev client with `level-seed=20261224` in a new world: the middle Slanted Mine near 2290, 13330 and the large Open Pit near -11220, 11670. DBL-4d's slope rule no longer makes either in new land, so place each first at its start chunk's middle, which rolls the same copy: `/place structure bsp_dungeons_bosses_loot:carvers_deep_2m 2296 100 13336` and `/place structure bsp_dungeons_bosses_loot:carvers_deep_1l -11224 100 11672`. Both stand on sloping ground where some rooms are open at the side; note whether the openings look like part of the dungeon or like missing walls, and whether a room opens into a cave.
 
+## DBL-5a2: the placement api (2026-12-26, unreleased)
+GameTests drive the api on a test server; what only a running network shows:
+
+- [ ] `/dbl cancel <job>` drops a job queued behind another (or still waiting for far land), and refuses one already writing.
+- [ ] Once Server Utilities' staff panel uses the api: a report there matches `/dbl place` for the same place, PLACE starts it, the job's progress and its pause for a player show, and REMOVE takes it away.
+- [ ] A panel left open over a restart shows the job resuming and asks for a new report.
+
 ## DBL-5a1: placing a dungeon by command, and removing it (2026-12-25, unreleased)
 Use a server with the jar and the pack, as an operator. GameTests drive the job in far test land; what only a running game shows:
 

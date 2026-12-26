@@ -52,6 +52,7 @@ import java.util.UUID;
  *   <li>{@code /dbl remove [<copy>]}: for a copy {@code /dbl place} made (the one the caller stands in, or by number), what
  *   removal does and a clickable {@code [Remove]} (D536); any other copy, or one with a player inside (D539), is refused;</li>
  *   <li>{@code /dbl remove confirm}: queues the removal;</li>
+ *   <li>{@code /dbl cancel <job>}: drops a job still waiting, before it has saved or written anything (D543, D546);</li>
  *   <li>{@code /dbl placed}: the copies placed by command, and the jobs waiting.</li>
  * </ul>
  * A report for land that is not loaded loads nothing itself: it holds the land with a ticket for a minute and asks for
@@ -102,7 +103,14 @@ public final class PlaceCommands {
         LiteralArgumentBuilder<CommandSourceStack> remove = Commands.literal("remove").executes(c -> remove(c, null));
         remove.then(Commands.literal("confirm").executes(PlaceCommands::confirmRemove));
         remove.then(Commands.argument("copy", IntegerArgumentType.integer(0)).executes(c -> remove(c, IntegerArgumentType.getInteger(c, "copy"))));
-        dispatcher.register(Commands.literal("dbl").requires(s -> s.hasPermission(2)).then(place).then(remove)
+        LiteralArgumentBuilder<CommandSourceStack> cancel = Commands.literal("cancel").then(Commands.argument("job", IntegerArgumentType.integer(0))
+                .executes(c -> {
+                    var r = PlacementApi.INSTANCE.cancel(c.getSource().getServer(), IntegerArgumentType.getInteger(c, "job"), c.getSource().getTextName());
+                    if (!r.ok()) return fail(c.getSource(), Component.literal(r.message()));
+                    c.getSource().sendSuccess(() -> Component.literal(r.message()), true);
+                    return 1;
+                }));
+        dispatcher.register(Commands.literal("dbl").requires(s -> s.hasPermission(2)).then(place).then(remove).then(cancel)
                 .then(Commands.literal("placed").executes(PlaceCommands::list)));
     }
 
@@ -143,29 +151,52 @@ public final class PlaceCommands {
 
     // ---- placing -----------------------------------------------------------------------------------------------------
 
+    /** The form to place: the one named, or one rolled (D535); else why not (an unknown dungeon or form). */
+    public record Choice(@Nullable ResourceLocation form, @Nullable Component error) {
+    }
+
+    public static Choice choose(ServerLevel level, String dungeon, @Nullable String name, RandomSource random) {
+        Map<String, ResourceLocation> forms = formNames(level, dungeon);
+        if (forms.isEmpty()) return new Choice(null, Site.msg("unknown_dungeon", dungeon, String.join(", ", NaturalGeneration.DUNGEONS.keySet())));
+        if (name == null) return new Choice(rollForm(forms, random), null);
+        ResourceLocation form = forms.get(name);
+        return form == null ? new Choice(null, Site.msg("unknown_form", dungeon, name, String.join(", ", forms.keySet()))) : new Choice(form, null);
+    }
+
+    /** A site report whose land is not loaded holds the land round its middle loaded for a minute (D9: a ticket, nothing loaded here). */
+    public static void look(ServerLevel level, Site site) {
+        int half = Math.max(site.file.sizeX, site.file.sizeZ) / 2 + 2;
+        ChunkPos middle = new ChunkPos(new BlockPos(site.x, 0, site.z));
+        level.getChunkSource().addRegionTicket(LOOK, middle, (half >> 4) + 2, middle);
+    }
+
+    /** Why the copy placed as {@code p} cannot be removed now (a removal of it waits, or a player stands inside, D539), or null. */
+    @Nullable
+    public static Component removalRefusal(ServerLevel level, Placements q, Placements.Placed p) {
+        if (q.removalQueued(p.number())) return Site.msg("removal_queued", p.copyId());
+        String inside = Placements.playerInside(level.players(), p.ring());
+        return inside == null ? null : Site.msg("remove_refused_player", p.copyId(), inside);
+    }
+
+    /** Why the copy {@code copyId} of {@code level} is not one placed this way: a copy of new land or Region Guard's, or none. */
+    public static Component notPlaced(ServerLevel level, int copyId) {
+        return CopyIndex.get(level).byId(copyId) != null ? Site.msg("not_placed", copyId) : Site.msg("no_copy", copyId);
+    }
+
     private static int place(CommandContext<CommandSourceStack> c, boolean named, boolean at) {
         CommandSourceStack source = c.getSource();
         ServerLevel level = source.getLevel();
         String dungeon = StringArgumentType.getString(c, "dungeon");
-        Map<String, ResourceLocation> forms = formNames(level, dungeon);
-        if (forms.isEmpty()) return fail(source, Site.msg("unknown_dungeon", dungeon, String.join(", ", NaturalGeneration.DUNGEONS.keySet())));
-        ResourceLocation form;
-        if (named) {
-            String name = StringArgumentType.getString(c, "form");
-            form = forms.get(name);
-            if (form == null) return fail(source, Site.msg("unknown_form", dungeon, name, String.join(", ", forms.keySet())));
-        } else {
-            form = rollForm(forms, level.getRandom());
-        }
+        Choice choice = choose(level, dungeon, named ? StringArgumentType.getString(c, "form") : null, level.getRandom());
+        if (choice.form() == null) return fail(source, choice.error());
+        ResourceLocation form = choice.form();
         BlockPos here = BlockPos.containing(source.getPosition());
         int x = at ? IntegerArgumentType.getInteger(c, "x") : here.getX();
         int z = at ? IntegerArgumentType.getInteger(c, "z") : here.getZ();
         long seed = level.getRandom().nextLong();
         Site site = Site.survey(level, form, seed, x, z, level.players(), Placements.get(level.getServer()).busy());
         if (site.has(Site.Kind.NOT_LOADED)) {
-            int half = Math.max(site.file.sizeX, site.file.sizeZ) / 2 + 2;
-            ChunkPos middle = new ChunkPos(new BlockPos(x, 0, z));
-            level.getChunkSource().addRegionTicket(LOOK, middle, (half >> 4) + 2, middle);
+            look(level, site);
             return fail(source, Site.msg("look", x, z));
         }
         for (Component line : report(site, dungeon)) source.sendSuccess(() -> line, false);
@@ -229,11 +260,10 @@ public final class PlaceCommands {
             }
         } else {
             p = q.placedCopy(level, copyId);
-            if (p == null) return fail(source, index.byId(copyId) != null ? Site.msg("not_placed", copyId) : Site.msg("no_copy", copyId));
+            if (p == null) return fail(source, notPlaced(level, copyId));
         }
-        if (q.removalQueued(p.number())) return fail(source, Site.msg("removal_queued", p.copyId()));
-        String inside = Placements.playerInside(level.players(), p.ring());
-        if (inside != null) return fail(source, Site.msg("remove_refused_player", p.copyId(), inside));
+        Component refusal = removalRefusal(level, q, p);
+        if (refusal != null) return fail(source, refusal);
         PENDING.put(who(source), new Pending(null, p, level.dimension(), level.getGameTime()));
         source.sendSuccess(() -> Site.msg("remove_report", p.copyId(), p.form().getPath(), p.x(), p.surface(), p.z()), false);
         source.sendSuccess(() -> Site.msg("remove_warning").withStyle(ChatFormatting.YELLOW), false);
