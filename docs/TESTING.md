@@ -852,3 +852,18 @@ Nothing changes in play; GameTests solve each small form's three puzzles in ever
 
 DBL-4b2c (2026-12-23) adds one page check (every form's rail-yard start leads onto the yard one way only, in every palette and turn); nothing changes in play and there is nothing more to check in a client.
 
+
+## DBL-2f1: the glyph murals and the founders' stars (2026-12-26, unreleased)
+No dungeon copy rolls either puzzle yet (the First Reliquary is laid in DBL-8b). In a dev run, `/dbl_dev puzzle glyph_murals` or `/dbl_dev puzzle founders_stars` (optionally a stone) builds a room two blocks in front of you.
+
+- [ ] Glyph murals: the back wall holds four rows of five tiles (I and II above, III and IV below, each from your left): each row's first tile glows teal with a glyph, and its next one, two, three or four tiles glow pale (the numeral). The floor's nine tiles, two apart, show glyphs and are dim.
+- [ ] Step on the tile with mural I's glyph: it glows teal with a soft chime. Step on mural II's, III's and IV's glyphs in turn (off onto the stone between each time): each lights teal, and the fourth brings a chime and turns the floor and the murals gold; `/dbl_dev seal` says the seal is open. Walking over the floor afterwards changes nothing.
+- [ ] `/dbl_dev seal return`, then step on a wrong glyph partway through the order: every floor tile glows red for a second with a low note, then goes dim, and the order starts from mural I again (stepping on mural I's glyph then counts as the first step).
+- [ ] Standing still on a tile, or jumping on it, counts once; stepping off onto the stone and back on is a new step.
+- [ ] Founders' stars: four to six ceiling tiles glow pale (the stars), the others are dim. Stepping on a floor lantern lights it teal with a soft tap; stepping on it again puts it out. Lighting exactly the lanterns under the stars brings a chime and turns the stars and those lanterns gold; with one extra lantern lit it does not solve.
+- [ ] Looking up from each lit lantern, a star is directly overhead, in each of the four facings of the room.
+- [ ] `/dbl_dev seal return` in each room: new glyphs (or new stars), every floor tile dim, unsolved.
+- [ ] Leave a room far enough for its chunks to unload, `/dbl_dev seal return`, come back: the tiles show the new roll as the room loads.
+- [ ] Take a few right steps (or light a few lanterns), restart the server, come back: the lit tiles are still lit and the order goes on from where it was.
+- [ ] A survival player cannot break a tile; a creative player can, and creative and spectator players' steps count for nothing.
+- [ ] The same in single player and on a Mohist server.

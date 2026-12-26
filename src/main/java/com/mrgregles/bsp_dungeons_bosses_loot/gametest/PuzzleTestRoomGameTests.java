@@ -500,7 +500,7 @@ public class PuzzleTestRoomGameTests {
         check(run(level, caller(level, high, Direction.SOUTH, heard), "dbl_dev puzzle libation_basins") == 0 && index.all().size() == copies
                 && level.getBlockState(high.relative(Direction.SOUTH, 4).below()).isAir(), "a room was built past the top of the world: " + heard.last());
         // an unknown id or stone: nothing
-        check(run(level, c, "dbl_dev puzzle glyph_murals") == 0 && run(level, c, "dbl_dev puzzle counterweights granite") == 0 && index.all().size() == copies,
+        check(run(level, c, "dbl_dev puzzle no_such_puzzle") == 0 && run(level, c, "dbl_dev puzzle counterweights granite") == 0 && index.all().size() == copies,
                 "an unknown puzzle or stone built something");
         // a room, its copy forgotten but its record kept, then another whose box reaches over the first's back wall (no block
         // entity there): refused by the room alone, nothing built
@@ -574,7 +574,8 @@ public class PuzzleTestRoomGameTests {
         check(puzzle != null && dev.getRoot().getChild("dbl_dev").getChild("seal") != null, "a dev run has no /dbl_dev seal or puzzle");
         check(puzzle.getChild("clear") != null, "no /dbl_dev puzzle clear");
         for (String id : List.of(LightOfTheShard.ID, PouringChannels.ID, Counterweights.ID, LibationBasins.ID, com.mrgregles.bsp_dungeons_bosses_loot.puzzle.RailYard.ID,
-                com.mrgregles.bsp_dungeons_bosses_loot.puzzle.FittingStones.ID)) {
+                com.mrgregles.bsp_dungeons_bosses_loot.puzzle.FittingStones.ID, com.mrgregles.bsp_dungeons_bosses_loot.puzzle.GlyphMurals.ID,
+                com.mrgregles.bsp_dungeons_bosses_loot.puzzle.FoundersStars.ID)) {
             check(PuzzleRules.rule(id) != null && PuzzleTestRooms.ids().contains(id) && puzzle.getChild(id) != null, "the built rule " + id + " has no room");
             for (Stone stone : Stone.values()) check(puzzle.getChild(id).getChild(PuzzleTestRooms.name(stone)) != null, "the " + id + " room has no " + stone + " form");
         }

@@ -17,6 +17,8 @@ import com.mrgregles.bsp_dungeons_bosses_loot.copy.CopySeal;
 import com.mrgregles.bsp_dungeons_bosses_loot.copy.DungeonCopy;
 import com.mrgregles.bsp_dungeons_bosses_loot.puzzle.Counterweights;
 import com.mrgregles.bsp_dungeons_bosses_loot.puzzle.FittingStones;
+import com.mrgregles.bsp_dungeons_bosses_loot.puzzle.FoundersStars;
+import com.mrgregles.bsp_dungeons_bosses_loot.puzzle.GlyphMurals;
 import com.mrgregles.bsp_dungeons_bosses_loot.puzzle.LibationBasins;
 import com.mrgregles.bsp_dungeons_bosses_loot.puzzle.LightOfTheShard;
 import com.mrgregles.bsp_dungeons_bosses_loot.puzzle.PouringChannels;
@@ -152,6 +154,20 @@ public final class PuzzleTestRooms {
             b.spot(0, 0, 5);
             for (int i = 0; i < FittingStones.CELLS; i++) b.tile(1 - i % 4, 3 - i / 4, b.back(), Direction.NORTH);
             for (int i = 0; i < FittingStones.CELLS; i++) b.spot(1 - i % 4, 3 - i / 4, b.back() - 1);
+        }));
+        // relPA (the First Reliquary): the four murals on the back wall, I and II on the upper row, III and IV below, each
+        // its glyph tile then its four tally tiles from the caller's left (east); the floor's nine tiles two apart in the
+        // middle of the room, row by row from the doorway, plain floor between (D559).
+        plan(new Plan(GlyphMurals.ID, Stone.TEMPLE, 5, 9, b -> {
+            int[][] murals = {{5, 3}, {-1, 3}, {5, 1}, {-1, 1}};
+            for (int[] m : murals) for (int t = 0; t < GlyphMurals.MURAL_TILES; t++) b.tile(m[0] - t, m[1], b.back(), Direction.NORTH);
+            for (int z = 5; z <= 9; z += 2) for (int x = 2; x >= -2; x -= 2) b.tile(x, -1, z, Direction.UP);
+        }));
+        // relPE (the First Reliquary): the 5 by 5 of ceiling tiles facing down, then the floor lanterns under them, each two
+        // apart with plain floor between (D559), row by row from the doorway.
+        plan(new Plan(FoundersStars.ID, Stone.TEMPLE, 4, 10, b -> {
+            for (int z = 4; z <= 12; z += 2) for (int x = 4; x >= -4; x -= 2) b.tile(x, WALL_HEIGHT - 1, z, Direction.DOWN);
+            for (int z = 4; z <= 12; z += 2) for (int x = 4; x >= -4; x -= 2) b.tile(x, -1, z, Direction.UP);
         }));
     }
 
