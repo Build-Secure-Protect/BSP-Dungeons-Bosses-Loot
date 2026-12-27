@@ -34,6 +34,9 @@ import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -246,6 +249,29 @@ public class TrapWiringGameTests {
         return pig;
     }
 
+    /** A pig standing in {@code cell} of the copy {@code p}, taken away with the copy's own cleanup when a step fails. */
+    private static Pig pig(Placed p, BlockPos cell) {
+        Pig pig = standing(p.level, cell);
+        p.spawned.add(pig);
+        return pig;
+    }
+
+    /** Fails (to be waited on) until every chunk the copy stands in has loaded its creatures, a few ticks after its blocks. */
+    private static void creaturesLoaded(Placed p) {
+        for (ChunkPos cp : p.chunks) check(p.level.areEntitiesLoaded(cp.toLong()), "the copy's chunk " + cp + " has not loaded its creatures yet");
+    }
+
+    /**
+     * Takes away every creature and arrow in and around the copy's box but players, before the copy is written. A kept test
+     * world may hold an earlier run's pig (invulnerable and never despawning, left where a failed step stopped) and its
+     * arrows; such a pig in a string or on a plate springs the trap as the copy is written, or holds the string down so the
+     * test's own pig never springs it. They load with the chunks' creatures, after the box is cleared, so this waits for
+     * those ({@link #creaturesLoaded}).
+     */
+    private static void clearLeftovers(Placed p) {
+        for (Entity e : p.level.getEntities((Entity) null, AABB.of(p.box).inflate(4), e -> !(e instanceof Player))) e.discard();
+    }
+
     private static boolean open(ServerLevel level, BlockPos p) {
         BlockState s = level.getBlockState(p);
         return s.getBlock() instanceof TrapDoorBlock && s.getValue(TrapDoorBlock.OPEN);
@@ -281,6 +307,10 @@ public class TrapWiringGameTests {
         GameTestSequence seq = h.startSequence();
         seq.thenExecute(() -> {
                     c[0] = new Placed(h, "1s", r -> kindOf(f, 0, r).endsWith("pit"), 60, 2);
+                })
+                .thenWaitUntil(() -> creaturesLoaded(placed(c)))
+                .thenExecute(() -> {
+                    clearLeftovers(placed(c));
                     c[0].placeAll();
                     // a plate and a trapdoor of no pit, in the test's own space: the trapdoor three from the plate's block, as a lid lies
                     h.setBlock(new BlockPos(1, 1, 1), Blocks.STONE);
@@ -304,8 +334,8 @@ public class TrapWiringGameTests {
                     check(p.level.getBlockState(known.get().plate()).getBlock() instanceof BasePressurePlateBlock, "the plate is " + p.level.getBlockState(known.get().plate()));
                     // a player's block in a lid cell: left as it is
                     p.level.setBlock(known.get().lid().get(0), Blocks.COBBLESTONE.defaultBlockState(), Block.UPDATE_ALL);
-                    pigs.add(standing(p.level, known.get().plate()));
-                    pigs.add(standing(p.level, ownPlate));
+                    pigs.add(pig(p, known.get().plate()));
+                    pigs.add(pig(p, ownPlate));
                 }))
                 .thenWaitUntil(() -> {
                     Placed p = placed(c);
@@ -326,7 +356,7 @@ public class TrapWiringGameTests {
                     for (BlockPos l : known.get().lid().subList(1, 9)) check(!open(p.level, l), "the lid at " + l + " is still open");
                     check(!p.level.getBlockState(known.get().plate()).getValue(BlockStateProperties.POWERED), "the plate still pressed");
                 })
-                .thenExecute(() -> run(c[0], () -> pigs.add(standing(placed(c).level, known.get().plate()))))
+                .thenExecute(() -> run(c[0], () -> pigs.add(pig(placed(c), known.get().plate()))))
                 .thenWaitUntil(() -> check(open(placed(c).level, known.get().lid().get(4)), "the lid did not open again"))
                 .thenExecute(() -> run(c[0], () -> {
                     Placed p = placed(c);
@@ -361,6 +391,10 @@ public class TrapWiringGameTests {
         GameTestSequence seq = h.startSequence();
         seq.thenExecute(() -> {
                     c[0] = new Placed(h, "1l", r -> ARROWS.contains(kindOf(f, 3, r)) && ARROWS.contains(kindOf(f, 4, r)), 61, 2);
+                })
+                .thenWaitUntil(() -> creaturesLoaded(placed(c)))
+                .thenExecute(() -> {
+                    clearLeftovers(placed(c));
                     c[0].placeAll();
                 })
                 .thenWaitUntil(() -> placed(c).registered())
@@ -386,7 +420,7 @@ public class TrapWiringGameTests {
                 .thenExecute(() -> run(c[0], () -> {
                     Placed p = placed(c);
                     for (int s : spots) for (BlockPos q : ds.apply(s)) check(arrows(p.level, q) == 16, "spot " + s + "'s dispenser at " + q + " fired by itself");
-                    pigs.add(standing(p.level, sa.apply(3)));
+                    pigs.add(pig(p, sa.apply(3)));
                 }))
                 .thenWaitUntil(() -> {
                     for (BlockPos q : ds.apply(3)) check(arrows(placed(c).level, q) == 15, "spot 3's dispenser at " + q + " holds " + arrows(placed(c).level, q));
@@ -397,7 +431,7 @@ public class TrapWiringGameTests {
                     for (BlockPos q : ds.apply(4)) check(arrows(p.level, q) == 16, "spot 4's dispenser at " + q + " fired with spot 3's string");
                     int shot = p.level.getEntitiesOfClass(AbstractArrow.class, AABB.of(p.box)).size();
                     check(shot >= ds.apply(3).size(), shot + " arrows in flight or landed, fewer than spot 3's " + ds.apply(3).size() + " dispensers");
-                    pigs.add(standing(p.level, sa.apply(4)));
+                    pigs.add(pig(p, sa.apply(4)));
                 }))
                 .thenWaitUntil(() -> {
                     for (BlockPos q : ds.apply(4)) check(arrows(placed(c).level, q) == 15, "spot 4's dispenser at " + q + " holds " + arrows(placed(c).level, q));
