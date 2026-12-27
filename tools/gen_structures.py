@@ -12,7 +12,7 @@ src/main/resources/data/bsp_dungeons_bosses_loot/worldgen/structure/<dungeon>_<i
 tools/gen_structure_sets.py's structure_json, which also writes the sets that make copies with new land, DBL-4a). The gzip header's time is fixed (mtime=0), so a rerun writes the same
 bytes (D343).
 
-What the writer adds to the page (D376, D438, D446): gravel or sand with carved air or a part-block under it is written as
+What the writer adds to the page (D376, D438, D446, D574): a mural or glyph panel is set flush into the wall behind it; gravel or sand with carved air or a part-block under it is written as
 its palette's block that does not fall (structure_palette, conn "fall"); a stone of the palette (kind "ladderback") is
 set behind every ladder of the base whose back is the land; a ladder leaning on anything else that is not a whole block,
 an overlay opening the cell under the base's loose fill, or an overlay laying a ladder stops the writer.
@@ -178,6 +178,34 @@ def write(dungeon, cid):
         rows = sorted(((pack(c[0], c[1], c[2]), state_of((c[0], c[1], c[2]), c[3], over)[0]) for c in list_))
         return IntArray(p for p, _ in rows), IntArray(s for _, s in rows)
 
+    # D574: a mural or glyph the page draws as a thin panel on a wall is written flush, as the wall block behind it, and its own
+    # cell left open. The wall is the one side whose cell is whole and not another panel, with the cell across from it not whole.
+    FLAT = ("mural", "glyph")
+    flushed = 0
+    air_token = next((i for i, t in enumerate(tokens) if t.get("k") == "air" and not t.get("role")), None)
+    whole = lambda q: q in base and raw(base[q], 0)["full"] and not (tokens[base[q]].get("k") in FLAT and tokens[base[q]].get("s") == "panel")
+    for pos, t in sorted(base.items()):
+        tk = tokens[t]
+        if tk.get("k") not in FLAT or tk.get("s") != "panel" or tk.get("role"):
+            continue
+        walls = []
+        for dx, dy, dz in palette.SIDES.values():
+            q, o = (pos[0] + dx, pos[1], pos[2] + dz), (pos[0] - dx, pos[1], pos[2] - dz)
+            if whole(q) and not (o in base and raw(base[o], 0)["full"]):
+                walls.append(q)
+        if len(walls) != 1:
+            raise SystemExit(f"{dungeon} {cid}: the {tk['k']} panel at {pos} has {len(walls)} walls to be set into, not one (D574)")
+        flat = next((i for i, u in enumerate(tokens) if u == {"k": tk["k"]}), None)
+        if flat is None:
+            flat = len(tokens)
+            tokens.append({"k": tk["k"]})
+        if air_token is None:
+            air_token = len(tokens)
+            tokens.append({"k": "air"})
+        base[walls[0]] = flat
+        base[pos] = air_token
+        flushed += 1
+
     # D438, D446: a stone behind every ladder of the base whose back is the land (so the land cannot take its wall away);
     # loose fill over open space is written as the palette's non-falling block by the palette itself (conn "fall")
     backs = 0
@@ -321,7 +349,8 @@ def write(dungeon, cid):
     print(f"{out.relative_to(ROOT)}: {size[0]} x {size[1]} x {size[2]}, {len(base)} base cells in {len(columns)} columns (most {widest}), "
           f"{len(states)} block states in {npal} palette{'s' if npal > 1 else ''}, {sum(len(s['variants']) for s in traps)} trap variants, {len(puzzles)} puzzles, "
           f"{sum(len(r['variants']) for r in rooms)} room variants ({n_over} overlay cells), {len(data):,} bytes; "
-          f"{len(stood)} cells of loose fill written as their palette's stand-in, {backs} stones set behind ladders (D438)")
+          f"{len(stood)} cells of loose fill written as their palette's stand-in, {backs} stones set behind ladders (D438), "
+          f"{flushed} mural and glyph panels set flush into their walls (D574)")
 
 
 def main():

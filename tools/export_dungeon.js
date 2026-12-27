@@ -124,13 +124,44 @@ function main() {
   process.exit(report.failed ? 1 : 0);
 }
 
-/* ---------- one form (secrets shut, or open for the reach checks): the base, then every overlay on a copy of it ---------- */
+/* ---------- an overlay's cells: a layer over the finished base, keeping only what the overlay changes ----------
+   A form of a large dungeon has hundreds of overlays (every trap of every spot, every puzzle, every room kind of every room); a whole
+   copy of the base for each runs out of memory (DBL-8b2c). The kits only set, delete and read cells; none rewrites a cell it read, so
+   an overlay hands back the base's own cell where it changed nothing. */
+class LayerMap {
+  constructor(base) { this.base = base; this.own = new Map(); this.gone = new Set(); }
+  get(k) { const e = this.own.get(k); return e !== undefined ? e : this.gone.has(k) ? undefined : this.base.get(k); }
+  has(k) { return this.own.has(k) || (!this.gone.has(k) && this.base.has(k)); }
+  set(k, v) { this.gone.delete(k); this.own.set(k, v); return this; }
+  delete(k) { const had = this.has(k); this.own.delete(k); if (this.base.has(k)) this.gone.add(k); return had; }
+  get size() { let n = this.own.size; for (const k of this.base.keys()) if (!this.own.has(k) && !this.gone.has(k)) n++; return n; }
+  *keys() { for (const k of this.base.keys()) if (!this.own.has(k) && !this.gone.has(k)) yield k; yield* this.own.keys(); }
+  *values() { for (const k of this.keys()) yield this.get(k); }
+  *entries() { for (const k of this.keys()) yield [k, this.get(k)]; }
+  [Symbol.iterator]() { return this.entries(); }
+  forEach(fn) { for (const [k, v] of this.entries()) fn(v, k, this); }
+  changed() { return [...this.own.keys(), ...this.gone]; }
+}
+class LayerSet {
+  constructor(base) { this.base = base; this.own = new Set(); this.gone = new Set(); }
+  has(k) { return this.own.has(k) || (!this.gone.has(k) && this.base.has(k)); }
+  add(k) { this.gone.delete(k); if (!this.base.has(k)) this.own.add(k); return this; }
+  delete(k) { const had = this.has(k); this.own.delete(k); if (this.base.has(k)) this.gone.add(k); return had; }
+  get size() { let n = this.own.size; for (const k of this.base) if (!this.gone.has(k)) n++; return n; }
+  *values() { for (const k of this.base) if (!this.gone.has(k)) yield k; yield* this.own; }
+  keys() { return this.values(); }
+  [Symbol.iterator]() { return this.values(); }
+  forEach(fn) { for (const k of this.values()) fn(k, k, this); }
+  changed() { return [...this.own, ...this.gone]; }
+}
+
+/* ---------- one form (secrets shut, or open for the reach checks): the base, then every overlay on a layer over it ---------- */
 function buildForm(T, c, open, rollKinds) {
   const base = new T.Builder(c.seed); base.open = open; base.deferring = true; base.deferred = { traps: [], rooms: [], pools: [], ore: null };
   c.build(base); base.deferring = false;
   const clone = () => {
     const b = new T.Builder(c.seed); b.open = open; b.deferred = { traps: [], rooms: [], pools: [], ore: null };
-    b.v = new Map([...base.v].map(([k, e]) => [k, { ...e }])); b.air = new Set(base.air); b.anchors = []; b.minY = base.minY;
+    b.v = new LayerMap(base.v); b.air = new LayerSet(base.air); b.anchors = []; b.minY = base.minY;
     b.st = { rooms: 0, cor: {}, sec: [] }; b.tSalt = base.tSalt; b.trapSeed = base.trapSeed; b.recs = []; return b;
   };
   const traps = base.deferred.traps.map((args, i) => {
@@ -232,7 +263,10 @@ function assemble(T, dungeon, c, F, rollKinds) {
      what to write there (as) */
   const diff = b => {
     const roles = roleCells(b, b.recs, baseRoles), out = [];
-    for (const k of new Set([...b.v.keys(), ...b.air, ...base.v.keys(), ...base.air])) {
+    /* only what the overlay changed can differ from the base: its cells, its air, and the cells its own records name */
+    const keys = b.v instanceof LayerMap ? new Set([...b.v.changed(), ...b.air.changed(), ...(b.recs || []).filter(r => r.at).map(r => key(...r.at))])
+      : new Set([...b.v.keys(), ...b.air, ...base.v.keys(), ...base.air]);
+    for (const k of keys) {
       const role = roles.get(k);
       if (role && role.role === 'drawn' && !role.as) continue;
       const inB = b.v.has(k) || b.air.has(k);

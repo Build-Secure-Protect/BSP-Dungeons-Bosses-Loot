@@ -288,6 +288,8 @@ All notable changes to BSP-Dungeons-Bosses-Loot are written here. The format fol
   - **The founders' stars:** a 5 by 5 grid of tiles in the antechamber's ceiling over the same grid in its floor.
   - The arena form's antechamber is six blocks wider, so each puzzle fits beside its stair.
   - `tools/export_checks.js` checks each of the three as its rule reads it, and `tools/structure_palette.py` writes a puzzle's bells as vanilla bells hung as the page hangs them.
+- `tools/export_dungeon.js` keeps each overlay as a layer over the finished form, holding only the blocks it changes, and `tools/export_checks.js` checks reach through a grid of numbers. A dungeon as large as the First Reliquary now exports without running out of memory, and every export runs several times faster. The Carvers' Deep's nine forms export exactly as before.
+- `tools/gen_structures.py` sets a mural or glyph the page draws as a thin panel flush into the wall behind it, and stops if a panel has no single wall.
 
 ### Changed
 - Dev runs only: the fitting stones' socket GameTest no longer fails at a roll whose rock and first stone fill whole rows, leaving no open cell where a bar of four across cannot lie; it lets the boss return until the roll leaves one, as it already did until the socket had rock.

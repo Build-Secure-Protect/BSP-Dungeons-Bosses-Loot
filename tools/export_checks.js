@@ -186,10 +186,13 @@ function run(T, R, forms) {
   /* ---- the parts as the server reads them ---- */
   const all = [...R.base.map(c => c.slice(0, 3)), ...R.traps.flatMap(s => s.variants.flatMap(v => v.cells.map(c => c.slice(0, 3)))),
     ...R.puzzles.flatMap(p => p.cells.map(c => c.slice(0, 3))), ...R.rooms.flatMap(r => r.variants.flatMap(v => v.cells.map(c => c.slice(0, 3))))];
-  const bounds = [0, 1, 2].map(i => Math.min(...all.map(c => c[i]))).concat([0, 1, 2].map(i => Math.max(...all.map(c => c[i]))));
+  /* the box of a list of cells, by a loop (a spread of a large dungeon's cells overflows the stack) */
+  const boxOf = cells => { const b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+    for (const c of cells) for (let i = 0; i < 3; i++) { if (c[i] < b[i]) b[i] = c[i]; if (c[i] > b[i + 3]) b[i + 3] = c[i]; }
+    return b; };
+  const bounds = boxOf(all);
   R.bounds = bounds;
   const inside = ([x, y, z]) => x >= bounds[0] && y >= bounds[1] && z >= bounds[2] && x <= bounds[3] && y <= bounds[4] && z <= bounds[5];
-  const boxOf = cells => [0, 1, 2].map(i => Math.min(...cells.map(c => c[i]))).concat([0, 1, 2].map(i => Math.max(...cells.map(c => c[i]))));
   const span = b => (b[3] - b[0] + 1) * (b[4] - b[1] + 1) * (b[5] - b[2] + 1);
   const copyParts = () => {
     for (const v of P.vaults) { const b = boxOf(v.door); if (!inside(b.slice(0, 3)) || !inside(b.slice(3))) return 'a vault door lies outside the bounds'; if (span(b) > MAX_PART_BLOCKS) return 'a vault door is too large'; }
@@ -458,29 +461,70 @@ function pitRecord(v, baseMap, tok) {
   return null;
 }
 
-/* air a player could move through, flooded from above the copy (as the dry run's reach) */
-function flood(b, R) {
+/* air a player could move through, flooded from above the copy (as the dry run's reach). The cells go in a grid of numbers: the
+   base's grid is built once and an overlay that is a layer over it (export_dungeon's LayerMap) copies it and changes only its own
+   cells, so a large dungeon's thousands of overlays are flooded in time (DBL-8b2c). The answer is the same as walking the cells by key. */
+const GRIDS = new WeakMap();
+const PASS_KIND = /^ch[BMEL]$|^guard$|^boss$/;
+const passOf = (e, open) => THROUGH.has(e.t) || PASS_KIND.test(e.t) || (open && e.t === 'door');
+function boundsOf(v, air) {
   let mnx = 1e9, mny = 1e9, mnz = 1e9, mxx = -1e9, mxy = -1e9, mxz = -1e9;
-  const grow = (x, y, z) => { mnx = Math.min(mnx, x); mxx = Math.max(mxx, x); mny = Math.min(mny, y); mxy = Math.max(mxy, y); mnz = Math.min(mnz, z); mxz = Math.max(mxz, z); };
-  for (const e of b.v.values()) grow(e.x, e.y, e.z);
-  for (const k of b.air) grow(...k.split(',').map(Number));
+  const grow = (x, y, z) => { if (x < mnx) mnx = x; if (x > mxx) mxx = x; if (y < mny) mny = y; if (y > mxy) mxy = y; if (z < mnz) mnz = z; if (z > mxz) mxz = z; };
+  for (const e of v.values()) grow(e.x, e.y, e.z);
+  for (const k of air) grow(...k.split(',').map(Number));
+  return [mnx, mny, mnz, mxx, mxy, mxz];
+}
+function gridOf(b, bounds) {
+  let [mnx, mny, mnz, mxx, mxy, mxz] = bounds;
   mnx -= 2; mnz -= 2; mxx += 2; mxz += 2; mny -= 1; mxy = Math.max(mxy, 0) + 2;
-  const pass = (x, y, z) => {
-    if (x < mnx || x > mxx || y < mny || y > mxy || z < mnz || z > mxz) return false;
-    const e = b.v.get(b.key(x, y, z));
-    if (e) return THROUGH.has(e.t) || /^ch[BMEL]$|^guard$|^boss$/.test(e.t) || (b.open && e.t === 'door');
-    return y >= 0 || b.air.has(b.key(x, y, z));
-  };
-  const seen = new Set(), q = [];
-  for (let x = mnx; x <= mxx; x++) for (let z = mnz; z <= mxz; z++) if (pass(x, mxy, z)) { seen.add(key(x, mxy, z)); q.push([x, mxy, z]); }
-  for (let i = 0; i < q.length; i++) {
-    const [x, y, z] = q[i];
-    for (const [a, c, d] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {
-      const X = x + a, Y = y + c, Z = z + d, k = key(X, Y, Z);
-      if (!seen.has(k) && pass(X, Y, Z)) { seen.add(k); q.push([X, Y, Z]); }
+  const W = mxx - mnx + 1, H = mxy - mny + 1, D = mxz - mnz + 1, cells = new Uint8Array(W * H * D);
+  const at = (x, y, z) => ((y - mny) * D + (z - mnz)) * W + (x - mnx);
+  for (let y = Math.max(0, mny); y <= mxy; y++) cells.fill(1, at(mnx, y, mnz), at(mnx, y, mnz) + W * D);
+  return { mnx, mny, mnz, mxx, mxy, mxz, W, H, D, cells, at };
+}
+function setCell(g, b, k) {
+  const [x, y, z] = k.split(',').map(Number);
+  if (x < g.mnx || x > g.mxx || y < g.mny || y > g.mxy || z < g.mnz || z > g.mxz) return;
+  const e = b.v.get(k);
+  g.cells[g.at(x, y, z)] = e ? (passOf(e, b.open) ? 1 : 0) : (y >= 0 || b.air.has(k)) ? 1 : 0;
+}
+function passGrid(b) {
+  const layered = b.v && typeof b.v.changed === 'function' && b.air && typeof b.air.changed === 'function';
+  if (layered) {
+    const baseKey = b.v.base, cached = GRIDS.get(baseKey);
+    const changed = [...b.v.changed(), ...b.air.changed()];
+    if (cached && cached.open === b.open) {
+      /* a change strictly inside the base's bounds cannot move them (the bounds are set by cells on their faces); a change on a face
+         or outside is walked afresh */
+      const [mnx, mny, mnz, mxx, mxy, mxz] = cached.bounds, g0 = cached.grid;
+      const inside = changed.every(k => { const [x, y, z] = k.split(',').map(Number); return x > mnx && x < mxx && y > mny && y < mxy && z > mnz && z < mxz; });
+      if (inside) {
+        const g = { ...g0, cells: g0.cells.slice() };
+        for (const k of changed) setCell(g, b, k);
+        return g;
+      }
     }
   }
-  return seen;
+  const bounds = boundsOf(b.v, b.air), g = gridOf(b, bounds);
+  for (const k of b.air) { const [x, y, z] = k.split(',').map(Number); g.cells[g.at(x, y, z)] = 1; }
+  for (const e of b.v.values()) g.cells[g.at(e.x, e.y, e.z)] = passOf(e, b.open) ? 1 : 0;
+  if (!layered && !GRIDS.has(b.v)) GRIDS.set(b.v, { open: b.open, grid: g, bounds });
+  return g;
+}
+function flood(b, R) {
+  const g = passGrid(b), { W, H, D, cells, at } = g, seen = new Uint8Array(cells.length), q = new Int32Array(cells.length);
+  let n = 0;
+  for (let x = g.mnx; x <= g.mxx; x++) for (let z = g.mnz; z <= g.mxz; z++) { const i = at(x, g.mxy, z); if (cells[i] && !seen[i]) { seen[i] = 1; q[n++] = i; } }
+  const WD = W * D;
+  for (let h = 0; h < n; h++) {
+    const i = q[h], xi = i % W, zi = ((i - xi) / W) % D, yi = Math.floor(i / WD);
+    const visit = j => { if (cells[j] && !seen[j]) { seen[j] = 1; q[n++] = j; } };
+    if (xi + 1 < W) visit(i + 1); if (xi > 0) visit(i - 1);
+    if (yi + 1 < H) visit(i + WD); if (yi > 0) visit(i - WD);
+    if (zi + 1 < D) visit(i + W); if (zi > 0) visit(i - W);
+  }
+  return { has(k) { const [x, y, z] = k.split(',').map(Number);
+    return x >= g.mnx && x <= g.mxx && y >= g.mny && y <= g.mxy && z >= g.mnz && z <= g.mxz && seen[at(x, y, z)] === 1; } };
 }
 
 module.exports = { run, THROUGH };
