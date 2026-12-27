@@ -867,3 +867,16 @@ No dungeon copy rolls either puzzle yet (the First Reliquary is laid in DBL-8b).
 - [ ] Take a few right steps (or light a few lanterns), restart the server, come back: the lit tiles are still lit and the order goes on from where it was.
 - [ ] A survival player cannot break a tile; a creative player can, and creative and spectator players' steps count for nothing.
 - [ ] The same in single player and on a Mohist server.
+
+## DBL-2f2: the bell peal (2026-12-27, unreleased)
+No dungeon copy rolls it yet (the First Reliquary is laid in DBL-8b). In a dev run, `/dbl_dev puzzle bell_peal` (optionally a stone) builds a room two blocks in front of you.
+
+- [ ] The back wall holds a five by five board: one tile in each column glows pale, and every tile of a row shows the same glyph. Five bells stand across the room, each with a dim floor tile in front showing a glyph that matches one of the board's rows.
+- [ ] Each bell sounds a different note when rung by hand, from the side you face; the bell whose tile matches the board's top row sounds highest. The notes sound like steps of one scale.
+- [ ] Ring the bells in the board's order (column by column from your left): each note turns teal on the board; the fifth brings a full peal and turns the notes and the bells' tiles gold; `/dbl_dev seal` says the seal is open. Ringing afterwards changes nothing.
+- [ ] `/dbl_dev seal return`, then ring a wrong bell partway through: the bells' tiles glow red for a second with a low note, the board's notes go pale again, and the peal starts from the first note.
+- [ ] Double-clicking a bell counts as one note; clicking it again after half a second is a second ring.
+- [ ] A button or lever powering a puzzle bell, an arrow and a thrown trident leave it silent and still; the same on a bell outside the room ring it as usual.
+- [ ] A creative player's ring sounds and swings the bell and counts for nothing; a survival player cannot break a bell or a tile.
+- [ ] Leave the room far enough for its chunks to unload, `/dbl_dev seal return`, come back: the board shows the new roll. Ring two right bells, restart the server, come back: the two notes are still teal and the peal goes on.
+- [ ] The same in single player and on a Mohist server, where the bell mixin must apply (no mixin error in the log).

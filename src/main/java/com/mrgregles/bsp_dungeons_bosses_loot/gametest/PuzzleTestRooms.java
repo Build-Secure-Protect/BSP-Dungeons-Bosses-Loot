@@ -17,6 +17,7 @@ import com.mrgregles.bsp_dungeons_bosses_loot.copy.CopySeal;
 import com.mrgregles.bsp_dungeons_bosses_loot.copy.DungeonCopy;
 import com.mrgregles.bsp_dungeons_bosses_loot.puzzle.Counterweights;
 import com.mrgregles.bsp_dungeons_bosses_loot.puzzle.FittingStones;
+import com.mrgregles.bsp_dungeons_bosses_loot.puzzle.BellPeal;
 import com.mrgregles.bsp_dungeons_bosses_loot.puzzle.FoundersStars;
 import com.mrgregles.bsp_dungeons_bosses_loot.puzzle.GlyphMurals;
 import com.mrgregles.bsp_dungeons_bosses_loot.puzzle.LibationBasins;
@@ -36,11 +37,13 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RailBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.properties.BellAttachType;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -168,6 +171,15 @@ public final class PuzzleTestRooms {
         plan(new Plan(FoundersStars.ID, Stone.TEMPLE, 4, 10, b -> {
             for (int z = 4; z <= 12; z += 2) for (int x = 4; x >= -4; x -= 2) b.tile(x, WALL_HEIGHT - 1, z, Direction.DOWN);
             for (int z = 4; z <= 12; z += 2) for (int x = 4; x >= -4; x -= 2) b.tile(x, -1, z, Direction.UP);
+        }));
+        // relPD (the First Reliquary): the hymn's 5 by 5 on the back wall, row by row from the top (the top row the highest
+        // note), each from the caller's left (east); the five bells standing on the floor across the room, rung from the
+        // caller's side; each bell's tile on the floor in front of it.
+        plan(new Plan(BellPeal.ID, Stone.TEMPLE, 5, 7, b -> {
+            for (int row = 0; row < BellPeal.NOTES; row++) for (int col = 0; col < BellPeal.HYMN; col++) b.tile(2 - col, 4 - row, b.back(), Direction.NORTH);
+            for (int i = 0; i < BellPeal.NOTES; i++) b.piece(4 - 2 * i, 0, 6, Blocks.BELL.defaultBlockState()
+                    .setValue(BellBlock.ATTACHMENT, BellAttachType.FLOOR).setValue(BellBlock.FACING, Direction.NORTH));
+            for (int i = 0; i < BellPeal.NOTES; i++) b.tile(4 - 2 * i, -1, 5, Direction.UP);
         }));
     }
 
