@@ -212,7 +212,7 @@ function relA(b){ /* Sunken Nave: a portico at the surface, a grand stair to a l
   chapels.forEach(([x0,x1,z0,z1],i) => {
     b.room(x0,-11,z0,x1,-4,z1,'brick','deeptile','deep'); b.mix(x0,-11,z0,x1,-4,z1,'brick','mossy',0.3);
     const wx = x0 < 0 ? -6 : 6, mz = (z0+z1)>>1; b.carve(wx,-10,mz-1,wx,-8,mz+1); b.carve(x0<0?-7:7,-10,mz-1,x0<0?-7:7,-8,mz+1);
-    const far = x0 < 0 ? x0+1 : x1-1; b.mural(far,-8,mz-1,'x');
+    const far = x0 < 0 ? x0+1 : x1-1; b.frieze(far,-8,mz-1,'x');
     b.chest(far,-10,z0+2,'M'); b.bones(x0+3,-10,z1-2); b.candle(x0+2,-10,z0+2); b.candle(x1-2,-10,z1-2); b.guard((x0+x1)>>1,-10,mz);
     if (i===0) b.anchor('Mural',far,-6,mz,'p');
   });
@@ -222,10 +222,14 @@ function relA(b){ /* Sunken Nave: a portico at the surface, a grand stair to a l
   b.room(6,-11,-29,15,-5,-19,'deeptile','deeptile','deep'); b.carve(5,-10,-25,6,-8,-23); b.fill(6,-10,-25,6,-8,-23,'door');
   b.rec('vault', {door:[6,-9,-24], facing:'east', inner:[7,-10,-28,14,-6,-20]});
   b.chest(14,-10,-28,'E'); b.chest(14,-10,-20,'E'); b.chest(9,-10,-28,'E'); b.plinth(11,-10,-24,true); b.anchor('Vault',11,-5,-24,'v');
-  b.room(-6,-23,-31,6,-17,-21,'deep','deeptile','deep');
+  b.room(-12,-23,-31,6,-17,-21,'deep','deeptile','deep');   // the antechamber, widened west for the puzzles (D579)
   b.spiral(3,-26,3,-10,-22,'deep','deeptile'); b.carve(0,-22,-27,0,-20,-25);
-  for (let a=-1;a<=1;a++) for (let c=-1;c<=1;c++) b.set(-3+a*2,-23,-26+c*2,'tile');
-  b.anchor('Puzzle tiles',-3,-18,-26,'p');
+  b.puzzlePool([                                                                 // the pool (D72, D568): murals in the chapels, the rest here
+    ['relPA', 'glyph_murals', t => t.glyphMurals([[-16,-8,6,'x'],[-16,-8,-10,'x'],[16,-8,6,'x'],[16,-8,-10,'x']], -6, -23, -26)],
+    ['relPD', 'bell_peal', t => { const xs = [-10,-8,-6,-4,-2];
+      t.bellPeal({at:[-12,-18,-24], facing:'east'}, xs.map(x => ({at:[x,-22,-30], attachment:'floor', facing:'south'})), xs.map(x => [x,-23,-29])); }],
+    ['relPE', 'founders_stars', t => t.foundersStars(-6, -23, -26, -17)]
+  ]);
   // corridor into the boss crypt
   b.room(-2,-23,-21,2,-18,-12,'deep','deeptile','deep'); b.carve(-1,-22,-21,1,-19,-21); b.carve(-1,-22,-12,1,-19,-12);
   // the round boss crypt under the nave
@@ -292,7 +296,7 @@ BP.decor = function(x0,y0,z0,x1,y1,z1,kind){
     case 'storeroom': for (let i=0;i<16;i++){ const c = wallCells[Math.floor(r()*wallCells.length)]; if (!c) break; const t = r(); this.put(c[0],f,c[1], t<0.45?'barrel':t<0.75?'pot':'wood', t<0.45?[0.85,1,0.85,0,0,0]:t<0.75?[0.6,0.7,0.6,0,-0.15,0]:null); } break;
     case 'barracks': wallCells.forEach(([x,z,nx],i) => { if (i%3===0) this.put(x,f,z,'slab',[1,0.5,1,0,-0.25,0]); else if (i%7===1) { this.put(x,f,z,'iron',[0.15,1,0.15,0,0,0]); this.put(x,f+1,z,'iron',[0.15,0.6,0.15,0,-0.2,0]); } }); break;
     case 'treasury': for (let i=0;i<14;i++) this.put(xa+1+Math.floor(r()*(xb-xa-1)),f,za+1+Math.floor(r()*(zb-za-1)),'gold',[0.8,0.25+r()*0.5,0.8,0,-0.3,0]); this.plinth(cx,f,cz,true); break;
-    case 'murals': wallCells.forEach(([x,z,nx],i) => { if (i%2===0) this.put(x,f+1,z,i%4?'glyph':'mural',thin(nx)); }); for (let a=-1;a<=1;a++) for (let b=-1;b<=1;b++) this.put(cx+a*2,f,cz+b*2,'tile',[0.9,0.15,0.9,0,-0.43,0]); break;
+    case 'murals': wallCells.forEach(([x,z,nx],i) => { if (i%2===0) this.put(x,f+1,z,i%4?'glyph':'mural',thin(nx)); }); break;   // the antechamber: its puzzle is laid by the pool (DBL-8b2b)
   }
   if (H>=5){ this.put(cx,top,cz,'chain',[0.18,1,0.18,0,0,0]); this.put(cx,top-1,cz,'lantern',[0.45,0.5,0.45,0,0.1,0]); }
   if ((xb-xa)>=12) for (const dx of [-5,5]){ this.put(cx+dx,top,cz,'chain',[0.18,1,0.18,0,0,0]); this.put(cx+dx,top-1,cz,'lantern',[0.45,0.5,0.45,0,0.1,0]); }
@@ -604,6 +608,59 @@ BP.bossAltar = function(x,y,z,face){ const [fx,fz] = DIR[face], [rx,rz] = [-fz,f
   this.set(x,y+1,z,'ember',[0.8,0.3,0.8,0,-0.35,0]); this.rec('cell', {at:[x,y+1,z], role:'drawn'});
   this.rec('altar', {at:[x,y,z], facing:FACE[face]});
   this.chest(x+fx,y,z+fz,'L'); };
+/* ======================= KITS (DBL-8b2b): the Reliquary's three puzzles, each laid as its rule reads it ======================= */
+/* A Marked Tile set into a floor, wall or ceiling (D555 to D565); its front faces into the room. The spot lists below are in each rule's own order
+   (puzzle/GlyphMurals, puzzle/BellPeal, puzzle/FoundersStars). A row of wall tiles runs from the left of a player facing it to the right */
+const DV4 = { east:[1,0], west:[-1,0], south:[0,1], north:[0,-1] };
+const leftOf = f => { const [fx,fz] = DV4[f]; return [-fz, fx]; };
+BP.markedTile = function(x,y,z,facing,role){ this.set(x,y,z,'tile'); this.rec('cell', {at:[x,y,z], role:'marked tile', facing}); return {at:[x,y,z], role, facing}; };
+/* glyph murals (relPA, D555, D578): murals are the page's 2 by 2 decorative murals, as b.mural was called ([x, y, z, axis]); each is taken down and
+   its rule's mural laid in the wall behind it: five tiles in a row at its lower row, the glyph tile first, then four tally tiles. Then the nine
+   floor tiles, two apart, round (cx, fy, cz) */
+/* a decorative mural five wide and two high, its middle at the 2 by 2 mural (x, y, z) would have had: where the glyph murals' rule may lay its mural,
+   so no room dressing takes the cells in front of the wall (D578) */
+BP.frieze = function(x,y,z,ax){ const s = ax==='x' ? [0.15,1,1,0,0,0] : [1,1,0.15,0,0,0];
+  for (let k=-1;k<=3;k++) for (let h=0;h<2;h++){ const px = ax==='x' ? x : x+k, pz = ax==='x' ? z+k : z; this.set(px,y+h,pz,(k+h)%2 ? 'glyph' : 'mural', s); } };
+BP.glyphMurals = function(murals, cx, fy, cz){ const spots = [];
+  murals.forEach(([x,y,z,ax], n) => {
+    const s = ax==='x' ? (this.has(x-1,y,z) ? -1 : 1) : (this.has(x,y,z-1) ? -1 : 1), facing = ax==='x' ? (s<0 ? 'east' : 'west') : (s<0 ? 'south' : 'north');
+    for (let k=-1;k<=3;k++) for (let h=0;h<2;h++) ax==='x' ? this.del(x,y+h,z+k) : this.del(x+k,y+h,z);
+    const L = leftOf(facing), cells = [];
+    for (let k=-1;k<=3;k++) cells.push(ax==='x' ? [x+s,y,z+k] : [x+k,y,z+s]);
+    for (const c of cells) if (!this.has(...c)) (this.warnings || (this.warnings = [])).push('mural ' + (n+1) + ': no wall at ' + c);
+    cells.sort((p,q) => (q[0]*L[0]+q[2]*L[1]) - (p[0]*L[0]+p[2]*L[1]));
+    cells.forEach((c,k) => spots.push(this.markedTile(c[0],c[1],c[2],facing, k===0 ? 'mural glyph' : 'mural tally')));
+    this.anchor('Mural ' + ['I','II','III','IV'][n], x, y+3, z, 'p'); });
+  for (let b=-1;b<=1;b++) for (let a=-1;a<=1;a++) spots.push(this.markedTile(cx+a*2,fy,cz+b*2,'up','floor tile'));
+  this.rec('puzzle', {id:'glyph_murals', spots}); this.anchor('Puzzle: glyph murals',cx,fy+6,cz,'p'); };
+/* the founders' stars (relPE, D558, D559): a 5 by 5 grid two apart in the ceiling at cy over the same grid in the floor at fy, round (cx, cz);
+   the ceiling tiles first, then the floor tiles, each straight under its ceiling tile */
+BP.foundersStars = function(cx, fy, cz, cy){ const ceil = [], floor = [];
+  for (let j=-2;j<=2;j++) for (let i=-2;i<=2;i++){ ceil.push(this.markedTile(cx+i*2,cy,cz+j*2,'down','star tile')); floor.push(this.markedTile(cx+i*2,fy,cz+j*2,'up','lantern tile')); }
+  this.rec('puzzle', {id:'founders_stars', spots:[...ceil, ...floor]}); this.anchor("Puzzle: the founders' stars",cx,fy+6,cz,'p'); };
+/* the bell peal (relPD, D561 to D565, D577): the hymn board's 25 wall tiles from its top left [x, y, z] as one faces it (rows down, each row to the
+   right), then the five bells (each {at, attachment, facing}), then each bell's tile, in the bells' order */
+BP.bellPeal = function(board, bells, tiles){ const [bx,by,bz] = board.at, L = leftOf(board.facing), spots = [];
+  for (let r=0;r<5;r++) for (let c=0;c<5;c++) spots.push(this.markedTile(bx-L[0]*c, by-r, bz-L[1]*c, board.facing, 'hymn tile'));
+  for (const bl of bells){ const [x,y,z] = bl.at; this.set(x,y,z,'bell',bl.attachment==='ceiling' ? [0.75,0.8,0.75,0,0.1,0] : [0.75,0.8,0.75,0,-0.1,0]);
+    this.rec('cell', {at:[x,y,z], role:'puzzle bell', attachment:bl.attachment, facing:bl.facing}); spots.push({at:[x,y,z], role:'bell', attachment:bl.attachment, facing:bl.facing}); }
+  tiles.forEach(([x,y,z]) => spots.push(this.markedTile(x,y,z,'up','bell tile')));
+  this.rec('puzzle', {id:'bell_peal', spots}); this.anchor('Puzzle: the bell peal',bells[2].at[0],bells[2].at[1]+3,bells[2].at[2],'p');
+  this.anchor('Hymn board',bx,by+2,bz,'p'); };
+/* the versions' pool (D72): their antechambers are the same room (inner x -11 to 11, z -65 to -41 or -39, floor FL[4], ceiling CL[4]), its shaft
+   from above landing at x -3 to 3 in its north half. The bell peal's gallery runs along the east wall over the room (D577); the board is in the
+   bell tower that is a way in, on its west wall at its foot (tower corner [tx, tz], nine wide) */
+function relPool(b, tx, tz, murals){
+  b.puzzlePool([
+    ['relPA', 'glyph_murals', t => t.glyphMurals(murals, 0, FL[4], -53)],
+    ['relPD', 'bell_peal', t => {
+      t.fill(10,-52,-58,11,-52,-47,'polish');                                              // the gallery, its floor at the bells' feet
+      for (let i=0;i<5;i++) t.fill(5+i,FL[4]+1,-58,5+i,FL[4]+1+i,-58,'deeptile');           // its stair up from the antechamber floor
+      const zs = [-56,-54,-52,-50,-48];
+      t.bellPeal({at:[tx,5,tz+6], facing:'east'}, zs.map(z => ({at:[11,CL[4]-1,z], attachment:'ceiling', facing:'west'})), zs.map(z => [10,-52,z])); }],
+    ['relPE', 'founders_stars', t => t.foundersStars(0, FL[4], -50, CL[4])]
+  ]);
+}
 /* ======================= THE FIRST RELIQUARY: three versions at about 160 by 160, four levels ======================= */
 function relV1(b){ /* 1: Cruciform Cathedral. The Sunken Nave grown: a nave of about 100, transepts with chapels, cloister, chapter house, two bell towers; crypt, catacombs, boss crypt */
   const {H,D,C,T,ch,g} = lv(b);
@@ -726,10 +783,10 @@ function relV1(b){ /* 1: Cruciform Cathedral. The Sunken Nave grown: a nave of a
   for (let x=-10;x<=10;x++) for (let z=-25;z<=-5;z++){ const d = Math.hypot(x,z+15); if (d>10.5) continue; const top = -2+Math.round((10-d)/10*5); for (let y=-3;y<=top;y++) b.del(x,y,z); b.set(x,top+1,z,'chis'); }
   b.crumble(-10,0,-25,10,4,-5,0.55); for (const z of [24,-40]) b.carve(-1,-2,z-1,1,1,z+1);
   for (const x of [-4,4]) b.plinth(x,-11,-60,true); b.candle(-2,-11,-56); b.candle(2,-11,-56);
-  b.mural(-23,-10,32,'x'); b.mural(-23,-10,-36,'x'); b.mural(23,-10,20,'x'); b.mural(23,-10,-48,'x');
+  b.frieze(-23,-10,32,'x'); b.frieze(-23,-10,-36,'x'); b.frieze(23,-10,20,'x'); b.frieze(23,-10,-48,'x');
   for (const [x,z] of [[-23,33],[-23,-35],[23,21],[23,-47]]) b.anchor('Mural',x,-6,z,'p');
   // the puzzle antechamber and the boss crypt
-  b.anchor('Puzzle',0,-46,-53,'p');
+  relPool(b, 26, 40, [[-23,-10,32,'x'],[-23,-10,-36,'x'],[23,-10,20,'x'],[23,-10,-48,'x']]);   // the puzzle antechamber: the pool (D72, D568)
   for (let i=0;i<10;i++){ const a = i/10*Math.PI*2; b.plinth(Math.round(Math.cos(a)*11),-57,-14+Math.round(Math.sin(a)*11),i%2===0); }
   b.bossAltar(0,ST[4],-13,'S'); b.boss(0,ST[4],-7);
   for (const [x,z] of [[-9,-22],[9,-22],[-9,-6],[9,-6]]){ b.chain(x,-52,-50,z); b.bones(x,-57,z); }
@@ -877,11 +934,11 @@ function relV2(b){ /* 2: Twin Naves. Two naves joined by a covered bridge hall o
       if (x%8===0){ b.plinth(x,-11,zp[0]-2*Math.sign(zc),b.r()<0.4); } else b.banner(x,-8,zp[1]+Math.sign(zc),'z'); }
     for (let x=-54;x<=42;x++) if (Math.abs(x+30*Math.sign(zc))>3) for (const dz of [-1,0,1]) b.put(x,-11,zc+dz,'carpet',[1,0.08,1,0,-0.46,0]);
     for (let x=-46;x<=38;x+=12){ b.put(x,-3,zc,'chain',[0.18,1,0.18,0,0,0]); b.put(x,-4,zc,'lantern',[0.45,0.5,0.45,0,0.1,0]); } }
-  b.mural(-33,-10,47,'z'); b.mural(33,-10,47,'z'); b.mural(-49,-10,-47,'z'); b.mural(31,-10,-47,'z');
+  b.frieze(-33,-10,47,'z'); b.frieze(33,-10,47,'z'); b.frieze(-49,-10,-47,'z'); b.frieze(31,-10,-47,'z');
   for (const [x,z] of [[-32,47],[34,47],[-48,-47],[32,-47]]) b.anchor('Mural',x,-6,z,'p');
   for (const [x,z] of [[-20,-20],[20,20],[-28,10],[28,-10],[-8,26],[8,-26]]) b.bones(x,-41,z);
   b.anchor('Flooded undercroft',-20,-36,-26,'');
-  b.anchor('Puzzle',0,-46,-53,'p');
+  relPool(b, -74, 40, [[-33,-10,47,'z'],[33,-10,47,'z'],[-49,-10,-47,'z'],[31,-10,-47,'z']]);   // the puzzle antechamber: the pool (D72, D568)
   for (let i=0;i<10;i++){ const a = i/10*Math.PI*2; b.plinth(Math.round(Math.cos(a)*11),-57,Math.round(Math.sin(a)*11),i%2===0); }
   b.bossAltar(0,ST[4],1,'S'); b.boss(0,ST[4],6);
   for (const [x,z] of [[-9,-8],[9,-8],[-9,8],[9,8]]){ b.chain(x,-52,-50,z); b.bones(x,-57,z); }
@@ -1030,8 +1087,8 @@ function relV3(b){ /* 3: Monastery of the Shards. A square cloister round an ope
   for (let x=-18;x<=18;x++) if (Math.abs(x)>2) for (const z of [28,34]){ b.put(x,-11,z,'table',[1,0.6,0.9,0,-0.2,0]); if (x%4===0) b.put(x,-10,z,'candle',[0.2,0.4,0.2,0,-0.3,0]); }
   b.put(-20,-11,31,'lectern',[0.7,0.9,0.7,0,-0.05,0]); b.banner(21,-8,31,'x');
   for (let x=-2;x<=2;x++) for (let z=-2;z<=2;z++) if (Math.abs(x)===2 || Math.abs(z)===2) b.set(x,-11,z,'brick',[1,0.6,1,0,-0.2,0]);
-  for (const [x,z] of [[-23,-22],[-23,8],[-45,-10],[-45,20]]){ b.mural(x,-10,z,'x'); b.anchor('Mural',x,-6,z+1,'p'); }
-  b.anchor('Labyrinth',-36,-30,-36,''); b.anchor('Puzzle',0,-46,-52,'p');
+  for (const [x,z] of [[-23,-22],[-23,8],[-45,-10],[-45,20]]){ b.frieze(x,-10,z,'x'); b.anchor('Mural',x,-6,z+1,'p'); }
+  b.anchor('Labyrinth',-36,-30,-36,''); relPool(b, -66, -58, [[-23,-10,-22,'x'],[-23,-10,8,'x'],[-45,-10,-10,'x'],[-45,-10,20,'x']]);   // the pool (D72, D568)
   for (let i=0;i<10;i++){ const a = i/10*Math.PI*2; b.plinth(Math.round(Math.cos(a)*11),-57,Math.round(Math.sin(a)*11),i%2===0); }
   b.bossAltar(0,ST[4],1,'S'); b.boss(0,ST[4],6);
   for (const [x,z] of [[-9,-8],[9,-8],[-9,8],[9,8]]){ b.chain(x,-52,-50,z); b.bones(x,-57,z); }

@@ -12,7 +12,8 @@
  *     and each kept variant holds every trap block it records;
  *   - nothing over a floor trap (crumbling tiles, flame vents, the recall rune, a pit's lid): the cell above each is open (D465);
  *   - every puzzle's spots present, as its rule reads them (the counterweights, the rail yard traced as puzzle/RailYard follows its
- *     rails, the fitting stones' socket and spaced sill);
+ *     rails, the fitting stones' socket and spaced sill; the glyph murals' rows, the bell peal's board, bells and tiles, the founders'
+ *     stars straight over their floor tiles);
  *   - no cell of the base or of an overlay is ore (D434, D460: a copy's ore is only the veins it rolls from the candidates);
  *   - every arrow trap wired (D480): two tripwire hooks facing each other across the corridor, each hung on a solid block, string
  *     from one to the other; redstone lying on the block each hook hangs on and on the block behind every dispenser, joined as
@@ -346,11 +347,57 @@ const PUZZLE_CHECKS = {
       for (const o of others) if (o !== s && o.at[1] === s.at[1] && Math.abs(o.at[0] - s.at[0]) + Math.abs(o.at[2] - s.at[2]) === 1) out.push(`the sill spot at ${s.at} has the ${o.role} spot at ${o.at} beside it (D429)`);
     }
     return out;
-  }
+  },
+  /* the First Reliquary's three (D555 to D565, D568): each tile a Marked Tile facing as its spot says, with the cell in front of it open */
+  glyph_murals(P, m, tok) { return reliquaryTiles(P, m, tok, { 'mural glyph': 4, 'mural tally': 16, 'floor tile': 9 }, out => {
+    for (let n = 0; n < 4; n++) { const row = P.spots.slice(n * 5, n * 5 + 5);
+      if (row[0].role !== 'mural glyph' || row.slice(1).some(s => s.role !== 'mural tally')) out.push(`mural ${n + 1} is not its glyph tile then four tally tiles`);
+      else if (!straight(row)) out.push(`mural ${n + 1}'s five tiles are not a row in one wall`); }
+    const floor = P.spots.slice(20);
+    if (floor.some(s => s.role !== 'floor tile' || s.facing !== 'up' || s.at[1] !== floor[0].at[1])) out.push('the nine floor tiles are not one floor, facing up');
+  }); },
+  bell_peal(P, m, tok) { return reliquaryTiles(P, m, tok, { 'hymn tile': 25, bell: 5, 'bell tile': 5 }, out => {
+    const board = P.spots.slice(0, 25), bells = P.spots.slice(25, 30), tiles = P.spots.slice(30);
+    if (board.some(s => s.role !== 'hymn tile') || bells.some(s => s.role !== 'bell') || tiles.some(s => s.role !== 'bell tile')) out.push('its spots are not the board, the five bells, then their tiles');
+    for (let r = 0; r < 5; r++) if (!straight(board.slice(r * 5, r * 5 + 5)) || board[r * 5].at[1] !== board[0].at[1] - r) out.push(`the hymn board's row ${r + 1} is not a row under the one above`);
+    bells.forEach((b, i) => { const [x, y, z] = b.at, T0 = tokAt(m, tok, b.at), t = tiles[i];
+      if (!T0 || T0.role !== 'puzzle bell' || T0.attachment !== b.attachment || T0.facing !== b.facing) out.push(`bell ${i + 1} at ${b.at} is not a puzzle bell as recorded`);
+      const holder = b.attachment === 'ceiling' ? [x, y + 1, z] : b.attachment === 'floor' ? [x, y - 1, z] : null;
+      if (!holder || !isSolid(m, tok, holder)) out.push(`bell ${i + 1} at ${b.at} hangs on nothing (attachment ${b.attachment})`);
+      const sides = b.attachment === 'ceiling' ? Object.values(H4) : (b.facing === 'north' || b.facing === 'south') ? [[0, -1], [0, 1]] : [[-1, 0], [1, 0]];
+      if (!sides.some(([dx, dz]) => isOpen(m, tok, [x + dx, y, z + dz]))) out.push(`bell ${i + 1} at ${b.at} has no side a player can ring it from`);
+      if (t && !(Math.abs(t.at[0] - x) + Math.abs(t.at[2] - z) === 1 && t.at[1] <= y && t.at[1] >= y - 3)) out.push(`bell ${i + 1}'s tile at ${t.at} is not in front of it`); });
+  }); },
+  founders_stars(P, m, tok) { return reliquaryTiles(P, m, tok, { 'star tile': 25, 'lantern tile': 25 }, out => {
+    const stars = P.spots.slice(0, 25), lamps = P.spots.slice(25);
+    if (stars.some(s => s.role !== 'star tile' || s.facing !== 'down') || lamps.some(s => s.role !== 'lantern tile' || s.facing !== 'up')) out.push('its spots are not the 25 ceiling tiles, then the 25 floor tiles');
+    const cols = new Set(stars.map(s => s.at[0] + ',' + s.at[2]));
+    if (cols.size !== 25 || lamps.some(l => !cols.has(l.at[0] + ',' + l.at[2]) || !stars.some(s => s.at[0] === l.at[0] && s.at[2] === l.at[2] && s.at[1] > l.at[1])))
+      out.push('a floor tile is not straight under its own ceiling tile');
+  }); },
 };
 
 /* an arrow trap's wiring (D480), or why it would not fire: null when its hooks, string and redstone are as vanilla needs them */
 const H6 = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+/* the First Reliquary's tile puzzles: the role counts, every tile a Marked Tile facing as its spot says with the cell in front open, nothing listed twice */
+function reliquaryTiles(P, m, tok, counts, more) {
+  const out = [], n = {};
+  if (new Set(P.spots.map(s => key(...s.at))).size !== P.spots.length) out.push('a spot is listed twice');
+  for (const s of P.spots) { n[s.role] = (n[s.role] || 0) + 1; if (s.role === 'bell') continue;
+    const T0 = tokAt(m, tok, s.at), f = DV[s.facing];
+    if (!T0 || T0.role !== 'marked tile' || T0.facing !== s.facing) out.push(`its ${s.role} at ${s.at} is not a Marked Tile facing ${s.facing}`);
+    else if (!f || !isOpen(m, tok, [s.at[0] + f[0], s.at[1] + f[1], s.at[2] + f[2]])) out.push(`its ${s.role} at ${s.at} faces into a block`); }
+  for (const [r, c] of Object.entries(counts)) if (n[r] !== c) out.push(`${c} ${r} spots wanted, found ${n[r] || 0}`);
+  if (!out.length) more(out);
+  return out;
+}
+/* five spots in a straight row of touching cells on one level, all facing one way */
+function straight(row) {
+  if (row.length !== 5 || row.some(s => s.facing !== row[0].facing || s.at[1] !== row[0].at[1])) return false;
+  const d = [row[1].at[0] - row[0].at[0], row[1].at[2] - row[0].at[2]];
+  return Math.abs(d[0]) + Math.abs(d[1]) === 1 && row.every((s, i) => s.at[0] === row[0].at[0] + d[0] * i && s.at[2] === row[0].at[2] + d[1] * i);
+}
+
 function wiring(v, baseMap, tok) {
   const m = new Map(baseMap); for (const [x, y, z, t] of v.cells) m.set(key(x, y, z), t);
   const kind = at => { const t = m.get(key(...at)); return t === undefined ? (at[1] < 0 ? 'land' : 'air') : tok[t].k; };

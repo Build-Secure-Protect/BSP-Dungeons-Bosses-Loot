@@ -358,6 +358,8 @@ def by_role(dungeon, t, pal=0):
         return trap("sand_spout", {"pouring": "false"}, full=True)
     if r == "sealing lever":
         return trap("sealing_lever", {"facing": f, "lit": "false"}, full=True)
+    if r == "puzzle bell":                 # the bell peal's bells (D561, D577): vanilla bells, hung as the page hangs them
+        return B("bell", {"attachment": t["attachment"], "facing": t["facing"], "powered": "false"}, full=False)
     raise KeyError(f"no block for the role {r!r}")
 
 

@@ -282,6 +282,12 @@ All notable changes to BSP-Dungeons-Bosses-Loot are written here. The format fol
   - each form has a Boss Altar with the Legendary chest on its step, a recorded vault door and entrance, and its boss at standing level;
   - each version rolls 20 to 40 blocks of Tetrium and Illyrium ore in small veins (deepslate ores on the lower two levels), none in the arena form;
   - the arena form is a form of its own (`arena`), and the page's viewer no longer stops drawing when the cut hides every block of one kind.
+- The First Reliquary's three puzzles are laid out on its page, in all four forms; each copy will roll one:
+  - **The glyph murals:** four murals in the chapels (in the Monastery, four of the monks' cells), each a glyph tile and four tally tiles in the wall. There are nine floor tiles in the puzzle antechamber. The four chapel murals are drawn five blocks wide, and a copy that rolls this puzzle has the puzzle's murals in their place.
+  - **The bell peal:** the hymn board's 25 tiles on the inside wall at the foot of the bell tower that is a way in. Five bells hang from the ceiling of a gallery along the antechamber's east wall, reached by a short stair, each with its tile in the gallery floor in front of it. In the arena form, the board is on the antechamber's west wall and the bells stand on its floor.
+  - **The founders' stars:** a 5 by 5 grid of tiles in the antechamber's ceiling over the same grid in its floor.
+  - The arena form's antechamber is six blocks wider, so each puzzle fits beside its stair.
+  - `tools/export_checks.js` checks each of the three as its rule reads it, and `tools/structure_palette.py` writes a puzzle's bells as vanilla bells hung as the page hangs them.
 
 ### Changed
 - Dev runs only: the fitting stones' socket GameTest no longer fails at a roll whose rock and first stone fill whole rows, leaving no open cell where a bar of four across cannot lie; it lets the boss return until the roll leaves one, as it already did until the socket had rock.
