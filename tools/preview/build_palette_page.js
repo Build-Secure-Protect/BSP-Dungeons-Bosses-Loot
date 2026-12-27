@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /*
- * Writes tools/preview/carvers_deep_palettes.html: the Carvers' Deep in real blocks, three palettes to pick from (D364, D432).
+ * Writes a dungeon in real blocks, three palettes to pick from (D364): tools/preview/carvers_deep_palettes.html (D432) and
+ * tools/preview/first_reliquary_palettes.html (D566).
  *
- *   node tools/preview/build_palette_page.js
+ *   node tools/preview/build_palette_page.js [carvers_deep | first_reliquary | all]     (carvers_deep when none is named)
  *
- * The page's builders, kits and the three designs are copied out of tools/preview/carvers_deep_versions.html when this runs,
+ * The page's builders, kits and designs are copied out of the dungeon's versions page when this runs,
  * so the palette page always draws the same copies as the versions page. Each palette maps every page kind (and the shape
  * class a kit draws it in, as tools/export_dungeon.js names them) to a vanilla or BSP-Core block, and every block gets a
  * small pixel texture drawn in the page. Every copy rolls one of the three (D440, D443); tools/structure_palette.py holds them
@@ -13,13 +14,15 @@
  */
 'use strict';
 const fs = require('fs'), path = require('path');
-const DIR = __dirname, SRC = path.join(DIR, 'carvers_deep_versions.html'), OUT = path.join(DIR, 'carvers_deep_palettes.html');
+const DIR = __dirname;
 
-/* ---------- the builders, out of the versions page ---------- */
-const html = fs.readFileSync(SRC, 'utf8');
-const s0 = html.indexOf('/* ---------- palette: block kinds ---------- */'), s1 = html.indexOf('/* ---------- the viewer');
-if (s0 < 0 || s1 < 0) throw new Error('the versions page no longer has its palette or viewer markers');
-const builders = html.slice(s0, s1).split('\n').filter(l => !l.startsWith("document.getElementById('legend')")).join('\n');
+/* ---------- the builders, out of a versions page ---------- */
+function buildersOf(src){
+  const html = fs.readFileSync(path.join(DIR, src), 'utf8');
+  const s0 = html.indexOf('/* ---------- palette: block kinds ---------- */'), s1 = html.indexOf('/* ---------- the viewer');
+  if (s0 < 0 || s1 < 0) throw new Error(src + ' no longer has its palette or viewer markers');
+  return html.slice(s0, s1).split('\n').filter(l => !l.startsWith("document.getElementById('legend')")).join('\n');
+}
 
 /* ---------- the blocks: a texture for each (pattern and colours), shared by the palettes ---------- */
 /* patterns: noise, strata, bricks, small, tiles, polished, chiseled, cobble, planks, log, ore, shelf, staves, metal, bars, chain,
@@ -158,22 +161,17 @@ const GROUPS = [['Rock faces', ['stone']], ['Galleries and walls', ['brick', 'mo
   ['Timber', ['dwood', 'plank', 'wood', 'trapdoor']], ['Ore (middle and large copies)', ['oreM', 'oreMD']]];
 
 /* ---------- the page ---------- */
-const page = `<!DOCTYPE html>
+function pageOf(D){ return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Carvers' Deep in real blocks: three palettes</title>
+<title>${D.title}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday: a designer's board of the three block palettes a quarry dungeon's copies roll between
-   IDEA the same carved copy dressed three ways (each copy rolls one), turning in the viewer, every block laid out on a swatch board under it
-   PICTURE one large turning voxel cutaway with palette keys A / B / C, designs 1 / 2 / 3 and sizes S / M / L; three swatch boards below
-   COLOUR BSP dark board: ground #0F1115, panels #10151C, slots #0C0E12; teal for the picked palette
-   TYPE Silkscreen for labels and keys, IBM Plex Sans for text
-   LAYOUT title band; viewer left with its card right (stacked under 900px); three boards in a row; picks */
+${D.voice}
 :root{color-scheme:dark;--bg:#0F1115;--panel:#10151C;--slot:#0C0E12;--dim:#2A2F3A;--muted:#9AA3B5;--ink:#E6E9F0;--teal:#19D3B0;--violet:#B58CFF;--gold:#FFD23A;--red:#FF6B5C}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
@@ -222,40 +220,40 @@ ol li{margin:4px 0}
 </head>
 <body>
 <header class="band wrap">
-  <h1>The Carvers' Deep in real blocks: three palettes</h1>
-  <p class="lede">The same copies as the versions page, dressed in the blocks a copy is written in. Every Carvers' Deep copy picks one of the three palettes at random when it is made, a third each, and keeps it. Only the stone, brick, timber and cut-stone dress changes between them; the furniture, rails, chains, lanterns, liquids, ore and loose gravel are the same in all three, and our own blocks (vault door, altar, Marked Tiles, puzzle pieces, the trap blocks) and the chests keep the stand-in colours of the versions page, since their looks are already chosen. Drag to turn, scroll or use + and &minus; to zoom; CUT opens the copy down its middle and PEEL lifts away the levels above.</p>
+  <h1>${D.title}</h1>
+  ${D.lede}
 </header>
 
 <section class="band wrap" id="deep">
   <h2>One copy, three dresses</h2>
-  <p class="lede">A, B and C show each palette; 1, 2 and 3 switch designs (Open Pit, Slanted Mine, Workshop Terraces); S, M and L switch sizes. The blocks are drawn as small pixel textures close to the game's, at the stand-ins' shapes.</p>
+  ${D.keys}
   <div class="dg">
-    <div class="view" id="v-cd"></div>
-    <div class="card" id="c-cd"></div>
+    <div class="view" id="v-${D.key}"></div>
+    <div class="card" id="c-${D.key}"></div>
   </div>
 </section>
 
 <section class="band wrap" id="boards">
   <h2>Every block of each palette</h2>
   <p class="lede">What each page kind becomes in each palette, grouped by what it is for. Click a palette's name to show it in the viewer.</p>
-  <div class="boards" id="b-cd"></div>
+  <div class="boards" id="b-${D.key}"></div>
 </section>
 
 <section class="band wrap">
   <h2>How a copy picks</h2>
-  <p class="note">Each copy rolls its palette from its own seed, after its traps, puzzle and rooms, so the same seed always makes the same copy in the same palette. The rooms, traps, chests, guards and puzzle are the same whichever palette it rolls; only the blocks named here change. The small (arena) copies roll theirs too.</p>
+  ${D.pick}
   <p class="note">Sample copies and stand-in colours for our own blocks; the textures are drawn by this page, not the game's own.</p>
 </section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
-${builders}
+${D.builders}${D.extra}
 /* ======================= THE PALETTES (written by tools/preview/build_palette_page.js) ======================= */
-const BLOCKS = ${JSON.stringify(BLOCKS)};
-const ALIAS = ${JSON.stringify(ALIAS)};
-const PAL = ${JSON.stringify(PAL)};
-const GROUPS = ${JSON.stringify(GROUPS)};
+const BLOCKS = ${JSON.stringify(D.blocks)};
+const ALIAS = ${JSON.stringify(D.alias)};
+const PAL = ${JSON.stringify(D.PAL)};
+const GROUPS = ${JSON.stringify(D.GROUPS)};
 /* the shape class of a stand-in's scale, as tools/export_dungeon.js names it */
 function shapeClass(s){ if (!s) return 'full'; const [sx,sy,sz,,oy] = s;
   if (sx >= 0.95 && sz >= 0.95) return sy >= 0.95 ? 'full' : (oy < 0 ? 'low' : oy > 0 ? 'high' : 'mid');
@@ -352,6 +350,7 @@ function makeViewer(setKey){
       else { const id = blockFor(st.pal, e.t, e.s); if (id){ g = 'b:' + id; uses.set(id, (uses.get(id)||0) + 1); } else g = (K[e.t]||[])[1] ? 'flat:glow' : 'flat:lit'; }
       if (!groups.has(g)) groups.set(g, []); groups.get(g).push(e); }
     for (const [g, arr] of groups){ const m = new THREE.InstancedMesh(box, g.startsWith('b:') ? mat(g.slice(2)) : flat[g.slice(5)], arr.length);
+      m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(arr.length*3), 3);   /* every mesh has its colours, even one the cut hides whole: its material may be compiled with them */
       m.userData = {vox:arr, flat:!g.startsWith('b:')}; m.renderOrder = g === 'flat:grass' ? 2 : 0; meshes.push(m); scene.add(m); }
     if (earth) scene.remove(earth);
     const [g0x,g1x,g0z,g1z] = d.g, ew = g1x-g0x+1, ed = g1z-g0z+1;
@@ -381,7 +380,7 @@ function makeViewer(setKey){
   }
   function renderCard(c, d, uses){
     const P = PAL[st.pal], total = [...uses.values()].reduce((a,b) => a+b, 0), most = [...uses].sort((a,b) => b[1]-a[1]).slice(0,10);
-    card.innerHTML = '<h3>' + st.pal + ': ' + P.name + '</h3><p>' + P.text + '</p><p class="note">' + c.design + ': ' + c.name + ', ' + CDZ[c.size].word + (c.size==='S' ? ' (arena form)' : '') + '. ' + c.sizeText + '</p>'
+    card.innerHTML = '<h3>' + st.pal + ': ' + P.name + '</h3><p>' + P.text + '</p><p class="note">' + ${D.note} + '</p>'
       + '<div class="stats"><div class="stat"><b>' + d.size[0] + ' × ' + d.size[1] + '</b><span>footprint, blocks</span></div><div class="stat"><b>' + d.depth + '</b><span>deepest, blocks down</span></div><div class="stat"><b>' + uses.size + '</b><span>kinds of block</span></div></div>'
       + '<h3 style="margin-top:6px">The blocks most used here</h3><div class="uses" id="uses"></div>';
     const u = card.querySelector('#uses');
@@ -393,7 +392,7 @@ function makeViewer(setKey){
   { const gap = document.createElement('span'); gap.className = 'gap'; top.appendChild(gap); }
   const designKeys = [...new Set(set.concepts.map(c => c.design))].map(dk => { const c = set.concepts.find(x => x.design===dk), k = document.createElement('button'); k.className = 'key big'; k.textContent = dk; k.title = c.name; k.dataset.v = dk; k.addEventListener('click', () => { st.design = dk; show(); }); top.appendChild(k); return k; });
   { const gap = document.createElement('span'); gap.className = 'gap'; top.appendChild(gap); }
-  const sizeKeys = ['S','M','L'].map(sk => { const k = document.createElement('button'); k.className = 'key big'; k.textContent = sk; k.title = CDZ[sk].word + (sk==='S' ? ' (arena form)' : ''); k.dataset.v = sk; k.addEventListener('click', () => { st.size = sk; show(); }); top.appendChild(k); return k; });
+  const sizeKeys = ${D.sizes}.map(sk => { const k = document.createElement('button'); k.className = 'key big'; k.textContent = sk; k.title = CDZ[sk].word + (sk==='S' ? ' (arena form)' : ''); k.dataset.v = sk; k.addEventListener('click', () => { st.size = sk; show(); }); top.appendChild(k); return k; });
   function key(text, fn, pressed){ const k = document.createElement('button'); k.className = 'key'; k.textContent = text; if (pressed !== undefined) k.setAttribute('aria-pressed', pressed); k.addEventListener('click', () => fn(k)); bar.appendChild(k); return k; }
   function slider(text, min, max, val, fn){ const w = document.createElement('label'); w.className = 'range'; w.textContent = text; const r = document.createElement('input'); r.type = 'range'; r.min = min; r.max = max; r.value = val; r.addEventListener('input', () => fn(+r.value)); w.appendChild(r); bar.appendChild(w); return r; }
   const cutR = slider('CUT', -40, 40, 1, v => { st.cut = v; aim(); apply(); });
@@ -429,7 +428,7 @@ function makeViewer(setKey){
 }
 /* ---------- the swatch boards ---------- */
 function boards(view){
-  const host = document.getElementById('b-cd');
+  const host = document.getElementById('b-${D.key}');
   for (const p of Object.keys(PAL)){
     const P = PAL[p], el = document.createElement('div'); el.className = 'board'; el.dataset.p = p;
     const h = document.createElement('h3'), btn = document.createElement('button'); btn.textContent = p + ': ' + P.name; btn.addEventListener('click', () => { if (view) view.pick(p); document.getElementById('deep').scrollIntoView({behavior: reduced ? 'auto' : 'smooth'}); }); h.appendChild(btn); el.appendChild(h);
@@ -445,16 +444,135 @@ function boards(view){
     host.appendChild(el);
   }
 }
-const view = makeViewer('cd');
+const view = makeViewer('${D.set}');
 boards(view);
 document.querySelectorAll('.board').forEach(el => el.classList.toggle('on', el.dataset.p === 'A'));
 }
 </script>
 </body>
 </html>
-`;
+`; }
+
+/* ---------- the First Reliquary (D566): its own blocks, its three palettes and its page ---------- */
+const REL_BLOCKS = { ...BLOCKS,
+  'terracotta': ['noise', '#985e43', '#87523a', '#a66a4e'],
+  'light_blue_terracotta': ['noise', '#716d8a', '#625e79', '#7f7b98'],
+  'purple_terracotta': ['noise', '#764656', '#663c4a', '#845161'],
+  'oxidized_cut_copper': ['tiles', '#4fab90', '#3b8a73', '#62c2a5'],
+  'prismarine_bricks': ['bricks', '#63aca0', '#4a8b80', '#7cc3b6'],
+  'amethyst_block': ['cluster', '#8561c2', '#6845a0', '#b38ef3'],
+  'red_wall_banner': ['carpet', '#a12722', '#7d1c18', '#c9a227'],
+  'blue_wall_banner': ['carpet', '#35399d', '#272a78', '#c9a227'],
+  'purple_wall_banner': ['carpet', '#7b2fbe', '#5c2290', '#c9a227'],
+  'red_carpet': ['carpet', '#a12722', '#7d1c18', '#b8352f'],
+  'blue_carpet': ['carpet', '#35399d', '#272a78', '#4448b3'],
+  'purple_carpet': ['carpet', '#7b2fbe', '#5c2290', '#8e40d1'],
+  'quartz_bricks': ['bricks', '#ebe5de', '#cfc8bf', '#f6f2ed'],
+  'chiseled_quartz_block': ['chiseled', '#e7e2da', '#c9c2b8', '#f5f1ec'],
+  'smooth_quartz': ['polished', '#ece6df', '#d6cfc6', '#f7f3ee'],
+  'quartz_pillar': ['log', '#ebe5de', '#d3ccc3', '#f6f2ed'],
+  'quartz_block': ['polished', '#e9e3dc', '#d1cac1', '#f4f0eb'],
+  'diorite': ['noise', '#bcbcbc', '#9d9d9d', '#d8d8d8'],
+  'polished_blackstone_bricks': ['bricks', '#302a33', '#1f1b22', '#3e3742'],
+  'cracked_polished_blackstone_bricks': ['bricks', '#2c262f', '#1b181e', '#3a333e', 'crack'],
+  'chiseled_polished_blackstone': ['chiseled', '#35303a', '#211d25', '#47404c'],
+  'polished_blackstone': ['polished', '#35303a', '#252129', '#433d48'],
+  'polished_basalt': ['strata', '#5a5a5e', '#454549', '#6b6b70'],
+  'deepslate': ['strata', '#505055', '#3d3d42', '#606065'],
+  'birch_log': ['log', '#d8d7d2', '#4a4a43', '#e8e7e2'],
+  'birch_planks': ['planks', '#c0af79', '#a49565', '#cfbf88'],
+  'birch_trapdoor': ['trapdoor', '#cdbd85', '#a49565', '#dccb94'],
+  'coarse_dirt': ['noise', '#77553b', '#5d412c', '#8a6749'],
+  'skeleton_skull': ['flat', '#d6d1c0', '#b8b2a0', '#e6e2d4'],
+  'moss_carpet': ['carpet', '#596e2d', '#4a5c25', '#6c8538'],
+  'hanging_roots': ['cluster', '#a1735c', '#7d5947', '#b8876e'],
+  'azalea_leaves': ['noise', '#5a7425', '#45591c', '#6e8c2f', '#c56ba6'],
+  'bell': ['metal', '#d9a838', '#9c7522', '#f2cd5e'],
+  'honeycomb_block': ['small', '#e5a22c', '#c07f19', '#f3be4a'],
+  'bsp_core:tetrium_ore': ['ore', '#7e7e7e', '#6d6d6d', '#8f8f8f', '#8a6fcf'],
+  'bsp_core:deepslate_tetrium_ore': ['ore', '#4a4a4e', '#3a3a3e', '#58585c', '#7a5fbf'],
+  'bsp_core:illyrium_ore': ['ore', '#7e7e7e', '#6d6d6d', '#8f8f8f', '#2fd3b0'],
+  'bsp_core:deepslate_illyrium_ore': ['ore', '#4a4a4e', '#3a3a3e', '#58585c', '#24b294']
+};
+const REL_ALIAS = { ...ALIAS, 'quartz_slab': 'quartz_block', 'smooth_quartz_slab': 'smooth_quartz', 'diorite_wall': 'diorite',
+  'polished_blackstone_brick_slab': 'polished_blackstone_bricks', 'polished_blackstone_slab': 'polished_blackstone',
+  'polished_blackstone_wall': 'polished_blackstone', 'birch_fence': 'birch_planks', 'birch_slab': 'birch_planks',
+  'spruce_trapdoor': 'spruce_trapdoor' };
+/* what every Reliquary palette shares: the Carvers' Deep's furniture, plus the temple's own; gold is honeycomb, which looks gold and is worth little */
+const REL_COMMON = { ...COMMON,
+  gold: { '*': 'honeycomb_block', panel: 'light_weighted_pressure_plate' },
+  tet: { '*': 'amethyst_cluster', full: 'bsp_core:tetrium_ore' }, ill: { '*': 'sea_lantern', full: 'bsp_core:illyrium_ore' },
+  oreT: 'bsp_core:tetrium_ore', oreI: 'bsp_core:illyrium_ore', oreTD: 'bsp_core:deepslate_tetrium_ore', oreID: 'bsp_core:deepslate_illyrium_ore',
+  soil: 'coarse_dirt', skull: 'skeleton_skull', moss: 'moss_carpet', root: 'hanging_roots', leaf: 'azalea_leaves', bell: 'bell' };
+const REL_PAL = {
+  A: { name: 'Stone brick and deepslate', short: 'Weathered grey',
+    text: 'The versions page in real blocks. Stone-brick naves going mossy and cracked, deepslate bricks and tiles on the crypt levels, chiselled stone brick for the carved trims and polished andesite for stairs, plinths and sarcophagi. The murals are faded terracotta with glyphs of weathered green copper; red banners and carpets. Spruce timber. It sits in ordinary overworld stone without a seam.',
+    dress: { ...REL_COMMON,
+      stone: 'stone', brick: { '*': 'stone_bricks', low: 'stone_brick_slab' }, mossy: 'mossy_stone_bricks', cracked: 'cracked_stone_bricks',
+      deep: 'deepslate_bricks', deeptile: 'deepslate_tiles', chis: 'chiseled_stone_bricks',
+      polish: { '*': 'polished_andesite', prop: 'polished_andesite_slab' }, plinth: 'polished_andesite', sarc: 'polished_andesite',
+      mural: 'terracotta', glyph: 'oxidized_cut_copper', banner: 'red_wall_banner', carpet: 'red_carpet',
+      dwood: { '*': 'spruce_fence', full: 'spruce_log' }, wood: { '*': 'spruce_planks', prop: 'spruce_slab' }, table: 'spruce_slab',
+      slab: 'smooth_stone_slab', trapdoor: 'spruce_trapdoor', phead: 'stone_bricks' } },
+  B: { name: 'Quartz and calcite', short: 'White marble',
+    text: 'A white marble temple over a grey crypt. Quartz-brick naves weathering to diorite and mossy stone brick, calcite rock, chiselled quartz trims, smooth quartz stairs and sarcophagi and quartz pillars for the plinths; the crypt levels in stone brick and smooth stone. The murals are pale blue terracotta with prismarine glyphs; blue banners and carpets. Birch timber. The brightest of the three: it stands out of any hillside.',
+    dress: { ...REL_COMMON,
+      stone: 'calcite', brick: { '*': 'quartz_bricks', low: 'quartz_slab' }, mossy: 'mossy_stone_bricks', cracked: 'diorite',
+      deep: 'stone_bricks', deeptile: 'smooth_stone', chis: 'chiseled_quartz_block',
+      polish: { '*': 'smooth_quartz', prop: 'smooth_quartz_slab' }, plinth: 'quartz_pillar', sarc: 'quartz_block',
+      mural: 'light_blue_terracotta', glyph: 'prismarine_bricks', banner: 'blue_wall_banner', carpet: 'blue_carpet',
+      dwood: { '*': 'birch_fence', full: 'birch_log' }, wood: { '*': 'birch_planks', prop: 'birch_slab' }, table: 'birch_slab',
+      slab: 'smooth_quartz_slab', trapdoor: 'birch_trapdoor', phead: 'quartz_bricks' } },
+  C: { name: 'Blackstone and deepslate', short: 'Shadowed',
+    text: 'A dark temple. Polished blackstone-brick naves breaking into cracked bricks and mossy cobble, deepslate rock, deepslate tiles and polished deepslate on the crypt levels, chiselled blackstone trims, polished blackstone stairs, chiselled deepslate plinths and basalt sarcophagi. The murals are purple terracotta with amethyst glyphs that pick up the shards\' colour; purple banners and carpets. Dark oak timber. The gloomiest of the three; lanterns and candles read strongly against it.',
+    dress: { ...REL_COMMON,
+      stone: 'deepslate', brick: { '*': 'polished_blackstone_bricks', low: 'polished_blackstone_brick_slab' }, mossy: 'mossy_cobblestone',
+      cracked: 'cracked_polished_blackstone_bricks', deep: 'deepslate_tiles', deeptile: 'polished_deepslate', chis: 'chiseled_polished_blackstone',
+      polish: { '*': 'polished_blackstone', prop: 'polished_blackstone_slab' }, plinth: 'chiseled_deepslate', sarc: 'polished_basalt',
+      mural: 'purple_terracotta', glyph: 'amethyst_block', banner: 'purple_wall_banner', carpet: 'purple_carpet',
+      dwood: { '*': 'dark_oak_fence', full: 'dark_oak_log' }, wood: { '*': 'dark_oak_planks', prop: 'dark_oak_slab' }, table: 'dark_oak_slab',
+      slab: 'polished_blackstone_slab', trapdoor: 'dark_oak_trapdoor', phead: 'polished_blackstone_bricks' } }
+};
+const REL_GROUPS = [['Naves and walls', ['brick', 'mossy', 'cracked']], ['Crypt levels', ['deep', 'deeptile']],
+  ['Carved and polished', ['chis', 'polish', 'plinth', 'sarc']], ['Murals, banners and carpets', ['mural', 'glyph', 'banner', 'carpet']],
+  ['Rock and fill', ['stone', 'gravel', 'soil']], ['Timber', ['dwood', 'wood', 'table', 'trapdoor']], ['Gold trims', ['gold']],
+  ['Ore (the three versions, not the arena form)', ['oreT', 'oreI', 'oreTD', 'oreID']]];
+/* the viewer's copies: the three versions and the arena form, each its own key */
+const REL_EXTRA = `
+SETS.relp = { el:'v-rel', card:'c-rel', concepts: SETS.rel.concepts.map(c => ({ ...c, design:c.id, size:'M', sizeText:'Levels: ' + c.floors.replace(/^\\d+: /, '') + '.' }))
+  .concat([{ id:'arena', design:'4', size:'M', name:'Arena form', build:relA, seed:SETS.rel.concepts[0].seed, axis:'x',
+    sizeText:'Levels: nave, antechamber, crypt. The same for all three versions; for Region Guard\\'s arenas and staff placement, never in new land.' }]) };`;
+
+/* ---------- the dungeons ---------- */
+const DUNGEONS = {
+  carvers_deep: { src: 'carvers_deep_versions.html', out: 'carvers_deep_palettes.html', key: 'cd', set: 'cd', extra: '',
+    title: "The Carvers' Deep in real blocks: three palettes", sizes: "['S','M','L']", PAL, GROUPS, blocks: BLOCKS, alias: ALIAS,
+    voice: "/* VOICE everyday: a designer's board of the three block palettes a quarry dungeon's copies roll between\n   IDEA the same carved copy dressed three ways (each copy rolls one), turning in the viewer, every block laid out on a swatch board under it\n   PICTURE one large turning voxel cutaway with palette keys A / B / C, designs 1 / 2 / 3 and sizes S / M / L; three swatch boards below\n   COLOUR BSP dark board: ground #0F1115, panels #10151C, slots #0C0E12; teal for the picked palette\n   TYPE Silkscreen for labels and keys, IBM Plex Sans for text\n   LAYOUT title band; viewer left with its card right (stacked under 900px); three boards in a row; picks */",
+    lede: "<p class=\"lede\">The same copies as the versions page, dressed in the blocks a copy is written in. Every Carvers' Deep copy picks one of the three palettes at random when it is made, a third each, and keeps it. Only the stone, brick, timber and cut-stone dress changes between them; the furniture, rails, chains, lanterns, liquids, ore and loose gravel are the same in all three, and our own blocks (vault door, altar, Marked Tiles, puzzle pieces, the trap blocks) and the chests keep the stand-in colours of the versions page, since their looks are already chosen. Drag to turn, scroll or use + and &minus; to zoom; CUT opens the copy down its middle and PEEL lifts away the levels above.</p>",
+    keys: "<p class=\"lede\">A, B and C show each palette; 1, 2 and 3 switch designs (Open Pit, Slanted Mine, Workshop Terraces); S, M and L switch sizes. The blocks are drawn as small pixel textures close to the game's, at the stand-ins' shapes.</p>",
+    pick: "<p class=\"note\">Each copy rolls its palette from its own seed, after its traps, puzzle and rooms, so the same seed always makes the same copy in the same palette. The rooms, traps, chests, guards and puzzle are the same whichever palette it rolls; only the blocks named here change. The small (arena) copies roll theirs too.</p>",
+    note: "c.design + ': ' + c.name + ', ' + CDZ[c.size].word + (c.size==='S' ? ' (arena form)' : '') + '. ' + c.sizeText" },
+  first_reliquary: { src: 'first_reliquary_versions.html', out: 'first_reliquary_palettes.html', key: 'rel', set: 'relp', extra: REL_EXTRA,
+    title: 'The First Reliquary in real blocks: three palettes', sizes: '[]', PAL: REL_PAL, GROUPS: REL_GROUPS, blocks: REL_BLOCKS, alias: REL_ALIAS,
+    voice: `/* VOICE everyday: a designer's board of the three block palettes a sunken temple's copies could be written in
+   IDEA the same temple dressed three ways, turning in the viewer, every block laid out on a swatch board under it
+   PICTURE one large turning voxel cutaway with palette keys A / B / C and copies 1 / 2 / 3 / 4; three swatch boards below
+   COLOUR BSP dark board: ground #0F1115, panels #10151C, slots #0C0E12; teal for the picked palette
+   TYPE Silkscreen for labels and keys, IBM Plex Sans for text
+   LAYOUT title band; viewer left with its card right (stacked under 900px); three boards in a row; picks */`,
+    lede: '<p class="lede">The same copies as the versions page, dressed in the blocks a copy would be written in: three palettes to pick from. Only the stone, brick, carving, mural, cloth and timber dress changes between them; the furniture, chains, lanterns, candles, bells, liquids and our own blocks stay the same. Pick one, two or all three; with more than one, each copy rolls one when it is made and keeps it.</p>',
+    keys: '<p class="lede">A, B and C show each palette; 1, 2 and 3 switch versions (Cruciform Cathedral, Twin Naves, Monastery of the Shards) and 4 shows the arena form. The blocks are drawn as small pixel textures close to the game’s, at the stand-ins’ shapes. The versions are about 160 blocks across, so give each a moment to draw.</p>',
+    pick: '<p class="note">If more than one palette is picked, each copy rolls its palette from its own seed, after its traps, puzzle and rooms, so the same seed always makes the same copy in the same palette. The rooms, traps, chests, guards and puzzle are the same whichever palette it rolls; only the blocks named here change. The arena form rolls one too.</p>',
+    note: "c.design + ': ' + c.name + '. ' + c.sizeText" }
+};
+
 if (require.main === module){
-  fs.writeFileSync(OUT, page);
-  console.log(path.relative(process.cwd(), OUT) + ': ' + page.length + ' bytes, ' + Object.keys(PAL).length + ' palettes, ' + Object.keys(BLOCKS).length + ' textured blocks');
+  const arg = process.argv[2] || 'carvers_deep', names = arg === 'all' ? Object.keys(DUNGEONS) : [arg];
+  for (const name of names){
+    const D = DUNGEONS[name]; if (!D) throw new Error('no palette page for ' + name + '; known: ' + Object.keys(DUNGEONS).join(', '));
+    const page = pageOf({ ...D, builders: buildersOf(D.src) }), out = path.join(DIR, D.out);
+    fs.writeFileSync(out, page);
+    console.log(path.relative(process.cwd(), out) + ': ' + page.length + ' bytes, ' + Object.keys(D.PAL).length + ' palettes, ' + Object.keys(D.blocks).length + ' textured blocks');
+  }
 }
-module.exports = { PAL, BLOCKS, ALIAS };
+module.exports = { PAL, BLOCKS, ALIAS, DUNGEONS };

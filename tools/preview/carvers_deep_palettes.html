@@ -1527,6 +1527,7 @@ function makeViewer(setKey){
       else { const id = blockFor(st.pal, e.t, e.s); if (id){ g = 'b:' + id; uses.set(id, (uses.get(id)||0) + 1); } else g = (K[e.t]||[])[1] ? 'flat:glow' : 'flat:lit'; }
       if (!groups.has(g)) groups.set(g, []); groups.get(g).push(e); }
     for (const [g, arr] of groups){ const m = new THREE.InstancedMesh(box, g.startsWith('b:') ? mat(g.slice(2)) : flat[g.slice(5)], arr.length);
+      m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(arr.length*3), 3);   /* every mesh has its colours, even one the cut hides whole: its material may be compiled with them */
       m.userData = {vox:arr, flat:!g.startsWith('b:')}; m.renderOrder = g === 'flat:grass' ? 2 : 0; meshes.push(m); scene.add(m); }
     if (earth) scene.remove(earth);
     const [g0x,g1x,g0z,g1z] = d.g, ew = g1x-g0x+1, ed = g1z-g0z+1;

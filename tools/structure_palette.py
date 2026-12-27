@@ -18,7 +18,7 @@ for each dungeon. Read by tools/gen_structures.py; the pages keep their coloured
 MOD = "bsp_dungeons_bosses_loot"
 
 # D212: each dungeon's stone for our blocks (the temple stone's blocks have no prefix)
-STONE = {"carvers_deep": ""}
+STONE = {"carvers_deep": "", "first_reliquary": ""}
 
 # D14, D358: the four tiers' tables
 TABLES = {"B": f"{MOD}:chests/dungeon_basic", "M": f"{MOD}:chests/dungeon_mid", "E": f"{MOD}:vault/epic", "L": f"{MOD}:altar/legendary"}
@@ -181,9 +181,108 @@ CARVERS_C = _over(
     altar={"*": B("smooth_basalt")},
 )
 
+# ---- the First Reliquary (D566, D572 to D574): three palettes, each copy rolling one; gold trims as honeycomb (D573) ----
+def _wall_banner(colour):
+    return B(f"{colour}_wall_banner", {"facing": "north"}, conn="lean", full=False)
+
+
+# what every Reliquary palette adds to the Carvers' Deep's furniture: the temple's own kinds, its ore, honeycomb gold
+_RELIQUARY = _over(
+    CARVERS_A,
+    gold={"*": B("honeycomb_block"), "panel": B("light_weighted_pressure_plate", {"power": "0"}, full=False)},
+    tet={"*": B("amethyst_cluster", {"facing": "up", "waterlogged": "false"}, full=False), "full": B("bsp_core:tetrium_ore")},
+    ill={"*": B("sea_lantern"), "full": B("bsp_core:illyrium_ore")},
+    oreT={"*": B("bsp_core:tetrium_ore")},
+    oreI={"*": B("bsp_core:illyrium_ore")},
+    oreTD={"*": B("bsp_core:deepslate_tetrium_ore")},
+    oreID={"*": B("bsp_core:deepslate_illyrium_ore")},
+    moss={"*": B("moss_carpet", full=False)},
+    root={"*": B("hanging_roots", {"waterlogged": "false"}, full=False)},
+    leaf={"*": B("azalea_leaves", {"distance": "7", "persistent": "true", "waterlogged": "false"}, full=False)},
+    bell={"*": B("bell", {"attachment": "floor", "facing": "north", "powered": "false"}, full=False)},
+)
+
+# Palette A, stone brick and deepslate: the versions page in real blocks; terracotta murals, copper glyphs, red cloth, spruce
+RELIQUARY_A = _over(
+    _RELIQUARY,
+    plinth={"*": B("polished_andesite")},
+    sarc={"*": B("polished_andesite")},
+    mural={"*": B("terracotta")},
+    glyph={"*": B("oxidized_cut_copper")},
+    banner={"*": _wall_banner("red")},
+    carpet={"*": B("red_carpet", full=False)},
+    dwood={"*": B("spruce_fence", {"waterlogged": "false"}, conn="fence", full=False), "full": B("spruce_log", {"axis": "y"})},
+    wood={"*": B("spruce_planks"), "prop": slab("spruce_slab")},
+)
+
+# Palette B, quartz and calcite: a white marble temple over a grey crypt; blue terracotta murals, prismarine glyphs, blue cloth, birch
+RELIQUARY_B = _over(
+    RELIQUARY_A,
+    stone={"*": B("calcite")},
+    brick={"*": B("quartz_bricks"), "low": slab("quartz_slab"), "high": slab("quartz_slab", "top")},
+    mossy={"*": B("mossy_stone_bricks")},
+    cracked={"*": B("diorite")},
+    deep={"*": B("stone_bricks")},
+    deeptile={"*": B("smooth_stone")},
+    chis={"*": B("chiseled_quartz_block")},
+    polish={"*": B("smooth_quartz"), "low": slab("smooth_quartz_slab"), "high": slab("smooth_quartz_slab", "top"),
+            "prop": slab("smooth_quartz_slab"), "post": B("diorite_wall", conn="wall", full=False), "small": slab("smooth_quartz_slab")},
+    plinth={"*": B("quartz_pillar", {"axis": "y"})},
+    sarc={"*": B("quartz_block")},
+    mural={"*": B("light_blue_terracotta")},
+    glyph={"*": B("prismarine_bricks")},
+    banner={"*": _wall_banner("blue")},
+    carpet={"*": B("blue_carpet", full=False)},
+    gravel={"*": B("gravel", conn="fall", stand=B("diorite"))},
+    ladderback={"*": B("diorite")},
+    dwood={"*": B("birch_fence", {"waterlogged": "false"}, conn="fence", full=False), "full": B("birch_log", {"axis": "y"})},
+    wood={"*": B("birch_planks"), "prop": slab("birch_slab")},
+    table={"*": slab("birch_slab", "top")},
+    slab={"*": slab("smooth_quartz_slab")},
+    trapdoor={"*": B("birch_trapdoor", {"facing": "north", "half": "top", "open": "false", "powered": "false", "waterlogged": "false"}, conn="trapdoor", full=False)},
+    phead={"*": B("quartz_bricks")},
+    sealdoor={"*": B("quartz_bricks")},
+    sandtrap={"*": B("air", full=False), "full": B("quartz_bricks")},
+    door={"*": B("smooth_quartz")},
+    altar={"*": B("smooth_quartz")},
+)
+
+# Palette C, blackstone and deepslate: a dark temple; purple terracotta murals, amethyst glyphs, purple cloth, dark oak
+RELIQUARY_C = _over(
+    RELIQUARY_A,
+    stone={"*": B("deepslate", {"axis": "y"})},
+    brick={"*": B("polished_blackstone_bricks"), "low": slab("polished_blackstone_brick_slab"), "high": slab("polished_blackstone_brick_slab", "top")},
+    mossy={"*": B("mossy_cobblestone")},
+    cracked={"*": B("cracked_polished_blackstone_bricks")},
+    deep={"*": B("deepslate_tiles")},
+    deeptile={"*": B("polished_deepslate")},
+    chis={"*": B("chiseled_polished_blackstone")},
+    polish={"*": B("polished_blackstone"), "low": slab("polished_blackstone_slab"), "high": slab("polished_blackstone_slab", "top"),
+            "prop": slab("polished_blackstone_slab"), "post": B("polished_blackstone_wall", conn="wall", full=False), "small": slab("polished_blackstone_slab")},
+    plinth={"*": B("chiseled_deepslate")},
+    sarc={"*": B("polished_basalt", {"axis": "y"})},
+    mural={"*": B("purple_terracotta")},
+    glyph={"*": B("amethyst_block")},
+    banner={"*": _wall_banner("purple")},
+    carpet={"*": B("purple_carpet", full=False)},
+    gravel={"*": B("gravel", conn="fall", stand=B("cobbled_deepslate"))},
+    ladderback={"*": B("cobbled_deepslate")},
+    dwood={"*": B("dark_oak_fence", {"waterlogged": "false"}, conn="fence", full=False), "full": B("dark_oak_log", {"axis": "y"})},
+    wood={"*": B("dark_oak_planks"), "prop": slab("dark_oak_slab")},
+    table={"*": slab("dark_oak_slab", "top")},
+    slab={"*": slab("polished_blackstone_slab")},
+    trapdoor={"*": B("dark_oak_trapdoor", {"facing": "north", "half": "top", "open": "false", "powered": "false", "waterlogged": "false"}, conn="trapdoor", full=False)},
+    phead={"*": B("polished_blackstone_bricks")},
+    sealdoor={"*": B("polished_blackstone_bricks")},
+    sandtrap={"*": B("air", full=False), "full": B("polished_blackstone_bricks")},
+    door={"*": B("polished_blackstone")},
+    altar={"*": B("polished_blackstone")},
+)
+
 # D440, D442: each dungeon's palettes; a copy rolls one of them (D443). The first is the one older files carry alone.
 PALETTES = {
     "carvers_deep": [("A", "andesite and stone brick", CARVERS_A), ("B", "granite and mud brick", CARVERS_B), ("C", "tuff and deepslate", CARVERS_C)],
+    "first_reliquary": [("A", "stone brick and deepslate", RELIQUARY_A), ("B", "quartz and calcite", RELIQUARY_B), ("C", "blackstone and deepslate", RELIQUARY_C)],
 }
 
 
@@ -397,9 +496,9 @@ console.log(JSON.stringify([...out].sort()));"""
         pairs = json.loads(subprocess.run(["node", "-e", code, str(root / "export_dungeon.js"), str(page), str(root / "export_dungeon.js")],
                                           check=True, capture_output=True, text=True).stdout)
         shown = None
-        if (root / "preview" / "build_palette_page.js").exists() and dungeon == "carvers_deep":
-            shown = json.loads(subprocess.run(["node", "-e", "console.log(JSON.stringify(require(process.argv[1]).PAL))", str(root / "preview" / "build_palette_page.js")],
-                                              check=True, capture_output=True, text=True).stdout)
+        if (root / "preview" / "build_palette_page.js").exists():
+            shown = json.loads(subprocess.run(["node", "-e", "const D = require(process.argv[1]).DUNGEONS[process.argv[2]]; console.log(JSON.stringify(D ? D.PAL : null))",
+                                               str(root / "preview" / "build_palette_page.js"), dungeon], check=True, capture_output=True, text=True).stdout)
         for pal, (letter, name, _) in enumerate(PALETTES[dungeon]):
             missing0, differ0 = missing, differ
             for pair in pairs:
