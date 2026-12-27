@@ -277,6 +277,11 @@ All notable changes to BSP-Dungeons-Bosses-Loot are written here. The format fol
 - The First Reliquary's three palettes, of which each copy will pick one: stone brick and deepslate; quartz and calcite; blackstone and deepslate. Its gold trims are honeycomb blocks. They are in `tools/structure_palette.py`; no First Reliquary copy is written yet.
   - The page of the three, `tools/preview/first_reliquary_palettes.html`, shows the three versions and the arena form in each palette. `tools/preview/build_palette_page.js` now writes any dungeon's palette page (`carvers_deep`, `first_reliquary` or `all`), and `python3 tools/structure_palette.py` checks both dungeons' palettes against their pages.
   - The palette pages' viewer no longer stops drawing when the cut hides every block of one kind.
+- The First Reliquary's page (`tools/preview/first_reliquary_versions.html`) is ready for the exporter, though no form is exported yet:
+  - it uses the Carvers' Deep's newer kits, so every trap block, Sealing Room, pit and arrow trap is recorded;
+  - each form has a Boss Altar with the Legendary chest on its step, a recorded vault door and entrance, and its boss at standing level;
+  - each version rolls 20 to 40 blocks of Tetrium and Illyrium ore in small veins (deepslate ores on the lower two levels), none in the arena form;
+  - the arena form is a form of its own (`arena`), and the page's viewer no longer stops drawing when the cut hides every block of one kind.
 
 ### Changed
 - Dev runs only: the fitting stones' socket GameTest no longer fails at a roll whose rock and first stone fill whole rows, leaving no open cell where a bar of four across cannot lie; it lets the boss return until the roll leaves one, as it already did until the socket had rock.
