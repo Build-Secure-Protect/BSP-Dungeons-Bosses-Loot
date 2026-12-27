@@ -165,8 +165,9 @@ function buildForm(T, c, open, rollKinds) {
     b.st = { rooms: 0, cor: {}, sec: [] }; b.tSalt = base.tSalt; b.trapSeed = base.trapSeed; b.recs = []; return b;
   };
   const traps = base.deferred.traps.map((args, i) => {
-    const variants = [];
+    const variants = [], skip = (args[6] && args[6].skip) || [];   // D584: the traps the page says cannot fit at this spot
     for (const band of ['mild', 'mid', 'deadly']) for (const kind of T.TRAPS[band]) {
+      if (skip.includes(kind)) continue;
       const depths = kind === 'shallow pit' ? [3, 4, 5] : kind === 'deep pit' ? [8, 9, 10, 11, 12] : [null];
       for (const depth of depths) {
         const b = clone(); b.trapForce = { kind, depth }; b.trapDepth = null; T.Builder.prototype.trapSpot.apply(b, args); b.trapForce = null;
@@ -176,7 +177,7 @@ function buildForm(T, c, open, rollKinds) {
         variants.push({ kind, band, depth: real == null ? (kind === 'spike pit' ? 6 : kind === 'lava pit' ? 4 : kind === 'crumbling tiles' ? 3 : 0) : real, b });
       }
     }
-    return { index: i, args, variants };
+    return { index: i, args, skip, variants };
   });
   const pools = base.deferred.pools.map(pool => pool.map(([code, rule, fn]) => { const b = clone(); fn(b); return { code, rule, b }; }));
   const rooms = base.deferred.rooms.map((a, i) => {
@@ -281,7 +282,7 @@ function assemble(T, dungeon, c, F, rollKinds) {
 
   const traps = F.traps.map(s => {
     const [x, y, z, axis, level, w] = s.args;
-    return { at: [x, y, z], axis, level, width: w || 3, variants: s.variants.map(v => ({ kind: v.kind, band: v.band, depth: v.depth,
+    return { at: [x, y, z], axis, level, width: w || 3, ...(s.skip.length ? { skip: s.skip } : {}), variants: s.variants.map(v => ({ kind: v.kind, band: v.band, depth: v.depth,
       cells: diff(v.b), blocks: trapCellsOf(v.b), rooms: thingsOf(v.b).filter(r => r.type === 'sealing room').map(r => r.inner),
       pits: thingsOf(v.b).filter(r => r.type === 'pit').map(r => ({ plate: r.plate, lid: r.lid })) })), dropped: [] };
   });

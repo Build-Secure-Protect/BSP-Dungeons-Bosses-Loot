@@ -123,10 +123,13 @@ function run(T, R, forms) {
       if (why) fail(`trap spot ${i} ${v.kind}${/pit$/.test(v.kind) ? ' ' + v.depth : ''}: ${why}`);
     }
     for (const band of ['mild', 'mid', 'deadly']) if (!keep.some(v => v.band === band)) fail(`trap spot ${i} at ${spot.at} keeps no ${band} trap`);
-    /* D455: every spot rolls every trap, so none is dropped */
-    for (const kind of Object.values(T.TRAPS).flat()) if (!keep.some(v => v.kind === kind)) fail(`trap spot ${i} at ${spot.at} keeps no ${kind} (D455)`);
+    /* D455: every spot rolls every trap, so none is dropped; D584: but those the page names as not fitting, never built */
+    const skip = spot.skip || [], kinds = Object.values(T.TRAPS).flat();
+    for (const kind of skip) if (!kinds.includes(kind)) fail(`trap spot ${i} at ${spot.at} leaves out ${kind}, which is no trap`);
+    for (const kind of kinds) if (!skip.includes(kind) && !keep.some(v => v.kind === kind)) fail(`trap spot ${i} at ${spot.at} keeps no ${kind} (D455)`);
     if (spot.dropped.length) fail(`trap spot ${i} at ${spot.at} drops ${spot.dropped.map(d => d.kind + (d.depth ? ' ' + d.depth : '')).join(', ')} (D455)`);
     note(`trap spot ${i} at ${spot.at.join(',')} (level ${spot.level}, ${spot.axis}): ${keep.length} variants kept, ${spot.dropped.length} dropped`
+      + (skip.length ? `, leaves out ${skip.join(', ')} (D584)` : '')
       + (spot.dropped.length ? ' (' + spot.dropped.map(d => d.kind + (d.depth ? ' ' + d.depth : '') + ': ' + d.why).join('; ') + ')' : ''));
   });
 

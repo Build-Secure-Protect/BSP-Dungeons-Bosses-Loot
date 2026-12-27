@@ -290,6 +290,11 @@ All notable changes to BSP-Dungeons-Bosses-Loot are written here. The format fol
   - `tools/export_checks.js` checks each of the three as its rule reads it, and `tools/structure_palette.py` writes a puzzle's bells as vanilla bells hung as the page hangs them.
 - `tools/export_dungeon.js` keeps each overlay as a layer over the finished form, holding only the blocks it changes, and `tools/export_checks.js` checks reach through a grid of numbers. A dungeon as large as the First Reliquary now exports without running out of memory, and every export runs several times faster. The Carvers' Deep's nine forms export exactly as before.
 - `tools/gen_structures.py` sets a mural or glyph the page draws as a thin panel flush into the wall behind it, and stops if a panel has no single wall.
+- All four forms of the First Reliquary (its three versions and the arena form) now export with every check passing:
+  - each trap spot moves along its corridor, past pillars, to a stretch where every trap fits; where its corridor is narrower than three or lower than four, a trap bay three wide and four high is cut round it. Where its own corridor has no such stretch, it moves to the nearest one on its level.
+  - a spot with no place where every trap fits rolls only the traps that fit there: no arrow traps where a room lies right behind its walls, no Sealing Room where its walls cannot close, no pit that would come within two blocks of a room below. The exporter leaves those traps out of the spot and the checks accept exactly those. Six of the 31 spots leave some out.
+  - a floor trap clears every prop on its cells, and a banner with no wall beside it moves to the nearest wall or is left out.
+  - the page dresses its rooms after its trap spots are placed, as the exporter does, so the page and the export place every spot alike; a room's murals never stand in a corner, and a garden's pool is never laid under rubble.
 
 ### Changed
 - Dev runs only: the fitting stones' socket GameTest no longer fails at a roll whose rock and first stone fill whole rows, leaving no open cell where a bar of four across cannot lie; it lets the boss return until the roll leaves one, as it already did until the socket had rock.
