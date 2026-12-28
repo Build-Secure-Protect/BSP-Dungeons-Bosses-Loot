@@ -39,15 +39,24 @@ DUNGEONS = [
         "salt": 1846203917,  # D491: in none of the pack's 47 JSON sets on 2026-12-23
         "biomes": ["#minecraft:is_overworld"],
     },
+    {
+        "dungeon": "first_reliquary",
+        # three versions, one design each: a third each (D100); the arena form is placed only, never made with new land (D567)
+        "forms": ["1", "2", "3"],
+        "spacing": 96, "separation": 48,  # rare (D61, D569)
+        "salt": 2018775206,  # D491: in none of the pack's JSON sets on 2026-12-28 (tools/check_structure_salts.py)
+        "biomes": ["#minecraft:is_overworld"],
+    },
 ]
 
 NO_DUNGEONS = ["#minecraft:is_ocean", "#minecraft:is_deep_ocean", "#minecraft:is_river", "#minecraft:is_beach", "minecraft:stony_shore"]
 
 
 def structure_json(dungeon, form):
-    """A form's structure (our own type, D355): its file, the dungeon's land tag (D492), no spawn overrides (D20)."""
-    known = {d["dungeon"] for d in DUNGEONS}
-    biomes = f"#{MOD}:has_structure/{dungeon}" if dungeon in known else []
+    """A form's structure (our own type, D355): its file, the dungeon's land tag (D492) where the form is made with new land
+    (none for a form the set leaves out, as the First Reliquary's arena form, D567), no spawn overrides (D20)."""
+    made = {(d["dungeon"], f) for d in DUNGEONS for f in d["forms"]}
+    biomes = f"#{MOD}:has_structure/{dungeon}" if (dungeon, form) in made else []
     return {"type": f"{MOD}:dungeon", "dungeon": f"{MOD}:{dungeon}/{form}",
             "biomes": biomes, "spawn_overrides": {}, "step": STEP, "terrain_adaptation": "none"}
 

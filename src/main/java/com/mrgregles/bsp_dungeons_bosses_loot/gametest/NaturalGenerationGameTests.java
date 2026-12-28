@@ -538,10 +538,12 @@ public class NaturalGenerationGameTests {
         Registry<Structure> reg = structures(level);
         Set<String> tagged = reg.getTag(LOCATE).map(t -> t.stream().map(x -> x.unwrapKey().orElseThrow().location().toString()).collect(Collectors.toSet())).orElse(Set.of());
         check(tagged.equals(FORMS.stream().map(f -> MOD + ":carvers_deep_" + f).collect(Collectors.toSet())), "the locate tag holds " + tagged);
-        // D41: nothing else points to a copy (no explorer map, no eye, no other tag)
+        // D41: nothing else points to a copy (no explorer map, no eye, no other tag): a dungeon's own tag names only its forms
         reg.getTags().forEach(p -> {
-            if (p.getFirst().equals(LOCATE)) return;
-            p.getSecond().stream().forEach(x -> check(!(x.value() instanceof DungeonStructure), "the tag " + p.getFirst().location() + " names " + x.unwrapKey().orElseThrow().location()));
+            ResourceLocation tag = p.getFirst().location();
+            boolean own = tag.getNamespace().equals(MOD) && NaturalGeneration.DUNGEONS.containsKey(tag.getPath());
+            p.getSecond().stream().forEach(x -> check(!(x.value() instanceof DungeonStructure d) || own && NaturalGeneration.dungeonOf(d.dungeon()).equals(tag.getPath()),
+                    "the tag " + tag + " names " + x.unwrapKey().orElseThrow().location()));
         });
         // the command reads the tag and each form's id; an unknown tag is refused. The GameTest server makes its world
         // without the dungeons' sets (build.gradle), so there it finds none; a dev server run with the GameTests finds one

@@ -20,7 +20,9 @@ import java.util.Optional;
 
 /**
  * The mod's own pick of a dungeon's form at a start with new land (D527 to D529), in place of the game's weighted draw.
- * The size is rolled first (small, middle, large, a third each) and kept: that size's designs are tried in a rolled order,
+ * Only the forms of the dungeon's structure set take part (an arena form only placed does not, D567). The size is rolled
+ * first (small, middle, large, a third each; the First Reliquary's versions 1, 2 and 3 are three sizes of one design each,
+ * so a third each too, D100) and kept: that size's designs are tried in a rolled order,
  * and only when none of them stands are the other two sizes tried, in a rolled order, each with its designs in a rolled
  * order. The first form in that order that stands by its own rules ({@link DungeonStructure#ownPoint}) is the one named.
  *
@@ -103,9 +105,24 @@ public final class FormPick {
         return named;
     }
 
+    /**
+     * The forms of {@code dungeon} made with new land: those its structure set ({@code bsp_dungeons_bosses_loot:<dungeon>})
+     * holds, so a form only placed (the First Reliquary's arena form, D567) is never tried; every form where it has no set.
+     */
+    public static Map<ResourceLocation, ResourceLocation> madeForms(net.minecraft.core.RegistryAccess access, String dungeon) {
+        Map<ResourceLocation, ResourceLocation> out = forms(access.registryOrThrow(Registries.STRUCTURE), dungeon);
+        net.minecraft.world.level.levelgen.structure.StructureSet set = access.registryOrThrow(Registries.STRUCTURE_SET)
+                .get(new ResourceLocation(com.mrgregles.bsp_dungeons_bosses_loot.BspDungeonsBossesLoot.MODID, dungeon));
+        if (set == null) return out;
+        java.util.Set<ResourceLocation> inSet = new java.util.HashSet<>();
+        for (net.minecraft.world.level.levelgen.structure.StructureSet.StructureSelectionEntry e : set.structures()) e.structure().unwrapKey().ifPresent(k -> inSet.add(k.location()));
+        out.keySet().retainAll(inSet);
+        return out;
+    }
+
     private static Optional<ResourceLocation> pick(Structure.GenerationContext context, String dungeon) {
         Registry<Structure> structures = context.registryAccess().registryOrThrow(Registries.STRUCTURE);
-        for (ResourceLocation id : order(context.seed(), context.chunkPos(), forms(structures, dungeon))) {
+        for (ResourceLocation id : order(context.seed(), context.chunkPos(), madeForms(context.registryAccess(), dungeon))) {
             if (structures.get(id) instanceof DungeonStructure d && d.ownPoint(asked(context, d)).isPresent()) return Optional.of(id);
         }
         return Optional.empty();

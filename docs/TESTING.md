@@ -902,3 +902,17 @@ Arenas:
 
 - [ ] Stop the server with a copy half loaded and start it again: the rest of the copy (ore included) is written as before and it is still one copy.
 - [ ] The same in single player and on a Mohist server.
+
+## DBL-8b3c: the First Reliquary made with new land (2026-12-28, unreleased)
+Use a new world (or land never visited) on a server with the jar and the pack. Copies are rare: about one region in 25 holds one with the rules as they are, so expect thousands of blocks between them.
+
+- [ ] `/locate structure #bsp_dungeons_bosses_loot:first_reliquary` names a place; travelling there, a Reliquary copy stands in that chunk.
+- [ ] Copies found that way are versions 1, 2 and 3 about equally, never the arena form; none stands in a sea, a river or on a beach, or with an edge reaching into one.
+- [ ] A copy found in new land works as a placed one: `/dbl_dev seal` names its puzzle, turn and palette; its guards (zombies and skeletons) wake; its traps, chests and puzzle work.
+- [ ] The Structure Compass lists it (note how) and points where `/locate` does.
+- [ ] The server log has no "Structure set salt clash" line with the pack's mods.
+- [ ] With `firstReliquary = false` in `config/bsp_dungeons_bosses_loot-common.toml` and a restart, `/locate` finds no Reliquary and new land has none, while the Carvers' Deep still comes; set back to `true` and restart: Reliquaries again.
+- [ ] `/dbl place first_reliquary arena` still places the arena form.
+- [ ] On a Mohist server, the same.
+
+DBL-8b3c (2026-12-28) measured in a dev world's noise only (the game's own biomes, no pack): 41 and 36 of 1,024 regions on seeds 20261224 and 7777 hold a copy; most starts are refused because the 160-block footprint touches water (the middle in about 40 % of starts, a corner in about 28 %, water between the corners in about 19 %) and the slope rule refuses another 11 %.

@@ -43,7 +43,7 @@ import java.util.function.BooleanSupplier;
  *   copy already started finishes its chunks. A dungeon switched on again while the server runs comes back at the next
  *   start, when the game lists each world's structure sets again.</li>
  *   <li><b>The land</b> (D492, D31, D381): a form's biomes are its JSON's (all of {@code #minecraft:is_overworld} for the
- *   Carvers' Deep) without any biome of {@link #NO_DUNGEONS} (seas, rivers, beaches, stony shores). {@link DungeonStructure} also asks
+ *   Carvers' Deep and the First Reliquary's versions) without any biome of {@link #NO_DUNGEONS} (seas, rivers, beaches, stony shores). {@link DungeonStructure} also asks
  *   the same of its footprint's four corners. Forge 1.20.1's structure modifiers never reach {@code Structure.biomes()},
  *   which the game reads for this, so the structure answers it itself ({@link Biomes}).</li>
  *   <li><b>The salt</b> (D491): each dungeon's set has its own salt; at every server start any other loaded set sharing
@@ -59,7 +59,7 @@ public final class NaturalGeneration {
     /** The config file, outside the world folder, so a season reset keeps it (D493). */
     public static final String FILE = BspDungeonsBossesLoot.MODID + "-common.toml";
     /** The dungeons made with new land, by the name their files' folder carries, and their config keys. */
-    public static final Map<String, String> DUNGEONS = Map.of("carvers_deep", "carversDeep");
+    public static final Map<String, String> DUNGEONS = Map.of("carvers_deep", "carversDeep", "first_reliquary", "firstReliquary");
 
     /**
      * Dev runs only: {@code -Dbsp_dungeons_bosses_loot.test_worlds_without_dungeons=true}, set by {@code build.gradle} on
@@ -80,6 +80,8 @@ public final class NaturalGeneration {
                 "a copy already started still finishes its chunks. Switching one back on takes effect at the next server start.")
                 .push("naturalGeneration");
         SWITCHES.put("carvers_deep", b.comment("The Carvers' Deep, in the overworld's land.").define(DUNGEONS.get("carvers_deep"), true));
+        SWITCHES.put("first_reliquary", b.comment("The First Reliquary, in the overworld's land (its three versions; the arena form is only placed).")
+                .define(DUNGEONS.get("first_reliquary"), true));
         b.pop();
         SPEC = b.build();
     }
