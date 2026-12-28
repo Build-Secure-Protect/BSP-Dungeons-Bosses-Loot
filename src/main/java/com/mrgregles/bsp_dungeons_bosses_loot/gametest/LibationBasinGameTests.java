@@ -753,11 +753,10 @@ public class LibationBasinGameTests {
     @GameTest(template = EMPTY, timeoutTicks = 200, batch = "dbl_basin_far")
     public void a_room_not_all_loaded_is_left_alone_and_nothing_loads_its_chunks(GameTestHelper h) {
         // a spot of the room far to the west, in land that is not loaded (its own batch: nothing runs beside it)
-        BlockPos far = h.absolutePos(new BlockPos(5, 2, 5)).offset(-480, 0, 0);
+        BlockPos far = DungeonStructureGameTests.westOfTheTests(h, new BlockPos(5, 2, 5), 480);
         int fx = far.getX() >> 4, fz = far.getZ() >> 4;
         check(!h.getLevel().hasChunk(fx, fz), "the far chunk was already loaded; the test proves nothing");
-        BoundingBox wide = new BoundingBox(far.getX() - 1, h.absolutePos(BlockPos.ZERO).getY(), h.absolutePos(BlockPos.ZERO).getZ(),
-                h.absolutePos(new BlockPos(23, 9, 23)).getX(), h.absolutePos(new BlockPos(23, 9, 23)).getY(), h.absolutePos(new BlockPos(23, 9, 23)).getZ());
+        BoundingBox wide = DungeonStructureGameTests.reaching(h, far, 1, h.absolutePos(new BlockPos(23, 9, 23)));
         Basins b = new Basins(h, false, wide, far);
         h.setBlock(b.basins[0], DungeonBlocks.LIBATION_BASIN.get().defaultBlockState().setValue(LibationBasinBlock.SIZE, 9).setValue(LibationBasinBlock.LEVEL, 4));
         BossAltarGameTests.Listening a = b.player(GameType.SURVIVAL);

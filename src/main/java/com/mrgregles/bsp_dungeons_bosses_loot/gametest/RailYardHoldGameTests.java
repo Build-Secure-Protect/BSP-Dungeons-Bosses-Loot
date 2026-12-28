@@ -153,7 +153,7 @@ public class RailYardHoldGameTests {
         check(parts.railChunks().equals(want), "the made-up yard's rails touch " + parts.railChunks() + ", not " + want);
         // far to the west (its own batch: nothing runs beside it), two chunks loaded by this test alone: the start's (a),
         // and the one south of it (b), where only the switch's ways run on to the bays
-        BlockPos far = h.absolutePos(new BlockPos(5, 2, 5)).offset(-720, 0, 0);
+        BlockPos far = DungeonStructureGameTests.westOfTheTests(h, new BlockPos(5, 2, 5), 720);
         ChunkPos a = new ChunkPos(far), b = new ChunkPos(a.x, a.z + 1);
         check(!level.hasChunk(a.x, a.z) && !level.hasChunk(b.x, b.z), "the far land was already loaded; the test proves nothing");
         FarYard yard = new FarYard(level, a, far.getY());

@@ -242,6 +242,34 @@ public class DungeonStructureGameTests {
         return new BlockPos(c.getMiddleBlockX(), ORIGIN_Y, c.getMiddleBlockZ());
     }
 
+    /** The spawn's land the server keeps loaded: 11 chunks round its chunk, with two to spare. */
+    static final int SPAWN_CHUNKS = 13;
+
+    /**
+     * D590: a place {@code west} blocks west of the test's {@code rel}, for a test that needs land nothing else loads. The test
+     * server lays its tests out in one grid, in rows going east and south from 0, in its batches' order, so every test added
+     * in an earlier batch moves the test; where the place then falls in the spawn's land (always loaded) or the grid's (each
+     * test's chunks kept loaded), it moves north of both, keeping its x. Its land never depends on where the grid puts it.
+     */
+    static BlockPos westOfTheTests(GameTestHelper h, BlockPos rel, int west) {
+        BlockPos p = h.absolutePos(rel).offset(-west, 0, 0);
+        BlockPos spawn = h.getLevel().getSharedSpawnPos();
+        int sx = spawn.getX() >> 4, sz = spawn.getZ() >> 4;
+        boolean spawnLand = Math.abs((p.getX() >> 4) - sx) <= SPAWN_CHUNKS && Math.abs((p.getZ() >> 4) - sz) <= SPAWN_CHUNKS;
+        boolean grid = p.getX() >= -16 && p.getZ() >= -16;
+        if (!spawnLand && !grid) return p;
+        return new BlockPos(p.getX(), p.getY(), Math.min(p.getZ(), (Math.min(sz, 0) - SPAWN_CHUNKS - 2) * 16 + (p.getZ() & 15)));
+    }
+
+    /**
+     * A copy's box from the test's corner to {@code top} (the test's own space), reaching {@code margin} blocks west of
+     * {@code far} and as far north or south as holds it with that margin.
+     */
+    static BoundingBox reaching(GameTestHelper h, BlockPos far, int margin, BlockPos top) {
+        BlockPos corner = h.absolutePos(BlockPos.ZERO);
+        return new BoundingBox(far.getX() - margin, corner.getY(), Math.min(corner.getZ(), far.getZ() - margin), top.getX(), top.getY(), Math.max(top.getZ(), far.getZ() + margin));
+    }
+
     static List<ChunkPos> chunksOf(BoundingBox box) {
         List<ChunkPos> out = new ArrayList<>();
         for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) out.add(new ChunkPos(cx, cz));

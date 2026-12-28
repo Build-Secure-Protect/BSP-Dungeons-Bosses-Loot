@@ -98,6 +98,28 @@ public class UnderFluidGameTests {
         }
     }
 
+    /**
+     * D590: the land's own fluids round the site from {@code low} up to the bed (an aquifer, or water or lava a kept test
+     * world's earlier runs left there) set to stone, a waterlogged block dried, so the only fluid that can reach the copy is
+     * the one the test floods it with. Only land the test holds is touched.
+     */
+    static void dryLand(ServerLevel level, BlockPos mid, int half, int low, int bed) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int x = mid.getX() - half; x <= mid.getX() + half; x++) {
+            for (int z = mid.getZ() - half; z <= mid.getZ() + half; z++) {
+                for (int y = Math.max(low, level.getMinBuildHeight()); y < bed; y++) {
+                    BlockState st = level.getBlockState(p.set(x, y, z));
+                    if (st.getFluidState().isEmpty()) continue;
+                    if (st.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED)) {
+                        level.setBlock(p, st.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED, false), QUIET);
+                    } else {
+                        level.setBlock(p, Blocks.STONE.defaultBlockState(), QUIET);
+                    }
+                }
+            }
+        }
+    }
+
     /** The depth of fluid that covers the copy's box on {@code bed}, with some over it. */
     static int depth(DungeonFile f) {
         return f.sizeY - f.originY + 8;
@@ -210,6 +232,7 @@ public class UnderFluidGameTests {
                 .thenWaitUntil(() -> check(PlacementGameTests.landReady(level, mid, half + 2), "the land is not loaded yet"))
                 .thenExecute(() -> {
                     bed[0] = level.getChunkSource().getGenerator().getBaseHeight(mid.getX(), mid.getZ(), Heightmap.Types.WORLD_SURFACE_WG, level, level.getChunkSource().randomState());
+                    dryLand(level, mid, half + 2, bed[0] - f.originY - 8, bed[0]);
                     flood(level, mid, half, bed[0], depth(f), fluid);
                     Site s = Site.survey(level, form, seed, mid.getX(), mid.getZ(), List.of(), List.of());
                     site[0] = s;

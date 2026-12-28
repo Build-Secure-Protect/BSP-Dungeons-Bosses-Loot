@@ -820,11 +820,10 @@ public class SealingRoomGameTests {
     public void a_room_in_unloaded_land_goes_through_its_cycle_by_the_clock_and_loads_nothing(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         CopyIndex index = CopyIndex.get(level);
-        // a copy reaching far to the west (its own batch: nothing runs beside it), its room 470 blocks away. West, not north:
-        // the test server lays tests out in rows going east from x 0 and keeps every test's chunks loaded, and the rows
-        // reach further south with every test added, so only the west is sure to be unloaded land
+        // a copy reaching far to the west (its own batch: nothing runs beside it), its room 470 blocks away, in land nothing
+        // else loads wherever the test grid puts the test (D590)
         BlockPos near = h.absolutePos(new BlockPos(23, 9, 23));
-        BlockPos far = h.absolutePos(new BlockPos(6, 2, 5)).offset(-470, 0, 0);
+        BlockPos far = DungeonStructureGameTests.westOfTheTests(h, new BlockPos(6, 2, 5), 470);
         BoundingBox inner = new BoundingBox(far.getX(), far.getY(), far.getZ(), far.getX() + 6, far.getY() + 3, far.getZ() + 2);
         List<long[]> chunks = new ArrayList<>();
         for (int cx = (inner.minX() - 1) >> 4; cx <= (inner.maxX() + 1) >> 4; cx++) {
@@ -841,7 +840,7 @@ public class SealingRoomGameTests {
         spots.add(new TrapSpot(new BlockPos(inner.minX() + 3, inner.minY() - 1, inner.minZ() + 1), SealingRooms.PLATE_ID, Direction.NORTH, ""));
         spots.add(new TrapSpot(new BlockPos(inner.minX() + 3, inner.maxY() + 1, inner.minZ() + 1), SealingRooms.SPOUT_ID, Direction.NORTH, ""));
         spots.add(new TrapSpot(new BlockPos(inner.minX() + 4, inner.minY() + 2, inner.minZ() - 1), SealingRooms.LEVER_ID, Direction.SOUTH, ""));
-        BoundingBox box = new BoundingBox(far.getX() - 4, h.absolutePos(BlockPos.ZERO).getY(), h.absolutePos(BlockPos.ZERO).getZ(), near.getX(), near.getY(), near.getZ());
+        BoundingBox box = DungeonStructureGameTests.reaching(h, far, 4, near);
         DungeonCopy copy = index.register(box, false, spots, null, List.of(inner));
         // left in the middle of pouring, with the timer 10 ticks from opening it
         long now = level.getGameTime();

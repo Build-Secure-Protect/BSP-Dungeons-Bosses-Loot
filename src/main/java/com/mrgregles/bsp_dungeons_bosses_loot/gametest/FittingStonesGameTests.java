@@ -807,11 +807,10 @@ public class FittingStonesGameTests {
     @GameTest(template = EMPTY, timeoutTicks = 200, batch = "dbl_fitting_far")
     public void a_room_not_all_loaded_is_left_alone_and_nothing_loads_its_chunks(GameTestHelper h) {
         // a sill spot far to the west, in land that is not loaded (its own batch: nothing runs beside it)
-        BlockPos far = h.absolutePos(new BlockPos(5, 2, 5)).offset(-480, 0, 0);
+        BlockPos far = DungeonStructureGameTests.westOfTheTests(h, new BlockPos(5, 2, 5), 480);
         int fx = far.getX() >> 4, fz = far.getZ() >> 4;
         check(!h.getLevel().hasChunk(fx, fz), "the far chunk was already loaded; the test proves nothing");
-        BlockPos top = h.absolutePos(new BlockPos(23, 9, 23));
-        BoundingBox wide = new BoundingBox(far.getX() - 1, h.absolutePos(BlockPos.ZERO).getY(), h.absolutePos(BlockPos.ZERO).getZ(), top.getX(), top.getY(), top.getZ());
+        BoundingBox wide = DungeonStructureGameTests.reaching(h, far, 1, h.absolutePos(new BlockPos(23, 9, 23)));
         Fit f = new Fit(h, false, 4, 16, wide, far);
         BossAltarGameTests.Listening a = f.player(GameType.SURVIVAL);
         h.startSequence()

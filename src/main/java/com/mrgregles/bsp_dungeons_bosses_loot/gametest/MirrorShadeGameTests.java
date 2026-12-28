@@ -555,7 +555,9 @@ public class MirrorShadeGameTests {
         } else level.getChunkSource().removeRegionTicket(HOLD, pos, 2, pos);
     }
 
-    @GameTest(template = EMPTY, batch = "dbl_shade_unload", timeoutTicks = 900)
+    // D590: a long timeout, since the far chunk's creatures load off the server thread: a server catching up after a heavy
+    // batch runs its ticks back to back and would spend a short one before they come
+    @GameTest(template = EMPTY, batch = "dbl_shade_unload", timeoutTicks = 4800)
     public void a_shade_is_never_saved_and_is_gone_for_good_when_its_chunk_unloads(GameTestHelper h) {
         floor(h);
         Scene s = new Scene(h);
@@ -563,10 +565,9 @@ public class MirrorShadeGameTests {
         BlockPos at = new BlockPos(1, STAND_Y, 12);
         MirrorShadeBlockEntity mirror = mirror(h, at, Direction.EAST, true);
         s.looking(5.5, 12.5, at, Direction.EAST);
-        // a chunk far to the west (its own batch: nothing runs beside it), loaded by this test alone. West, not north: the
-        // test server lays tests out in rows going east from x 0 and keeps every test's chunks loaded, and the rows reach
-        // further south with every test added
-        BlockPos farPos = h.absolutePos(new BlockPos(5, 60, 5)).offset(-560, 0, 0);
+        // a chunk far to the west (its own batch: nothing runs beside it), loaded by this test alone: clear of the spawn's land
+        // and the test grid's wherever the grid puts the test (D590, DungeonStructureGameTests.westOfTheTests)
+        BlockPos farPos = DungeonStructureGameTests.westOfTheTests(h, new BlockPos(5, 60, 5), 560);
         ChunkPos far = new ChunkPos(farPos);
         if (level.hasChunk(far.x, far.z)) throw new GameTestAssertException("the far chunk was already loaded; the test proves nothing");
         Shade[] shade = new Shade[1];
@@ -784,9 +785,8 @@ public class MirrorShadeGameTests {
     public void the_look_the_shades_spot_and_the_hunt_load_no_chunk(GameTestHelper h) {
         Scene s = new Scene(h);
         ServerLevel level = h.getLevel();
-        // a mirror's place far to the west (its own batch: nothing runs beside it), in land that is not loaded (west, not
-        // north: see a_shade_is_never_saved_and_is_gone_for_good_when_its_chunk_unloads)
-        BlockPos far = h.absolutePos(new BlockPos(5, STAND_Y, 5)).offset(-470, 0, 0);
+        // a mirror's place far to the west (its own batch: nothing runs beside it), in land that is not loaded (D590)
+        BlockPos far = DungeonStructureGameTests.westOfTheTests(h, new BlockPos(5, STAND_Y, 5), 470);
         int cx = far.getX() >> 4, cz = far.getZ() >> 4;
         IntFunction<Boolean> loaded = dx -> level.hasChunk(cx + dx, cz);
         if (loaded.apply(0) || loaded.apply(1)) throw new GameTestAssertException("the far chunk was already loaded; the test proves nothing");

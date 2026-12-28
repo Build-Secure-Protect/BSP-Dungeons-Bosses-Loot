@@ -609,11 +609,10 @@ public class RailYardGameTests {
     @GameTest(template = EMPTY, timeoutTicks = 300, batch = "dbl_rail_far")
     public void a_yard_not_all_loaded_shows_nothing_makes_no_cart_and_a_lever_loaded_later_catches_up(GameTestHelper h) {
         // a spot of the yard far to the west, in land that is not loaded (its own batch: nothing runs beside it)
-        BlockPos far = h.absolutePos(new BlockPos(5, 2, 5)).offset(-480, 0, 0);
+        BlockPos far = DungeonStructureGameTests.westOfTheTests(h, new BlockPos(5, 2, 5), 480);
         int fx = far.getX() >> 4, fz = far.getZ() >> 4;
         check(!h.getLevel().hasChunk(fx, fz), "the far chunk was already loaded; the test proves nothing");
-        BlockPos top = h.absolutePos(new BlockPos(23, 9, 23));
-        BoundingBox wide = new BoundingBox(far.getX() - 1, h.absolutePos(BlockPos.ZERO).getY(), h.absolutePos(BlockPos.ZERO).getZ(), top.getX(), top.getY(), top.getZ());
+        BoundingBox wide = DungeonStructureGameTests.reaching(h, far, 1, h.absolutePos(new BlockPos(23, 9, 23)));
         TestYard t = new TestYard(h, false, wide, far);
         long[] seed = new long[1];
         h.startSequence()

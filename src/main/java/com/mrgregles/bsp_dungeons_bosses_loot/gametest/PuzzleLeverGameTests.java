@@ -514,11 +514,10 @@ public class PuzzleLeverGameTests {
     @GameTest(template = EMPTY, timeoutTicks = 300, batch = "dbl_lever_far")
     public void the_return_throws_only_loaded_sluices_and_a_sluice_loaded_later_catches_up(GameTestHelper h) {
         // a spot of the room far to the west, in land that is not loaded (its own batch: nothing runs beside it)
-        BlockPos far = h.absolutePos(new BlockPos(5, 2, 5)).offset(-480, 0, 0);
+        BlockPos far = DungeonStructureGameTests.westOfTheTests(h, new BlockPos(5, 2, 5), 480);
         int fx = far.getX() >> 4, fz = far.getZ() >> 4;
         check(!h.getLevel().hasChunk(fx, fz), "the far chunk was already loaded; the test proves nothing");
-        BoundingBox wide = new BoundingBox(far.getX() - 1, h.absolutePos(BlockPos.ZERO).getY(), h.absolutePos(BlockPos.ZERO).getZ(),
-                h.absolutePos(new BlockPos(23, 9, 23)).getX(), h.absolutePos(new BlockPos(23, 9, 23)).getY(), h.absolutePos(new BlockPos(23, 9, 23)).getZ());
+        BoundingBox wide = DungeonStructureGameTests.reaching(h, far, 1, h.absolutePos(new BlockPos(23, 9, 23)));
         Channels c = new Channels(h, false, wide, far);
         c.set(new Notch[]{Notch.LEFT, Notch.LEFT, Notch.LEFT}, Light.DIM);
         c.settle();
