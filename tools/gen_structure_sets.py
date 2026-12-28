@@ -12,7 +12,8 @@ For each dungeon in DUNGEONS:
   data/bsp_dungeons_bosses_loot/tags/worldgen/biome/has_structure/<dungeon>.json
       the biomes its forms' JSON names (D492)
   data/bsp_dungeons_bosses_loot/worldgen/structure/<dungeon>_<form>.json
-      each form's structure, through structure_json (tools/gen_structures.py writes the same with a form's file)
+      each form's structure, through structure_json (tools/gen_structures.py writes the same with a form's file); a
+      dungeon's "footprint" ("middle_half", D591) goes into its made forms' JSON
 and once:
   data/bsp_dungeons_bosses_loot/tags/worldgen/biome/no_dungeons.json
       the biomes no copy stands in, at its middle or at a corner of its footprint (D492, D31, D381, D500): seas, rivers, beaches, stony shores
@@ -46,6 +47,8 @@ DUNGEONS = [
         "spacing": 96, "separation": 48,  # rare (D61, D569)
         "salt": 2018775206,  # D491: in none of the pack's JSON sets on 2026-12-28 (tools/check_structure_salts.py)
         "biomes": ["#minecraft:is_overworld"],
+        # D591: the land rule and the slope bar read over the middle half of the 160-block footprint, where the cathedral is buried
+        "footprint": "middle_half",
     },
 ]
 
@@ -55,10 +58,14 @@ NO_DUNGEONS = ["#minecraft:is_ocean", "#minecraft:is_deep_ocean", "#minecraft:is
 def structure_json(dungeon, form):
     """A form's structure (our own type, D355): its file, the dungeon's land tag (D492) where the form is made with new land
     (none for a form the set leaves out, as the First Reliquary's arena form, D567), no spawn overrides (D20)."""
-    made = {(d["dungeon"], f) for d in DUNGEONS for f in d["forms"]}
+    made = {(d["dungeon"], f): d.get("footprint", "whole") for d in DUNGEONS for f in d["forms"]}
     biomes = f"#{MOD}:has_structure/{dungeon}" if (dungeon, form) in made else []
-    return {"type": f"{MOD}:dungeon", "dungeon": f"{MOD}:{dungeon}/{form}",
-            "biomes": biomes, "spawn_overrides": {}, "step": STEP, "terrain_adaptation": "none"}
+    out = {"type": f"{MOD}:dungeon", "dungeon": f"{MOD}:{dungeon}/{form}",
+           "biomes": biomes, "spawn_overrides": {}, "step": STEP, "terrain_adaptation": "none"}
+    # D591: how much of the footprint the land and slope rules read with new land, written only where it is not the whole
+    if made.get((dungeon, form), "whole") != "whole":
+        out["footprint"] = made[(dungeon, form)]
+    return out
 
 
 def write_json(path, value):

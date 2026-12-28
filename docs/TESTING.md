@@ -904,7 +904,7 @@ Arenas:
 - [ ] The same in single player and on a Mohist server.
 
 ## DBL-8b3c: the First Reliquary made with new land (2026-12-28, unreleased)
-Use a new world (or land never visited) on a server with the jar and the pack. Copies are rare: about one region in 25 holds one with the rules as they are, so expect thousands of blocks between them.
+Use a new world (or land never visited) on a server with the jar and the pack. Copies are rare: about one region in seven holds one (DBL-8b3d), so expect a few thousand blocks between them.
 
 - [ ] `/locate structure #bsp_dungeons_bosses_loot:first_reliquary` names a place; travelling there, a Reliquary copy stands in that chunk.
 - [ ] Copies found that way are versions 1, 2 and 3 about equally, never the arena form; none stands in a sea, a river or on a beach, or with an edge reaching into one.
@@ -916,3 +916,12 @@ Use a new world (or land never visited) on a server with the jar and the pack. C
 - [ ] On a Mohist server, the same.
 
 DBL-8b3c (2026-12-28) measured in a dev world's noise only (the game's own biomes, no pack): 41 and 36 of 1,024 regions on seeds 20261224 and 7777 hold a copy; most starts are refused because the 160-block footprint touches water (the middle in about 40 % of starts, a corner in about 28 %, water between the corners in about 19 %) and the slope rule refuses another 11 %.
+
+## DBL-8b3d: the First Reliquary's footprint read over its middle half (2026-12-28, unreleased)
+Use a new world on a server with the jar and the pack, and find several Reliquaries with `/locate structure #bsp_dungeons_bosses_loot:first_reliquary`.
+
+- [ ] Each copy's middle (the nave and crossing) sits on dry, fairly level ground; no copy stands with its middle in a sea or a river.
+- [ ] Where a copy's outer wings reach a slope's fall or a river's edge: note how it looks (wings open to the air at the side, a wall standing in the river, ground covering a surface part), and that no water or lava runs into a room or corridor.
+- [ ] The Carvers' Deep is unchanged: no copy reaches into a sea, a river or a beach.
+
+DBL-8b3d (2026-12-28) measured in a dev world's noise only (no pack): 156 and 136 of 1,024 regions on seeds 20261224 and 7777 hold a copy (41 and 36 before); in about 60 % of them the outer quarter of the footprint reaches water, mostly a river, and in about 40 % a corner of the whole footprint lies more than 12 blocks off the middle's surface.

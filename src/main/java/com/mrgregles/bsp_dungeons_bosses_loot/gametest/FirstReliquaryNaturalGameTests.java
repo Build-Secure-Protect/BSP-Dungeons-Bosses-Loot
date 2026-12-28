@@ -90,17 +90,74 @@ public class FirstReliquaryNaturalGameTests {
             check(s.dungeon().equals(new ResourceLocation(MOD, DUNGEON + "/" + f)), id(f) + " reads " + s.dungeon());
             check(s.spawnOverrides().isEmpty() && s.getModifiedStructureSettings().spawnOverrides().isEmpty(), id(f) + " overrides spawns");
             check(s.biomes() instanceof NaturalGeneration.Biomes n && n.base().unwrapKey().equals(Optional.of(HAS)), id(f) + "'s biomes are " + s.biomes());
+            check(s.footprint() == DungeonStructure.Footprint.MIDDLE_HALF, id(f) + " reads its " + s.footprint() + " footprint, not its middle half (D591)");
         }
+        for (String f : NaturalGenerationGameTests.FORMS) check(NaturalGenerationGameTests.form(level, f).footprint() == DungeonStructure.Footprint.WHOLE, "carvers_deep_" + f + " reads only part of its footprint");
         // D567: the arena form is placed only: in no set, in no biome, and the pick never tries it
         DungeonStructure arena = form(level, "arena");
         for (Map.Entry<ResourceKey<StructureSet>, StructureSet> e : ra.registryOrThrow(Registries.STRUCTURE_SET).entrySet()) {
             for (StructureSet.StructureSelectionEntry s : e.getValue().structures()) check(s.structure().value() != arena, "the set " + e.getKey().location() + " holds the arena form");
         }
+        check(arena.footprint() == DungeonStructure.Footprint.WHOLE, "the arena form reads " + arena.footprint());
         check(arena.biomes().size() == 0 && !arena.biomes().contains(NaturalGenerationGameTests.biome(level, Biomes.PLAINS)), "the arena form stands in " + arena.biomes().size() + " biomes");
         check(FormPick.madeForms(ra, DUNGEON).keySet().equals(VERSIONS.stream().map(FirstReliquaryNaturalGameTests::id).collect(Collectors.toSet())),
                 "the pick tries " + FormPick.madeForms(ra, DUNGEON).keySet());
         check(FormPick.forms(NaturalGenerationGameTests.structures(level), DUNGEON).size() == 4, "the dungeon has " + FormPick.forms(NaturalGenerationGameTests.structures(level), DUNGEON).size() + " forms, not four");
         check(FormPick.madeForms(ra, "carvers_deep").equals(FormPick.forms(NaturalGenerationGameTests.structures(level), "carvers_deep")), "the Carvers' Deep's pick leaves a form out");
+        h.succeed();
+    }
+
+    /**
+     * D591, as the rule words it, worked out apart from the structure's code: the middle on land; the middle half of the
+     * turned footprint (a quarter of its width and depth in from each side) on land at the middle's height, at its corners
+     * and every 16 blocks with its far edges; its corners' surface within 12 blocks of the middle's.
+     */
+    static NaturalGenerationGameTests.Ground half(World w, DungeonFile f, ChunkPos c) {
+        int x = c.getMiddleBlockX(), z = c.getMiddleBlockZ();
+        int y = w.generator().getBaseHeight(x, z, net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, w.heights(), w.random());
+        int oy = net.minecraft.util.Mth.clamp(y - f.originY, w.heights().getMinBuildHeight(), w.heights().getMaxBuildHeight() - f.sizeY) + f.originY;
+        if (!NaturalGenerationGameTests.land(w.biomeAt(x, oy, z))) return NaturalGenerationGameTests.Ground.MIDDLE_IN_WATER;
+        int[][] k = NaturalGenerationGameTests.corners(f, x, z, net.minecraft.world.level.block.Rotation.values()[NaturalGenerationGameTests.turnAt(w, f, c)]);
+        int ix = (k[3][0] - k[0][0] + 1) / 4, iz = (k[3][1] - k[0][1] + 1) / 4;
+        int minX = k[0][0] + ix, maxX = k[3][0] - ix, minZ = k[0][1] + iz, maxZ = k[3][1] - iz;
+        int[][] k4 = {{minX, minZ}, {maxX, minZ}, {minX, maxZ}, {maxX, maxZ}};
+        for (int[] q : k4) if (!NaturalGenerationGameTests.land(w.biomeAt(q[0], oy, q[1]))) return NaturalGenerationGameTests.Ground.CORNER_IN_WATER;
+        for (int px : NaturalGenerationGameTests.every16(minX, maxX)) for (int pz : NaturalGenerationGameTests.every16(minZ, maxZ))
+            if (!NaturalGenerationGameTests.land(w.biomeAt(px, oy, pz))) return NaturalGenerationGameTests.Ground.WATER_INSIDE;
+        for (int[] q : k4) {
+            int h = w.generator().getBaseHeight(q[0], q[1], net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, w.heights(), w.random());
+            if (Math.abs(h - y) > 12) return NaturalGenerationGameTests.Ground.STEEP;
+        }
+        return NaturalGenerationGameTests.Ground.LAND;
+    }
+
+    /**
+     * D591: over 400 starts of the test's overworld, version 1 stands by its own rules exactly where its middle half stands
+     * (on land, dry across, gentle at its corners), among them starts its whole footprint would refuse (water or a slope
+     * in its outer quarter), and never where the middle half reaches water or a slope; placing by command stands at all.
+     */
+    @GameTest(template = EMPTY, timeoutTicks = 600, batch = BATCH)
+    public void a_version_reads_only_the_middle_half_of_its_footprint_for_water_and_slope(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        World w = World.of(level);
+        DungeonStructure s = form(level, "1");
+        DungeonFile f = DungeonFile.get(s.dungeon());
+        check(f != null, "no file for version 1");
+        Map<String, Integer> seen = new java.util.TreeMap<>();
+        for (int i = 0; i < 400; i++) {
+            ChunkPos c = new ChunkPos((i % 20 - 10) * 13, (i / 20 - 10) * 13);
+            NaturalGenerationGameTests.Ground half = half(w, f, c), whole = NaturalGenerationGameTests.ground(w, f, c);
+            boolean stands = s.ownPoint(w.context(level, c, s.biomes()::contains)).isPresent();
+            check(stands == (half == NaturalGenerationGameTests.Ground.LAND), "at " + c + " version 1 " + (stands ? "stands" : "does not stand") + ", its middle half is " + half + ", its whole footprint " + whole);
+            check(s.findValidGenerationPoint(w.context(level, c, b -> true)).isPresent(), "placing by command was refused at " + c);
+            seen.merge(half + " / " + whole, 1, Integer::sum);
+        }
+        int outerOnly = 0, halfRefused = 0;
+        for (Map.Entry<String, Integer> e : seen.entrySet()) {
+            if (e.getKey().startsWith("LAND / ") && !e.getKey().equals("LAND / LAND")) outerOnly += e.getValue();
+            if (!e.getKey().startsWith("LAND / ") && !e.getKey().startsWith("MIDDLE_IN_WATER")) halfRefused += e.getValue();
+        }
+        check(outerOnly > 0 && halfRefused > 0 && seen.getOrDefault("LAND / LAND", 0) > 0, "too few starts of each kind to prove the rule: " + seen);
         h.succeed();
     }
 

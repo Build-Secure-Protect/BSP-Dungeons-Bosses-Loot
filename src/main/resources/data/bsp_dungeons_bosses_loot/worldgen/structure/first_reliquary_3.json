@@ -4,5 +4,6 @@
   "biomes": "#bsp_dungeons_bosses_loot:has_structure/first_reliquary",
   "spawn_overrides": {},
   "step": "top_layer_modification",
-  "terrain_adaptation": "none"
+  "terrain_adaptation": "none",
+  "footprint": "middle_half"
 }

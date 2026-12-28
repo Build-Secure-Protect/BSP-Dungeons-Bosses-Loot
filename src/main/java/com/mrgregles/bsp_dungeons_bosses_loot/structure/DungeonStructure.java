@@ -44,20 +44,61 @@ import java.util.Optional;
  * the copy's middle; {@link #findGenerationPoint} asks the context's own biome test across the whole footprint too, every
  * {@link #BIOME_STEP} blocks with its edges (D492, D524), so a copy never reaches into the sea or across a river, and
  * refuses a start whose footprint corners lie more than {@link #MOST_SLOPE} blocks above or below the middle's surface
- * (D523). Of a dungeon's forms, only the one {@link FormPick} names at a start stands there (D527, D528): the size rolled
+ * (D523); a form whose JSON says {@code "footprint": "middle_half"} is read so over its middle half only ({@link Footprint}, D591). Of a dungeon's forms, only the one {@link FormPick} names at a start stands there (D527, D528): the size rolled
  * first and kept. {@code /place structure} and BSP-Region Guard pass a test that accepts every biome, so none of these
  * rules stops them and the form they name is the one placed ({@link #natural}).
  */
 public final class DungeonStructure extends Structure {
     public static final Codec<DungeonStructure> CODEC = RecordCodecBuilder.create(i -> i.group(settingsCodec(i),
-            ResourceLocation.CODEC.fieldOf("dungeon").forGetter(s -> s.dungeon)).apply(i, DungeonStructure::new));
+            ResourceLocation.CODEC.fieldOf("dungeon").forGetter(s -> s.dungeon),
+            Footprint.CODEC.optionalFieldOf("footprint", Footprint.WHOLE).forGetter(s -> s.footprint)).apply(i, DungeonStructure::new));
+
+    /**
+     * D591: how much of a form's footprint the land rule (D492, D524) and the slope bar (D523) read with new land: all of it,
+     * or its middle half, a quarter of its width and depth in from each side (the First Reliquary, whose cathedral lies
+     * buried in its middle and whose 160-block footprint touched water or a slope at almost every start). The middle itself
+     * is read either way. Its JSON's {@code footprint}, {@code whole} when left out.
+     */
+    public enum Footprint implements net.minecraft.util.StringRepresentable {
+        WHOLE("whole"), MIDDLE_HALF("middle_half");
+
+        public static final Codec<Footprint> CODEC = net.minecraft.util.StringRepresentable.fromEnum(Footprint::values);
+        private final String name;
+
+        Footprint(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return name;
+        }
+
+        /** The part of a footprint from ({@code minX}, {@code minZ}) to ({@code maxX}, {@code maxZ}) the rules read, as {minX, minZ, maxX, maxZ}. */
+        public int[] read(int minX, int minZ, int maxX, int maxZ) {
+            if (this == WHOLE) return new int[]{minX, minZ, maxX, maxZ};
+            int ix = (maxX - minX + 1) / 4, iz = (maxZ - minZ + 1) / 4;
+            return new int[]{minX + ix, minZ + iz, maxX - ix, maxZ - iz};
+        }
+    }
 
     private final ResourceLocation dungeon;
+    private final Footprint footprint;
     private volatile NaturalGeneration.Biomes natural;
 
     public DungeonStructure(StructureSettings settings, ResourceLocation dungeon) {
+        this(settings, dungeon, Footprint.WHOLE);
+    }
+
+    public DungeonStructure(StructureSettings settings, ResourceLocation dungeon, Footprint footprint) {
         super(settings);
         this.dungeon = dungeon;
+        this.footprint = footprint;
+    }
+
+    /** How much of the footprint the land rule and the slope bar read with new land (D591). */
+    public Footprint footprint() {
+        return footprint;
     }
 
     /** Where a form may stand with new land and for {@code /locate} (D492, D493): see {@link NaturalGeneration.Biomes}. */
@@ -171,11 +212,13 @@ public final class DungeonStructure extends Structure {
         Turn turn = Turn.of(file, rolls.turn());
         BlockPos corner = footprintCorner(file, turn, x, cornerY, z);
         BlockPos origin = turn.at(corner, file.originX, file.originY, file.originZ);
-        // the turned footprint, at the middle's height, stands where the middle may, across it as at its corners (D492, D524)
+        // the turned footprint (or its middle half, D591), at the middle's height, stands where the middle may, across it as
+        // at its corners (D492, D524)
         int maxX = corner.getX() + turn.width() - 1, maxZ = corner.getZ() + turn.depth() - 1;
-        if (!footprintStands(context, corner.getX(), corner.getZ(), maxX, maxZ, origin.getY())) return Optional.empty();
-        // with new land, no corner's surface far above or below the middle's (D523)
-        if (natural(context) && !slopeStands(context, corner.getX(), corner.getZ(), maxX, maxZ, y)) return Optional.empty();
+        int[] r = footprint.read(corner.getX(), corner.getZ(), maxX, maxZ);
+        if (!footprintStands(context, r[0], r[1], r[2], r[3], origin.getY())) return Optional.empty();
+        // with new land, no corner's surface far above or below the middle's (D523), the corners of the part read (D591)
+        if (natural(context) && !slopeStands(context, r[0], r[1], r[2], r[3], y)) return Optional.empty();
         return Optional.of(new GenerationStub(origin, builder -> builder.addPiece(new CopyPiece(file, corner, seed, rolls))));
     }
 
