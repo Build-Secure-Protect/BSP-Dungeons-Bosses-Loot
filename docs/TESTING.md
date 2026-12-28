@@ -880,3 +880,25 @@ No dungeon copy rolls it yet (the First Reliquary is laid in DBL-8b). In a dev r
 - [ ] A creative player's ring sounds and swings the bell and counts for nothing; a survival player cannot break a bell or a tile.
 - [ ] Leave the room far enough for its chunks to unload, `/dbl_dev seal return`, come back: the board shows the new roll. Ring two right bells, restart the server, come back: the two notes are still teal and the peal goes on.
 - [ ] The same in single player and on a Mohist server, where the bell mixin must apply (no mixin error in the log).
+
+## DBL-8b3b: the First Reliquary walk-through (2026-12-28, unreleased)
+Use a normal world in survival with operator rights. Place each form with `/dbl place first_reliquary <form>` (`1`, `2`, `3`, `arena`) or `/place structure bsp_dungeons_bosses_loot:first_reliquary_<form>`, a long way apart (a version is about 160 blocks across and 96 deep). Stand inside a copy and run `/dbl_dev seal`: it names the copy's puzzle, its turn and its palette (A, B or C). Place each version until it has rolled each of its three puzzles.
+
+Every form:
+- [ ] The copy sits in the land whole, nothing cut off at a chunk edge, no water or lava running into it, no mob in it when it is first seen.
+- [ ] `/dbl_dev seal` says "sealed", the puzzle, the turn and the palette; the copy's blocks are that palette's (stone brick and deepslate, quartz and calcite, or blackstone and deepslate), its gold trims honeycomb blocks.
+- [ ] Walk from the entrance to the altar: every hall, crypt, cloister and stair can be reached on foot, and the secrets open.
+- [ ] The Boss Altar stands in the boss's chamber with one Legendary chest on its step, facing the room; it stays shut while the copy is sealed.
+- [ ] The vault doors are shut while sealed; protected chests cannot be broken; every other chest gives its own loot once to each player.
+- [ ] Each trap place holds a working trap, armed, facing along its corridor; at the six trap places too tight for some traps (an arrow run, a Sealing Room or a pit), those never roll there.
+- [ ] Guards (zombies and skeletons) appear at their places as you come near, one or two at each, and do not despawn. Those near an opening to the sky burn by day.
+- [ ] Versions 1, 2 and 3: Tetrium ore and Illyrium ore show in small veins in the walls (their deepslate ores on the two lowest levels), most of it deep down; none in a trap's or the puzzle's blocks. The arena form shows none.
+- [ ] The puzzle shows its first roll as you reach it: the glyph murals' four murals lit, the floor's nine glyphs dim; the bell peal's board lit pale in one tile a column, its five bells with dim tiles; or four to six of the founders' stars lit pale on the ceiling over dim lanterns.
+- [ ] Solve it as the puzzle's own walk-through (DBL-2f1, DBL-2f2) says: the vault doors open and the Legendary chest opens. `/dbl_dev seal return` seals the copy again with a new roll.
+- [ ] A copy turned each of the four ways (`/dbl_dev seal` names the turn) reads the same: murals in order I to IV from the same end, the hymn board's top row the highest bell, each lantern under its star.
+
+Arenas:
+- [ ] The arena form placed as an arena by BSP-Region Guard (once DBL-6 is in) is open from the start, its Legendary chest opens, no guard appears, its bells ring as plain bells and its tiles show nothing. Until then this cannot be seen in game: a placed copy registers as a world copy.
+
+- [ ] Stop the server with a copy half loaded and start it again: the rest of the copy (ore included) is written as before and it is still one copy.
+- [ ] The same in single player and on a Mohist server.

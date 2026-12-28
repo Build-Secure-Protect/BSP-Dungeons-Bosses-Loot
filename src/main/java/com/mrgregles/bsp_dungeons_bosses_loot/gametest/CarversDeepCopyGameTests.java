@@ -119,6 +119,16 @@ public class CarversDeepCopyGameTests {
     static final List<String> ORE_FORMS = List.of("1m", "1l", "2m", "2l", "3m", "3l");
     static final ResourceLocation MAGNATITE = new ResourceLocation("bsp_core", "magnatite_ore");
     static final ResourceLocation DEEP_MAGNATITE = new ResourceLocation("bsp_core", "deepslate_magnatite_ore");
+    /** The First Reliquary's two ores (D570): Tetrium, and Illyrium in two veins of five; the deepslate blocks on levels 3 and 4. */
+    static final ResourceLocation TETRIUM = new ResourceLocation("bsp_core", "tetrium_ore");
+    static final ResourceLocation DEEP_TETRIUM = new ResourceLocation("bsp_core", "deepslate_tetrium_ore");
+    static final ResourceLocation ILLYRIUM = new ResourceLocation("bsp_core", "illyrium_ore");
+    static final ResourceLocation DEEP_ILLYRIUM = new ResourceLocation("bsp_core", "deepslate_illyrium_ore");
+
+    /** The ore blocks a dungeon's copies may hold: the Carvers' Deep's Magnatite (D82), the First Reliquary's Tetrium and Illyrium (D570). */
+    static Set<ResourceLocation> oreBlocksOf(DungeonFile f) {
+        return "first_reliquary".equals(f.dungeon) ? Set.of(TETRIUM, DEEP_TETRIUM, ILLYRIUM, DEEP_ILLYRIUM) : Set.of(MAGNATITE, DEEP_MAGNATITE);
+    }
 
     static long seedOf(int s) {
         return s * 0x9E3779B97F4A7C15L + 13;
@@ -677,11 +687,12 @@ public class CarversDeepCopyGameTests {
         // one Legendary chest in the box, on the altar's step facing as the altar; the altar and vault doors whole
         List<BlockPos> legendary = new ArrayList<>();
         Map<ResourceLocation, Integer> ores = new HashMap<>();
+        Set<ResourceLocation> oreBlocks = oreBlocksOf(p.file);
         BoundingBox b = p.box;
         for (BlockPos q : BlockPos.betweenClosed(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY(), b.maxZ())) {
             BlockState st = level.getBlockState(q);
             ResourceLocation id = BuiltInRegistries.BLOCK.getKey(st.getBlock());
-            if (id.equals(MAGNATITE) || id.equals(DEEP_MAGNATITE)) ores.merge(id, 1, Integer::sum);
+            if (oreBlocks.contains(id)) ores.merge(id, 1, Integer::sum);
             if (st.hasBlockEntity() && ProtectedSpots.LEGENDARY_TABLE.equals(tableAt(level, q))) legendary.add(q.immutable());
         }
         check(legendary.size() == 1 && legendary.get(0).equals(copy.parts().legendaryChest()), form + ": Legendary chests at " + legendary + ", the copy's at " + copy.parts().legendaryChest());
@@ -720,30 +731,40 @@ public class CarversDeepCopyGameTests {
         // the puzzle: every spot protected, read by its rule, showing its first look
         for (BlockPos s : copy.parts().puzzleSpots()) check(index.isProtected(s), form + "'s puzzle spot " + s + " is not protected");
         firstLook(level, copy, form);
-        // the ore: the rolled veins, and no Magnatite the copy does not write (none in a small form; the large Open Pit's ore
-        // cart is drawn on the page only and its rail written, D460, so every form's Magnatite is its veins and nothing else)
+        // the ore: the rolled veins, each vein in its kind and each block in its level's ore, and no ore the copy does not write
+        // (none in a small or arena form; the large Open Pit's ore cart is drawn on the page only and its rail written, D460)
         CopyRolls rolls = p.piece.rolls();
         int written = 0;
         for (Map.Entry<BlockPos, Integer> e : p.piece.cells().entrySet()) {
-            ResourceLocation id = BuiltInRegistries.BLOCK.getKey(p.file.state(rolls.palette(), e.getValue()).getBlock());
-            if (id.equals(MAGNATITE) || id.equals(DEEP_MAGNATITE)) written++;
+            if (oreBlocks.contains(BuiltInRegistries.BLOCK.getKey(p.file.state(rolls.palette(), e.getValue()).getBlock()))) written++;
         }
         DungeonFile.Ores o = p.file.ores;
-        int upper = 0, lower = 0;
+        Map<ResourceLocation, Integer> rolled = new HashMap<>();
+        int total = 0;
         if (o != null) {
-            for (int i : rolls.ores()) {
-                BlockPos q = p.piece.at(o.pos()[i]);
-                ResourceLocation want = o.level()[i] >= 3 ? DEEP_MAGNATITE : MAGNATITE;
-                check(BuiltInRegistries.BLOCK.getKey(level.getBlockState(q).getBlock()).equals(want), form + ": the ore at " + q + " (level " + o.level()[i] + ") is " + level.getBlockState(q));
-                if (o.level()[i] >= 3) lower++;
-                else upper++;
+            boolean reliquary = "ores".equals(o.kit());
+            int k = 0;
+            for (int v = 0; v < rolls.veins().length; v++) {
+                int kind = rolls.kinds()[v];
+                for (int j = 0; j < rolls.veins()[v]; j++, k++) {
+                    int i = rolls.ores()[k];
+                    BlockPos q = p.piece.at(o.pos()[i]);
+                    boolean deep = o.level()[i] >= 3;
+                    ResourceLocation want = !reliquary ? deep ? DEEP_MAGNATITE : MAGNATITE : kind == 1 ? deep ? DEEP_ILLYRIUM : ILLYRIUM : deep ? DEEP_TETRIUM : TETRIUM;
+                    check(BuiltInRegistries.BLOCK.getKey(level.getBlockState(q).getBlock()).equals(want), form + ": the ore at " + q + " (level " + o.level()[i] + ", vein " + v + " of kind " + kind + ") is " + level.getBlockState(q) + ", not " + want);
+                    rolled.merge(want, 1, Integer::sum);
+                    total++;
+                }
             }
-            int least = o.levels() >= 4 ? CopyRolls.LARGE_FEWEST : CopyRolls.MIDDLE_FEWEST, most = o.levels() >= 4 ? CopyRolls.LARGE_MOST : CopyRolls.MIDDLE_MOST;
-            check(upper + lower >= least && upper + lower <= most, form + "'s copy has " + (upper + lower) + " ore blocks");
+            check(k == rolls.ores().length, form + "'s veins hold " + k + " blocks, its rolls " + rolls.ores().length);
+            int least = reliquary ? 20 : o.levels() >= 4 ? CopyRolls.LARGE_FEWEST : CopyRolls.MIDDLE_FEWEST, most = reliquary ? 40 : o.levels() >= 4 ? CopyRolls.LARGE_MOST : CopyRolls.MIDDLE_MOST;
+            check(total >= least && total <= most, form + "'s copy has " + total + " ore blocks");
         }
-        int inWorld = ores.getOrDefault(MAGNATITE, 0) + ores.getOrDefault(DEEP_MAGNATITE, 0);
-        check(ores.getOrDefault(MAGNATITE, 0) >= upper && ores.getOrDefault(DEEP_MAGNATITE, 0) >= lower && inWorld == written && written == upper + lower,
-                form + " holds " + ores + ", the copy writes " + written + " ore blocks, " + upper + " and " + lower + " of them rolled");
+        int inWorld = 0;
+        for (int n : ores.values()) inWorld += n;
+        boolean enough = true;
+        for (Map.Entry<ResourceLocation, Integer> e : rolled.entrySet()) enough &= ores.getOrDefault(e.getKey(), 0) >= e.getValue();
+        check(enough && inWorld == written && written == total, form + " holds " + ores + ", the copy writes " + written + " ore blocks, " + total + " of them rolled: " + rolled);
         // D449: the seal line names the copy's palette; D504: and its turn, read from its start in its middle chunk (the test's
         // placing keeps none there: "turn unknown"; a turned copy's test keeps its start there while it asks, as worldgen would)
         PuzzleTestRoomGameTests.Heard heard = new PuzzleTestRoomGameTests.Heard();
@@ -823,7 +844,7 @@ public class CarversDeepCopyGameTests {
                             form + ": socket tile " + i + " does not show the first roll");
                 }
             }
-            default -> throw new GameTestAssertException(form + " rolled the puzzle '" + copy.parts().puzzle() + "'");
+            default -> FirstReliquaryCopyGameTests.firstLook(level, copy, form, seed);
         }
     }
 

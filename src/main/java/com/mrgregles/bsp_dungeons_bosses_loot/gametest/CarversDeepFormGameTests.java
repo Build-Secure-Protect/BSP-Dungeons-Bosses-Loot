@@ -81,12 +81,14 @@ public class CarversDeepFormGameTests {
         return DungeonFile.x(p) + "," + DungeonFile.y(p) + "," + DungeonFile.z(p);
     }
 
+    /** A form's file: a Carvers' Deep form by its name ({@code 2m}), another dungeon's by its file's ({@code first_reliquary/2}). */
     static ResourceLocation fileId(String form) {
-        return new ResourceLocation(BspDungeonsBossesLoot.MODID, "carvers_deep/" + form);
+        return new ResourceLocation(BspDungeonsBossesLoot.MODID, form.contains("/") ? form : "carvers_deep/" + form);
     }
 
+    /** A form's structure, named as {@link #fileId} names its file ({@code first_reliquary/2} is {@code first_reliquary_2}). */
     static ResourceLocation structureId(String form) {
-        return new ResourceLocation(BspDungeonsBossesLoot.MODID, "carvers_deep_" + form);
+        return new ResourceLocation(BspDungeonsBossesLoot.MODID, form.contains("/") ? form.replace('/', '_') : "carvers_deep_" + form);
     }
 
     static DungeonFile file(String form) {

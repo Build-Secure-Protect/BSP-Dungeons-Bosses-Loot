@@ -507,7 +507,8 @@ public class CopyTurnGameTests {
             }
         }
         check(wrong.isEmpty(), p.form + " turned " + rolls.turn() + ": cells not the page's turned: " + wrong);
-        check(pointers > 100, p.form + " turned " + rolls.turn() + ": only " + pointers + " facing parts checked");
+        // a floor, so the check never passes by checking nothing (the First Reliquary's arena form has 63, the fewest)
+        check(pointers > 50, p.form + " turned " + rolls.turn() + ": only " + pointers + " facing parts checked");
         check(spotCells == spots.size(), p.form + " turned " + rolls.turn() + ": " + spotCells + " of the puzzle's " + spots.size() + " spots checked against the page");
         BspDungeonsBossesLoot.LOGGER.info("DBL-4b1: {} turned {}: {} cells ({} of them the puzzle's {} spots) and {} facing parts against the page ({})", p.form, rolls.turn(), cells,
                 spotCells, copy.parts().puzzle(), pointers, kinds);
@@ -519,11 +520,13 @@ public class CopyTurnGameTests {
     }
 
     /**
-     * At a puzzle's spot (D511): as {@link #samePlain}, but for what the puzzle's rule sets: a Marked Tile's or Puzzle
-     * Lever's light, a lever's notch, a stone's lift and socket (its turn is never compared).
+     * At a puzzle's spot (D511): as {@link #samePlain}, but for what the puzzle's rule sets: a Marked Tile's light and glyph
+     * (the glyph by the First Reliquary's rules, D555 to D565), a Puzzle Lever's light, a lever's notch, a stone's lift and
+     * socket (its turn is never compared).
      */
     static boolean samePuzzle(BlockState page, BlockState here) {
-        return samePlain(page, here, Set.of(com.mrgregles.bsp_dungeons_bosses_loot.block.MarkedTileBlock.LIGHT, com.mrgregles.bsp_dungeons_bosses_loot.block.PuzzleLeverBlock.LIGHT,
+        return samePlain(page, here, Set.of(com.mrgregles.bsp_dungeons_bosses_loot.block.MarkedTileBlock.LIGHT, com.mrgregles.bsp_dungeons_bosses_loot.block.MarkedTileBlock.GLYPH,
+                com.mrgregles.bsp_dungeons_bosses_loot.block.PuzzleLeverBlock.LIGHT,
                 com.mrgregles.bsp_dungeons_bosses_loot.block.PuzzleLeverBlock.NOTCH, com.mrgregles.bsp_dungeons_bosses_loot.block.PuzzlePieceBlock.LIFTED,
                 com.mrgregles.bsp_dungeons_bosses_loot.block.PuzzlePieceBlock.SOCKET));
     }
@@ -536,6 +539,7 @@ public class CopyTurnGameTests {
             if (v instanceof Direction || v instanceof Direction.Axis || v instanceof RailShape || v instanceof ChestType) continue;
             if (List.of("north", "east", "south", "west").contains(prop.getName())) continue;
             if (prop == com.mrgregles.bsp_dungeons_bosses_loot.block.PuzzlePieceBlock.TURN) continue;
+            if (prop == net.minecraft.world.level.block.state.properties.BlockStateProperties.ROTATION_16) continue;
             if (!v.equals(here.getValue(prop))) return false;
         }
         return true;
@@ -544,7 +548,7 @@ public class CopyTurnGameTests {
     /**
      * What a block state points at, by kind: its facing (one direction), a double chest's other half, a horizontal axis (both
      * ways), a rail's two ends and the way it slopes up, each side a wire, wall, fence, bar or tripwire reaches to, by
-     * the side's value, and a puzzle stone's quarter turns.
+     * the side's value, a puzzle stone's quarter turns, and a sixteenth turn's quarter.
      */
     static Map<String, List<Direction>> pointers(BlockState s) {
         Map<String, List<Direction>> out = new LinkedHashMap<>();
@@ -568,6 +572,12 @@ public class CopyTurnGameTests {
             Direction d = Direction.NORTH;
             for (int i = 0; i < s.getValue(com.mrgregles.bsp_dungeons_bosses_loot.block.PuzzlePieceBlock.TURN); i++) d = d.getClockWise();
             out.put("stone turn", List.of(d));
+        }
+        // a sixteenth turn (a skull, a standing banner or sign): its quarter as the way it faces (south at none, a quarter
+        // clockwise each four, as the game turns it), the sixteenths past the quarter in its name
+        if (s.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.ROTATION_16)) {
+            int r = s.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.ROTATION_16);
+            out.put("rotation " + r % 4, List.of(new Direction[]{Direction.SOUTH, Direction.WEST, Direction.NORTH, Direction.EAST}[r / 4]));
         }
         if (s.getBlock() instanceof ChestBlock && s.hasProperty(ChestBlock.TYPE) && s.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
             out.put("other half", List.of(ChestBlock.getConnectedDirection(s)));

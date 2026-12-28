@@ -24,6 +24,8 @@ NOTE = "Placeholder guards (vanilla mobs) until the bosses line tunes them. Writ
 # a dungeon's own pair (D398): the Carvers' Deep is a mine, open to the sky in its pit, so neither kind burns in daylight
 DUNGEONS = {
     "carvers_deep": ["minecraft:husk", "minecraft:cave_spider"],
+    # D588: the First Reliquary is a cathedral buried whole, its undead those of a crypt
+    "first_reliquary": ["minecraft:zombie", "minecraft:skeleton"],
 }
 
 # the pair for a dungeon with no list of its own, by the dimension its copy stands in (D338)
