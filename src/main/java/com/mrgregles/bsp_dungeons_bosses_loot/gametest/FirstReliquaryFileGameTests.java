@@ -32,7 +32,7 @@ import static com.mrgregles.bsp_dungeons_bosses_loot.gametest.SetupGameTests.EMP
 
 /**
  * The First Reliquary's four dungeon files (DBL-8b2c3, D576): each reads with its parts and its whole pool, and every block of
- * every palette exists. Placing, generating and solving its copies, and its ore (D586), are DBL-8b3's.
+ * every palette exists. Its ore's rolls are {@link FirstReliquaryOreGameTests}'; placing, generating and solving its copies are DBL-8b3's.
  */
 @GameTestHolder(BspDungeonsBossesLoot.MODID)
 @PrefixGameTestTemplate(false)
@@ -70,8 +70,9 @@ public class FirstReliquaryFileGameTests {
             check(parts.vaultDoors().size() == 1 && parts.vaults().size() == 1, form + " has " + parts.vaultDoors().size() + " vault doors and " + parts.vaults().size() + " vaults");
             check(parts.entrance() >= 0, form + " has no entrance");
             check(parts.guards().length > 0 && parts.boss().length == 1, form + " has " + parts.guards().length + " guard spots and " + parts.boss().length + " bosses");
-            // D586: no form carries ore until DBL-8b3 writes the First Reliquary's two ores with their roll (D570)
-            check(f.ores == null, form + " carries ore before its roll exists (D586)");
+            // D570: ore in the three versions (Tetrium and Illyrium), none in the arena form
+            check("arena".equals(form) == (f.ores == null), form + (f.ores == null ? " has no ore" : " has ore"));
+            check(f.ores == null || "ores".equals(f.ores.kit()) && f.ores.kinds() == 2, form + "'s ore is not the page's two kinds");
             // every trap spot keeps a trap in each band
             for (DungeonFile.TrapSpotData spot : f.traps) {
                 for (String band : List.of("mild", "mid", "deadly")) {

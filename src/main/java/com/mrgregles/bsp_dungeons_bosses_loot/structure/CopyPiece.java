@@ -386,12 +386,17 @@ public final class CopyPiece extends StructurePiece {
             DungeonFile.Cells c = f.rooms.get(i).variants().get(rolls.rooms()[i]).cells();
             cells(turn, c.pos(), c.state(), box, p, action);
         }
-        // last, the rolled ore veins (D434): candidates no rolled overlay writes, each in its level's ore
+        // last, the rolled ore veins (D434, D570): candidates no rolled overlay writes, each vein in its kind's ore for its level
         DungeonFile.Ores ores = f.ores;
         if (ores != null) {
-            for (int i : rolls.ores()) {
-                turn.set(p, corner, ores.pos()[i]);
-                if (box.isInside(p)) action.accept(p, ores.state(i));
+            int k = 0;
+            for (int v = 0; v < rolls.veins().length; v++) {
+                int kind = rolls.kinds()[v];
+                for (int j = 0; j < rolls.veins()[v] && k < rolls.ores().length; j++, k++) {
+                    int i = rolls.ores()[k];
+                    turn.set(p, corner, ores.pos()[i]);
+                    if (box.isInside(p)) action.accept(p, ores.state(i, kind));
+                }
             }
         }
     }

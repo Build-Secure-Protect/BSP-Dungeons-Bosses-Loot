@@ -141,13 +141,34 @@ public final class DungeonFile {
     /**
      * The ore candidates (D82, D434): wall cells of the base beside its carved air, outside the page's keep boxes and three
      * blocks from any door, as the exporter finds them, each with its level (1 to 4; 3 and 4 lie in deepslate); the
-     * palette entries of the ore on levels 1 and 2 ({@code upper}) and on 3 and 4 ({@code lower}), the same block in every
-     * palette and whole, so a copy's land seals are the same with ore or without; and how many levels the form has.
+     * palette entries of each ore the kit rolls, two a kind: on levels 1 and 2, then on 3 and 4 ({@code states}; the
+     * Carvers' Deep's Magnatite is one kind, the First Reliquary's Tetrium and Illyrium two, D570), each the same block in
+     * every palette and whole, so a copy's land seals are the same with ore or without; and how many levels the form has.
      */
-    public record Ores(String kit, int levels, int[] pos, byte[] level, int upper, int lower) {
-        /** The palette entry candidate {@code i} is written with when it becomes ore. */
+    public record Ores(String kit, int levels, int[] pos, byte[] level, int[] states) {
+        /** The first kind's palette entry on levels 1 and 2. */
+        public int upper() {
+            return states[0];
+        }
+
+        /** The first kind's palette entry on levels 3 and 4. */
+        public int lower() {
+            return states[1];
+        }
+
+        /** How many kinds of ore the file names. */
+        public int kinds() {
+            return states.length / 2;
+        }
+
+        /** The palette entry candidate {@code i} is written with when it becomes ore of the first kind. */
         public int state(int i) {
-            return level[i] >= 3 ? lower : upper;
+            return state(i, 0);
+        }
+
+        /** The palette entry candidate {@code i} is written with when it becomes ore of {@code kind}. */
+        public int state(int i, int kind) {
+            return states[2 * kind + (level[i] >= 3 ? 1 : 0)];
         }
     }
 
@@ -302,7 +323,7 @@ public final class DungeonFile {
         return new Parts(p.contains("entrance", Tag.TAG_INT) ? inside(p.getInt("entrance")) : -1, List.copyOf(chests), guards, boss, altar, List.copyOf(doors), List.copyOf(vaults));
     }
 
-    /** The ore candidates, each inside the copy with a level from 1 to the form's, and the two ore entries whole in every palette. */
+    /** The ore candidates, each inside the copy with a level from 1 to the form's, and each ore entry whole in every palette, two a kind the kit rolls. */
     private Ores ores(CompoundTag o) {
         int[] pos = o.getIntArray("pos");
         byte[] level = o.getByteArray("level");
@@ -314,13 +335,16 @@ public final class DungeonFile {
             if (level[i] < 1 || level[i] > levels) throw new IllegalArgumentException("an ore candidate on level " + level[i] + " of " + levels);
         }
         int[] state = o.getIntArray("state");
-        if (state.length != 2) throw new IllegalArgumentException("the ores name " + state.length + " palette entries, not 2");
+        String kit = o.getString("kit");
+        int kinds = CopyRolls.kindsOf(kit);
+        if (kinds < 1) throw new IllegalArgumentException("the ore kit " + kit + " is one no copy rolls");
+        if (state.length != 2 * kinds) throw new IllegalArgumentException("the ores name " + state.length + " palette entries, not " + 2 * kinds + " for the kit " + kit);
         for (int s : state) {
             if (s < 0 || s >= states.length) throw new IllegalArgumentException("the ore's state " + s + " is not in the palette");
             if (open[s]) throw new IllegalArgumentException("the ore's state " + states[s] + " is not a whole block");
             for (BlockState[] pal : palettes) if (pal[s] != states[s]) throw new IllegalArgumentException("the ore is " + states[s] + " in one palette and " + pal[s] + " in another");
         }
-        return new Ores(o.getString("kit"), levels, pos, level, state[0], state[1]);
+        return new Ores(kit, levels, pos, level, state);
     }
 
     private static Direction facing(String name) {

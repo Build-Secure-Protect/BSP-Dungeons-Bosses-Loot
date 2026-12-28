@@ -3,6 +3,7 @@ package com.mrgregles.bsp_dungeons_bosses_loot.structure;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.util.RandomSource;
 
 import java.util.ArrayList;
@@ -24,9 +25,16 @@ import java.util.List;
  * @param palette the palette the copy is written in (0, the first, for a file with one, and for a copy saved before)
  * @param ores   the ore candidates that are ore (indexes into the file's {@link DungeonFile.Ores}), vein by vein
  * @param veins  how many of {@code ores} each vein holds, in order
+ * @param kinds  each vein's kind of ore, in order: an index into the file's {@link DungeonFile.Ores} kinds (0 for a copy
+ *               saved before kinds rolled, and for every Carvers' Deep copy)
  * @param turn   quarter turns clockwise the copy is written in ({@link Turn}), 0 to 3; 0 for a copy saved before turns rolled
  */
-public record CopyRolls(int[] traps, int puzzle, int[] rooms, int palette, int[] ores, int[] veins, int turn) {
+public record CopyRolls(int[] traps, int puzzle, int[] rooms, int palette, int[] ores, int[] veins, int[] kinds, int turn) {
+    /** Rolls whose every vein is of the first kind of ore. */
+    public CopyRolls(int[] traps, int puzzle, int[] rooms, int palette, int[] ores, int[] veins, int turn) {
+        this(traps, puzzle, rooms, palette, ores, veins, new int[veins.length], turn);
+    }
+
     /** Rolls in the first palette. */
     public CopyRolls(int[] traps, int puzzle, int[] rooms) {
         this(traps, puzzle, rooms, 0);
@@ -44,11 +52,28 @@ public record CopyRolls(int[] traps, int puzzle, int[] rooms, int palette, int[]
 
     /** These rolls written in {@code quarters} quarter turns clockwise instead. */
     public CopyRolls withTurn(int quarters) {
-        return new CopyRolls(traps, puzzle, rooms, palette, ores, veins, quarters);
+        return new CopyRolls(traps, puzzle, rooms, palette, ores, veins, kinds, quarters);
     }
 
     /** D434: a middle form (three levels) has 20 to 28 ore blocks, a large one (four) 28 to 40. */
     public static final int MIDDLE_FEWEST = 20, MIDDLE_MOST = 28, LARGE_FEWEST = 28, LARGE_MOST = 40;
+    /** D570: a First Reliquary copy (the page's {@code ores} kit) has 20 to 40 ore blocks. */
+    public static final int RELIQUARY_FEWEST = 20, RELIQUARY_MOST = 40;
+    /** D570: of every five veins in a row of a First Reliquary copy, the second and the fourth are Illyrium (two in five). */
+    static final int KIND_CYCLE = 5;
+    /** The page's {@code ores} kit's level shares: a tenth on level 1, 0.15 on 2, 0.35 on 4, level 3 what is left. */
+    static final double[] SHARE_RELIQUARY = {0.10, 0.15, 0.0, 0.35};
+    static final int RELIQUARY_REST = 2;
+
+    /** How many kinds of ore the page's kit {@code kit} rolls: Magnatite one (D434), Tetrium and Illyrium two (D570); 0 for a kit no copy rolls. */
+    public static int kindsOf(String kit) {
+        return switch (kit) {
+            case "magnatite" -> 1;
+            case "ores" -> 2;
+            default -> 0;
+        };
+    }
+
     /** A vein is 3 to 6 blocks (fewer only where its level's share runs out, as the page's kit does). */
     public static final int VEIN_FEWEST = 3, VEIN_MOST = 6;
     /** The page's level shares: of four levels a little on 1 and most on 3 and 4; of three, most on 2 and 3. */
@@ -77,7 +102,8 @@ public record CopyRolls(int[] traps, int puzzle, int[] rooms, int palette, int[]
             rooms[i] = n == 0 ? -1 : r.nextInt(n);
         }
         int palette = file.paletteCount() > 1 ? r.nextInt(file.paletteCount()) : 0;
-        List<int[]> veins = veins(file, traps, puzzle, rooms, r);
+        List<Integer> kindsRolled = new ArrayList<>();
+        List<int[]> veins = veins(file, traps, puzzle, rooms, r, kindsRolled);
         int[] sizes = new int[veins.size()];
         int n = 0;
         for (int i = 0; i < sizes.length; i++) n += sizes[i] = veins.get(i).length;
@@ -86,7 +112,7 @@ public record CopyRolls(int[] traps, int puzzle, int[] rooms, int palette, int[]
         for (int[] v : veins) for (int c : v) ores[n++] = c;
         // last of all, so every roll before it stays as it was (D496)
         int turn = r.nextInt(Turn.TURNS);
-        return new CopyRolls(traps, puzzle, rooms, palette, ores, sizes, turn);
+        return new CopyRolls(traps, puzzle, rooms, palette, ores, sizes, kindsRolled.stream().mapToInt(Integer::intValue).toArray(), turn);
     }
 
     /**
@@ -96,19 +122,32 @@ public record CopyRolls(int[] traps, int puzzle, int[] rooms, int palette, int[]
      * started at a random candidate (one already ore is a try spent) and grown to 3 to 6 blocks (no more than the level
      * still wants) by touching candidates of the same level, a random block of the vein and a random side each try.
      * Never in a cell the copy's rolled trap variants, puzzle or room dressings write. Each vein's candidate indexes.
+     * <p>The First Reliquary's {@code ores} kit (D570) differs only where its page's does: 20 to 40 blocks, its own level
+     * shares (level 3 taking what is left), and each vein's kind, Tetrium or Illyrium, from a cycle of five started at a
+     * random place (the second and fourth of every five Illyrium). Those draws are made only for that kit, so every
+     * Carvers' Deep seed rolls the same veins as before.
      */
     public static List<int[]> veins(DungeonFile file, int[] traps, int puzzle, int[] rooms, RandomSource r) {
+        return veins(file, traps, puzzle, rooms, r, new ArrayList<>());
+    }
+
+    /** {@link #veins(DungeonFile, int[], int, int[], RandomSource)}, each vein's kind added to {@code kinds} in order. */
+    static List<int[]> veins(DungeonFile file, int[] traps, int puzzle, int[] rooms, RandomSource r, List<Integer> kinds) {
         DungeonFile.Ores o = file.ores;
         List<int[]> out = new ArrayList<>();
         if (o == null || o.pos().length == 0) return out;
-        int n = o.levels() >= 4 ? LARGE_FEWEST + r.nextInt(LARGE_MOST - LARGE_FEWEST + 1) : MIDDLE_FEWEST + r.nextInt(MIDDLE_MOST - MIDDLE_FEWEST + 1);
+        boolean reliquary = "ores".equals(o.kit()) && o.levels() >= 4;
+        int n = reliquary ? RELIQUARY_FEWEST + r.nextInt(RELIQUARY_MOST - RELIQUARY_FEWEST + 1)
+                : o.levels() >= 4 ? LARGE_FEWEST + r.nextInt(LARGE_MOST - LARGE_FEWEST + 1) : MIDDLE_FEWEST + r.nextInt(MIDDLE_MOST - MIDDLE_FEWEST + 1);
+        int cycle = reliquary ? r.nextInt(KIND_CYCLE) : 0, started = 0;
         IntOpenHashSet written = new IntOpenHashSet();
         for (int i = 0; i < traps.length; i++) if (traps[i] >= 0) for (int p : file.traps.get(i).variants().get(traps[i]).cells().pos()) written.add(p);
         if (puzzle >= 0) for (int p : file.puzzles.get(puzzle).cells().pos()) written.add(p);
         for (int i = 0; i < rooms.length; i++) if (rooms[i] >= 0) for (int p : file.rooms.get(i).variants().get(rooms[i]).cells().pos()) written.add(p);
         Int2IntOpenHashMap at = new Int2IntOpenHashMap();
         at.defaultReturnValue(-1);
-        double[] share = o.levels() >= 4 ? SHARE_FOUR : SHARE_THREE;
+        double[] share = reliquary ? SHARE_RELIQUARY : o.levels() >= 4 ? SHARE_FOUR : SHARE_THREE;
+        int rest = reliquary ? RELIQUARY_REST : share.length - 1;
         List<List<Integer>> pools = new ArrayList<>();
         for (int l = 0; l < share.length; l++) pools.add(new ArrayList<>());
         for (int i = 0; i < o.pos().length; i++) {
@@ -118,8 +157,8 @@ public record CopyRolls(int[] traps, int puzzle, int[] rooms, int palette, int[]
         }
         int[] quota = new int[share.length];
         int given = 0;
-        for (int l = 0; l < share.length - 1; l++) given += quota[l] = (int) Math.round(n * share[l]);
-        quota[share.length - 1] = n - given;
+        for (int l = 0; l < share.length; l++) if (l != rest) given += quota[l] = (int) Math.round(n * share[l]);
+        quota[rest] = n - given;
         boolean[] ore = new boolean[o.pos().length];
         for (int l = 0; l < share.length; l++) {
             List<Integer> pool = pools.get(l);
@@ -143,6 +182,8 @@ public record CopyRolls(int[] traps, int puzzle, int[] rooms, int palette, int[]
                 }
                 by += vein.size();
                 out.add(vein.stream().mapToInt(Integer::intValue).toArray());
+                int place = (cycle + started++) % KIND_CYCLE;
+                kinds.add(reliquary && (place == 1 || place == 3) ? 1 : 0);
             }
         }
         return out;
@@ -179,9 +220,11 @@ public record CopyRolls(int[] traps, int puzzle, int[] rooms, int palette, int[]
         return puzzle == -1 || puzzle >= 0 && puzzle < file.puzzles.size() && !file.puzzles.get(puzzle).rule().isEmpty();
     }
 
-    /** The ores and veins agree, and each is a candidate of the file, ore once (none where the file has none). */
+    /** The ores and veins agree, each is a candidate of the file, ore once (none where the file has none), and each vein of a kind the file names. */
     private boolean oresFit(DungeonFile file) {
-        int n = file.ores == null ? 0 : file.ores.pos().length, sum = 0;
+        int n = file.ores == null ? 0 : file.ores.pos().length, sum = 0, kindsNamed = file.ores == null ? 0 : file.ores.kinds();
+        if (kinds.length != veins.length) return false;
+        for (int k : kinds) if (k < 0 || k >= kindsNamed) return false;
         for (int v : veins) {
             if (v < 1 || v > VEIN_MOST) return false;
             sum += v;
@@ -200,28 +243,32 @@ public record CopyRolls(int[] traps, int puzzle, int[] rooms, int palette, int[]
         tag.putInt("palette", palette);
         tag.putIntArray("ores", ores);
         tag.putIntArray("veins", veins);
+        tag.putIntArray("kinds", kinds);
         tag.putInt("turn", turn);
         return tag;
     }
 
     static CopyRolls load(CompoundTag tag) {
+        int[] veins = tag.getIntArray("veins");
+        // no kinds saved before DBL-8b3a: every vein the first kind (every Carvers' Deep copy's only kind)
+        int[] kinds = tag.contains("kinds", Tag.TAG_INT_ARRAY) ? tag.getIntArray("kinds") : new int[veins.length];
         return new CopyRolls(tag.getIntArray("traps"), tag.contains("puzzle") ? tag.getInt("puzzle") : -1, tag.getIntArray("rooms"), tag.getInt("palette"),
-                tag.getIntArray("ores"), tag.getIntArray("veins"), tag.getInt("turn")); // none saved before DBL-4b1: unturned (D496)
+                tag.getIntArray("ores"), veins, kinds, tag.getInt("turn")); // none saved before DBL-4b1: unturned (D496)
     }
 
     @Override
     public boolean equals(Object o) {
         return o instanceof CopyRolls c && Arrays.equals(traps, c.traps) && puzzle == c.puzzle && Arrays.equals(rooms, c.rooms) && palette == c.palette
-                && Arrays.equals(ores, c.ores) && Arrays.equals(veins, c.veins) && turn == c.turn;
+                && Arrays.equals(ores, c.ores) && Arrays.equals(veins, c.veins) && Arrays.equals(kinds, c.kinds) && turn == c.turn;
     }
 
     @Override
     public int hashCode() {
-        return Arrays.hashCode(traps) * 31 + puzzle * 7 + Arrays.hashCode(rooms) * 3 + palette + Arrays.hashCode(ores) * 17 + Arrays.hashCode(veins) * 13 + turn * 101;
+        return Arrays.hashCode(traps) * 31 + puzzle * 7 + Arrays.hashCode(rooms) * 3 + palette + Arrays.hashCode(ores) * 17 + Arrays.hashCode(veins) * 13 + Arrays.hashCode(kinds) * 19 + turn * 101;
     }
 
     @Override
     public String toString() {
-        return "CopyRolls[traps=" + Arrays.toString(traps) + ", puzzle=" + puzzle + ", rooms=" + Arrays.toString(rooms) + ", palette=" + palette + ", ores=" + ores.length + " in " + veins.length + " veins, turn=" + turn + "]";
+        return "CopyRolls[traps=" + Arrays.toString(traps) + ", puzzle=" + puzzle + ", rooms=" + Arrays.toString(rooms) + ", palette=" + palette + ", ores=" + ores.length + " in " + veins.length + " veins (kinds " + Arrays.toString(kinds) + "), turn=" + turn + "]";
     }
 }

@@ -315,14 +315,12 @@ def write(dungeon, cid):
     if npal > 1:
         root["palettes"] = [[{k: v for k, v in e[p].items() if k != "nbt"} for e in states] for p in range(1, npal)]
         root["palette_names"] = [letter for letter, _, _ in palette.PALETTES[dungeon]]
-    # D586: the First Reliquary's two ores (the page's `ores` kit) are written with their roll in DBL-8b3; until then its files carry none
-    if R["ore"] and R["ore"]["kit"] == "ores":
-        R["ore"] = None
     if R["ore"]:
         o = R["ore"]
-        # D434: the ore's two blocks (levels 1 and 2, then 3 and 4 in deepslate) as palette entries, added after every cell's,
+        # D434: each ore kind's two blocks (levels 1 and 2, then 3 and 4 in deepslate) as palette entries, added after every cell's,
         # so a copy writes its rolled veins through the palette as it writes every other cell; the same block in each palette
-        kits = {"magnatite": ("oreM", "oreMD")}
+        # D570: the First Reliquary's `ores` kit rolls two kinds, Tetrium and Illyrium, each with its deepslate block below
+        kits = {"magnatite": ("oreM", "oreMD"), "ores": ("oreT", "oreTD", "oreI", "oreID")}
         if o["kit"] not in kits:
             raise SystemExit(f"{dungeon} {cid}: no ore blocks for the kit {o['kit']!r}")
         ore_states = []

@@ -287,6 +287,7 @@ public class CarversDeepCopyGameTests {
         CompoundTag old = saved.copy();
         old.getCompound("rolls").remove("ores");
         old.getCompound("rolls").remove("veins");
+        old.getCompound("rolls").remove("kinds");   // nor the veins' kinds (DBL-8b3a)
         CopyRolls older = new CopyPiece(ctx, old).rolls();
         check(older.ores().length == 0 && older.veins().length == 0 && older.fits(f), "a piece saved before ore reads " + older);
         // the same copy but its ore: not equal
