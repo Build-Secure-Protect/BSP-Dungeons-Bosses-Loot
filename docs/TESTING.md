@@ -881,6 +881,29 @@ No dungeon copy rolls it yet (the First Reliquary is laid in DBL-8b). In a dev r
 - [ ] Leave the room far enough for its chunks to unload, `/dbl_dev seal return`, come back: the board shows the new roll. Ring two right bells, restart the server, come back: the two notes are still teal and the peal goes on.
 - [ ] The same in single player and on a Mohist server, where the bell mixin must apply (no mixin error in the log).
 
+## DBL-2f3: the turning rings and the shadow clock (2026-12-28, unreleased)
+No dungeon copy rolls them yet (the Shard Circle is laid in DBL-8c). In a dev run, `/dbl_dev puzzle turning_rings` or `/dbl_dev puzzle shadow_clock` (optionally a stone) builds a room two blocks in front of you.
+
+The turning rings:
+- [ ] Three rings of eight floor tiles round the room's middle, each tile showing a glyph; the tile of each ring nearest the back wall (the gate) glows pale, the rest are dim. Three levers on the back wall, outer ring to inner from your left, with the keystone's three teal tiles above them.
+- [ ] Pull the outer ring's lever: it swings out and springs back with a ratchet, and the outer ring's glyphs move one tile clockwise (seen from above) with a grinding sound. In some rolls the middle ring turns with it; pulling the middle lever may turn the inner one too; the inner lever turns only the inner ring.
+- [ ] A hand on a lever while it is out or springing back does nothing.
+- [ ] Turn the rings until each ring's gate tile shows its keystone glyph (outer, middle, inner): every tile and lever turns gold with a chime, and `/dbl_dev seal` says the seal is open. Pulling afterwards turns nothing and says the seal stays broken.
+- [ ] `/dbl_dev seal return`: new glyphs, the rings at a new start, the levers lit teal again.
+
+The shadow clock:
+- [ ] Twelve dim floor stones round a short stone pillar (the gnomon), each with its own glyph; the shard in its cradle by the doorway; three teal tiles on the back wall, hours I, II and III from your left.
+- [ ] For hour I, find the stone showing the tablet's first glyph (where the sun stands) and lay the shard on the stone opposite it: lift the shard by hand, then use the top of the stone. The stone turns teal with a soft chime.
+- [ ] Lay it on a stone that is not the next shadow: every stone flashes red with a low note, the hours start again, and the shard stays there.
+- [ ] Lay it back in its cradle partway: the teal stones stay lit, and the next hour goes on from there.
+- [ ] The three hours in order: the three stones and the tablet turn gold, `/dbl_dev seal` says the seal is open, and the shard can no longer be lifted.
+- [ ] `/dbl_dev seal return`: the shard flies back to its cradle and the stones and tablet show a new roll.
+
+Both:
+- [ ] A creative player's steps and hands count for nothing; a survival player cannot break a tile, a lever, the shard or the cradle's piece.
+- [ ] Leave the room far enough for its chunks to unload, `/dbl_dev seal return`, come back: the room shows the new roll, the levers at rest and the shard in its cradle. Turn a ring or keep an hour, restart the server, come back: the rings stand where they were and the hours are kept.
+- [ ] The same in single player and on a Mohist server.
+
 ## DBL-8b3b: the First Reliquary walk-through (2026-12-28, unreleased)
 Use a normal world in survival with operator rights. Place each form with `/dbl place first_reliquary <form>` (`1`, `2`, `3`, `arena`) or `/place structure bsp_dungeons_bosses_loot:first_reliquary_<form>`, a long way apart (a version is about 160 blocks across and 96 deep). Stand inside a copy and run `/dbl_dev seal`: it names the copy's puzzle, its turn and its palette (A, B or C). Place each version until it has rolled each of its three puzzles.
 

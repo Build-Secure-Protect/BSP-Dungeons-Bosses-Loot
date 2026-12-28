@@ -42,6 +42,8 @@ public class BspDungeonsBossesLoot {
         com.mrgregles.bsp_dungeons_bosses_loot.puzzle.GlyphMurals.register();
         com.mrgregles.bsp_dungeons_bosses_loot.puzzle.FoundersStars.register();
         com.mrgregles.bsp_dungeons_bosses_loot.puzzle.BellPeal.register();
+        com.mrgregles.bsp_dungeons_bosses_loot.puzzle.TurningRings.register();
+        com.mrgregles.bsp_dungeons_bosses_loot.puzzle.ShadowClock.register();
         TestBlocks.register(modBus);
         com.mrgregles.bsp_dungeons_bosses_loot.network.DungeonsNetwork.register();
         BspInventorySync.init();

@@ -141,6 +141,8 @@
   "message.bsp_dungeons_bosses_loot.fitting.rock": "That cell is rock: no stone sits there.",
   "message.bsp_dungeons_bosses_loot.fitting.lift": "Lift a stone from the sill first.",
   "message.bsp_dungeons_bosses_loot.fitting.holding": "You already hold a stone.",
+  "message.bsp_dungeons_bosses_loot.rings.held": "The three glyphs meet under the gate: the seal stays broken until the keeper returns.",
+  "message.bsp_dungeons_bosses_loot.clock.held": "The shard lies in the third shadow: the seal stays broken until the keeper returns.",
   "entity.bsp_dungeons_bosses_loot.shade": "Shade",
   "message.bsp_dungeons_bosses_loot.protected.held": "An old binding holds this in place.",
   "message.bsp_dungeons_bosses_loot.seal.holds": "The seal holds while the keeper lives.",

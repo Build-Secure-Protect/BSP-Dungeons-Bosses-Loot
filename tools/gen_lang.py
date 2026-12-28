@@ -176,6 +176,9 @@ KEYS = {
     f"message.{MOD}.fitting.rock": "That cell is rock: no stone sits there.",
     f"message.{MOD}.fitting.lift": "Lift a stone from the sill first.",
     f"message.{MOD}.fitting.holding": "You already hold a stone.",
+    # the turning rings and the shadow clock (puzzle/TurningRings, puzzle/ShadowClock, D592 to D595): any hand once solved
+    f"message.{MOD}.rings.held": "The three glyphs meet under the gate: the seal stays broken until the keeper returns.",
+    f"message.{MOD}.clock.held": "The shard lies in the third shadow: the seal stays broken until the keeper returns.",
     # the Mirror Shade's shade (trap/TrapBlocks.SHADE)
     f"entity.{MOD}.shade": "Shade",
     # a copy's protected spots and its Legendary chest's seal, on the action bar (copy/ProtectedSpots)

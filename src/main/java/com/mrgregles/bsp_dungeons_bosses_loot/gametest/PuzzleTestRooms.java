@@ -26,6 +26,8 @@ import com.mrgregles.bsp_dungeons_bosses_loot.puzzle.PouringChannels;
 import com.mrgregles.bsp_dungeons_bosses_loot.puzzle.PuzzleRule;
 import com.mrgregles.bsp_dungeons_bosses_loot.puzzle.PuzzleRules;
 import com.mrgregles.bsp_dungeons_bosses_loot.puzzle.RailYard;
+import com.mrgregles.bsp_dungeons_bosses_loot.puzzle.ShadowClock;
+import com.mrgregles.bsp_dungeons_bosses_loot.puzzle.TurningRings;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -181,6 +183,27 @@ public final class PuzzleTestRooms {
                     .setValue(BellBlock.ATTACHMENT, BellAttachType.FLOOR).setValue(BellBlock.FACING, Direction.NORTH));
             for (int i = 0; i < BellPeal.NOTES; i++) b.tile(4 - 2 * i, -1, 5, Direction.UP);
         }));
+        // relPF (the Shard Circle): three rings of eight floor tiles round the room's middle, two, four and six out, the gate
+        // on the back wall's side; the tiles outer ring first, each from its gate tile clockwise seen from above (south,
+        // south-west, west, ... in the room's frame); the three pulls on the back wall, outer to inner from the caller's
+        // left (east), the keystone's three tiles above them (D592).
+        plan(new Plan(TurningRings.ID, Stone.TEMPLE, 7, 15, b -> {
+            int[][] around = {{0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1}, {1, 0}, {1, 1}};
+            for (int r : new int[]{6, 4, 2}) for (int[] a : around) b.tile(a[0] * r, -1, 10 + a[1] * r, Direction.UP);
+            for (int i = 0; i < TurningRings.RINGS; i++) b.lever(2 - 2 * i, 1, b.back() - 1, AttachFace.WALL, Ways.PULL);
+            for (int i = 0; i < TurningRings.RINGS; i++) b.tile(2 - 2 * i, 3, b.back(), Direction.NORTH);
+        }));
+        // relPG (the Shard Circle): twelve floor stones four out round a gnomon (a stone brick wall two high) in the room's
+        // middle, clockwise seen from above from the north stone (the doorway's side); the tablet's three tiles on the back
+        // wall, hours I to III from the caller's left (east); the spot over each stone; the shard's cradle by the doorway.
+        plan(new Plan(ShadowClock.ID, Stone.TEMPLE, 5, 11, b -> {
+            int[][] hours = {{0, -4}, {2, -3}, {3, -2}, {4, 0}, {3, 2}, {2, 3}, {0, 4}, {-2, 3}, {-3, 2}, {-4, 0}, {-3, -2}, {-2, -3}};
+            for (int[] h : hours) b.tile(h[0], -1, 8 + h[1], Direction.UP);
+            for (int h = 0; h < ShadowClock.HOURS; h++) b.tile(1 - h, 2, b.back(), Direction.NORTH);
+            for (int[] h : hours) b.spot(h[0], 0, 8 + h[1]);
+            b.shard(5, 0, 3);
+            for (int y = 0; y < 2; y++) b.put(0, y, 8, Blocks.STONE_BRICK_WALL.defaultBlockState());
+        }));
     }
 
     private PuzzleTestRooms() {
@@ -320,6 +343,11 @@ public final class PuzzleTestRooms {
         /** A vanilla rail of shape {@code shape} in the room's frame (set again after the room, so its neighbours never reshape it). */
         void rail(int x, int y, int z, RailShape shape) {
             piece(x, y, z, Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, shape));
+        }
+
+        /** The shard (a Puzzle Piece of kind shard). */
+        void shard(int x, int y, int z) {
+            piece(x, y, z, DungeonBlocks.puzzlePieces().get(stone.ordinal()).defaultBlockState().setValue(PuzzlePieceBlock.KIND, PuzzlePieceBlock.Kind.SHARD));
         }
 
         /** A Libation Basin facing the caller; the rule gives it its size and water. */

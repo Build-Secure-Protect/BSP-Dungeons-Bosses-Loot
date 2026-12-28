@@ -575,7 +575,8 @@ public class PuzzleTestRoomGameTests {
         check(puzzle.getChild("clear") != null, "no /dbl_dev puzzle clear");
         for (String id : List.of(LightOfTheShard.ID, PouringChannels.ID, Counterweights.ID, LibationBasins.ID, com.mrgregles.bsp_dungeons_bosses_loot.puzzle.RailYard.ID,
                 com.mrgregles.bsp_dungeons_bosses_loot.puzzle.FittingStones.ID, com.mrgregles.bsp_dungeons_bosses_loot.puzzle.GlyphMurals.ID,
-                com.mrgregles.bsp_dungeons_bosses_loot.puzzle.FoundersStars.ID, com.mrgregles.bsp_dungeons_bosses_loot.puzzle.BellPeal.ID)) {
+                com.mrgregles.bsp_dungeons_bosses_loot.puzzle.FoundersStars.ID, com.mrgregles.bsp_dungeons_bosses_loot.puzzle.BellPeal.ID,
+                com.mrgregles.bsp_dungeons_bosses_loot.puzzle.TurningRings.ID, com.mrgregles.bsp_dungeons_bosses_loot.puzzle.ShadowClock.ID)) {
             check(PuzzleRules.rule(id) != null && PuzzleTestRooms.ids().contains(id) && puzzle.getChild(id) != null, "the built rule " + id + " has no room");
             for (Stone stone : Stone.values()) check(puzzle.getChild(id).getChild(PuzzleTestRooms.name(stone)) != null, "the " + id + " room has no " + stone + " form");
         }
