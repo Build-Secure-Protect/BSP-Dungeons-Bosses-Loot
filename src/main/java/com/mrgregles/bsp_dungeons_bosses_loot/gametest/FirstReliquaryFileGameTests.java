@@ -1,0 +1,121 @@
+package com.mrgregles.bsp_dungeons_bosses_loot.gametest;
+
+import com.mrgregles.bsp_dungeons_bosses_loot.BspDungeonsBossesLoot;
+import com.mrgregles.bsp_dungeons_bosses_loot.puzzle.BellPeal;
+import com.mrgregles.bsp_dungeons_bosses_loot.puzzle.FoundersStars;
+import com.mrgregles.bsp_dungeons_bosses_loot.puzzle.GlyphMurals;
+import com.mrgregles.bsp_dungeons_bosses_loot.structure.DungeonFile;
+import com.mrgregles.bsp_dungeons_bosses_loot.structure.DungeonStructure;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestAssertException;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
+
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
+
+import static com.mrgregles.bsp_dungeons_bosses_loot.gametest.CopySealGameTests.check;
+import static com.mrgregles.bsp_dungeons_bosses_loot.gametest.SetupGameTests.EMPTY;
+
+/**
+ * The First Reliquary's four dungeon files (DBL-8b2c3, D576): each reads with its parts and its whole pool, and every block of
+ * every palette exists. Placing, generating and solving its copies, and its ore (D586), are DBL-8b3's.
+ */
+@GameTestHolder(BspDungeonsBossesLoot.MODID)
+@PrefixGameTestTemplate(false)
+public class FirstReliquaryFileGameTests {
+    static final List<String> FORMS = List.of("1", "2", "3", "arena");
+    /** The pool in the page's order (D72), each puzzle's rule, and its spot count (D555 to D565). */
+    static final List<String> CODES = List.of("relPA", "relPD", "relPE");
+    static final List<String> RULES = List.of(GlyphMurals.ID, BellPeal.ID, FoundersStars.ID);
+    static final List<Integer> SPOTS = List.of(29, 35, 50);
+
+    static ResourceLocation fileId(String form) {
+        return new ResourceLocation(BspDungeonsBossesLoot.MODID, "first_reliquary/" + form);
+    }
+
+    @GameTest(template = EMPTY, batch = "dbl_reliquary_files")
+    public void every_first_reliquary_form_reads_with_its_parts_and_its_whole_pool(GameTestHelper h) {
+        for (String form : FORMS) {
+            DungeonFile f = DungeonFile.get(fileId(form));
+            check(f != null, "the form " + form + "'s file does not read");
+            Structure s = h.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE).get(new ResourceLocation(BspDungeonsBossesLoot.MODID, "first_reliquary_" + form));
+            check(s instanceof DungeonStructure, "the structure first_reliquary_" + form + " is not a dungeon structure: " + s);
+            check("first_reliquary".equals(f.dungeon), form + " is not a First Reliquary file: " + f.dungeon);
+            check(f.sizeX <= 255 && f.sizeY <= 255 && f.sizeZ <= 255, form + " is wider than a packed position holds");
+            check(f.paletteCount() == 3 && f.paletteNames.equals(List.of("A", "B", "C")), form + " does not carry the three palettes: " + f.paletteNames);
+            check(f.puzzles.size() == 3 && f.ruledPuzzles().size() == 3, form + " has " + f.puzzles.size() + " puzzles, " + f.ruledPuzzles().size() + " with a rule");
+            for (int i = 0; i < 3; i++) {
+                DungeonFile.Puzzle p = f.puzzles.get(i);
+                check(CODES.get(i).equals(p.code()) && RULES.get(i).equals(p.rule()), form + "'s puzzle " + i + " is " + p.code() + " (" + p.rule() + ")");
+                check(p.spots().length == SPOTS.get(i), form + "'s " + p.rule() + " holds " + p.spots().length + " spots, not " + SPOTS.get(i));
+            }
+            DungeonFile.Parts parts = f.parts;
+            long legendary = parts.chests().stream().filter(c -> "L".equals(c.tier())).count();
+            check(legendary == 1 && parts.altar() != null, form + " has " + legendary + " Legendary chests and " + (parts.altar() == null ? "no" : "an") + " altar");
+            check(parts.chests().stream().filter(c -> "L".equals(c.tier())).allMatch(c -> c.pos() == parts.altar().step()), form + "'s Legendary chest is not on the altar's step");
+            check(parts.vaultDoors().size() == 1 && parts.vaults().size() == 1, form + " has " + parts.vaultDoors().size() + " vault doors and " + parts.vaults().size() + " vaults");
+            check(parts.entrance() >= 0, form + " has no entrance");
+            check(parts.guards().length > 0 && parts.boss().length == 1, form + " has " + parts.guards().length + " guard spots and " + parts.boss().length + " bosses");
+            // D586: no form carries ore until DBL-8b3 writes the First Reliquary's two ores with their roll (D570)
+            check(f.ores == null, form + " carries ore before its roll exists (D586)");
+            // every trap spot keeps a trap in each band
+            for (DungeonFile.TrapSpotData spot : f.traps) {
+                for (String band : List.of("mild", "mid", "deadly")) {
+                    check(spot.variants().stream().anyMatch(v -> band.equals(v.band())), form + "'s trap spot at " + spot.pos() + " keeps no " + band + " trap");
+                }
+            }
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = EMPTY, batch = "dbl_reliquary_files")
+    public void every_block_of_every_palette_of_every_first_reliquary_form_exists(GameTestHelper h) {
+        boolean lootr = ModList.get().isLoaded("lootr");
+        int entries = 0;
+        for (String form : FORMS) {
+            CompoundTag root;
+            try (InputStream in = h.getLevel().getServer().getResourceManager().getResource(new ResourceLocation(BspDungeonsBossesLoot.MODID, "dungeons/first_reliquary/" + form + ".nbt")).orElseThrow().open()) {
+                root = NbtIo.readCompressed(in);
+            } catch (Exception e) {
+                throw new GameTestAssertException("the form " + form + " does not read: " + e);
+            }
+            List<ListTag> palettes = new ArrayList<>();
+            palettes.add(root.getList("palette", Tag.TAG_COMPOUND));
+            ListTag more = root.getList("palettes", Tag.TAG_LIST);
+            for (int i = 0; i < more.size(); i++) palettes.add(more.getList(i));
+            check(palettes.size() == 3, form + " carries " + palettes.size() + " palettes");
+            for (ListTag pal : palettes) {
+                check(pal.size() == palettes.get(0).size(), form + "'s palettes differ in length");
+                for (int i = 0; i < pal.size(); i++) {
+                    CompoundTag e = pal.getCompound(i);
+                    ResourceLocation name = new ResourceLocation(e.getString("Name"));
+                    if (!lootr && "lootr".equals(name.getNamespace())) continue;
+                    check(BuiltInRegistries.BLOCK.containsKey(name), form + " names the block " + name + ", which does not exist");
+                    Block block = BuiltInRegistries.BLOCK.get(name);
+                    CompoundTag props = e.getCompound("Properties");
+                    for (String key : props.getAllKeys()) {
+                        Property<?> p = block.getStateDefinition().getProperty(key);
+                        check(p != null && p.getValue(props.getString(key)).isPresent(), form + " gives " + name + " the state " + key + "=" + props.getString(key) + ", which it has not");
+                    }
+                    entries++;
+                }
+            }
+        }
+        check(entries > 4 * 3 * 50, "only " + entries + " palette entries read");
+        h.succeed();
+    }
+}

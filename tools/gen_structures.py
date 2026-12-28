@@ -179,7 +179,8 @@ def write(dungeon, cid):
         return IntArray(p for p, _ in rows), IntArray(s for _, s in rows)
 
     # D574: a mural or glyph the page draws as a thin panel on a wall is written flush, as the wall block behind it, and its own
-    # cell left open. The wall is the one side whose cell is whole and not another panel, with the cell across from it not whole.
+    # cell left open. The wall is the one side whose cell is whole and not another panel, with the cell across from it not whole;
+    # only the sides across the panel's thin side count (its export token's ax), so a panel in a corner still has one.
     FLAT = ("mural", "glyph")
     flushed = 0
     air_token = next((i for i, t in enumerate(tokens) if t.get("k") == "air" and not t.get("role")), None)
@@ -190,6 +191,8 @@ def write(dungeon, cid):
             continue
         walls = []
         for dx, dy, dz in palette.SIDES.values():
+            if tk.get("ax") == "x" and dx == 0 or tk.get("ax") == "z" and dz == 0:
+                continue                   # the panel's wall lies across its thin side (a corner has two walls)
             q, o = (pos[0] + dx, pos[1], pos[2] + dz), (pos[0] - dx, pos[1], pos[2] - dz)
             if whole(q) and not (o in base and raw(base[o], 0)["full"]):
                 walls.append(q)
@@ -312,6 +315,9 @@ def write(dungeon, cid):
     if npal > 1:
         root["palettes"] = [[{k: v for k, v in e[p].items() if k != "nbt"} for e in states] for p in range(1, npal)]
         root["palette_names"] = [letter for letter, _, _ in palette.PALETTES[dungeon]]
+    # D586: the First Reliquary's two ores (the page's `ores` kit) are written with their roll in DBL-8b3; until then its files carry none
+    if R["ore"] and R["ore"]["kit"] == "ores":
+        R["ore"] = None
     if R["ore"]:
         o = R["ore"]
         # D434: the ore's two blocks (levels 1 and 2, then 3 and 4 in deepslate) as palette entries, added after every cell's,

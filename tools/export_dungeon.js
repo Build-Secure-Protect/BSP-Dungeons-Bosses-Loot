@@ -254,6 +254,8 @@ function assemble(T, dungeon, c, F, rollKinds) {
     if (!e) return role ? token({ k: 'air', ...role }) : AIR;
     const t = { k: e.t, s: shapeClass(e.s) };
     const lean = leanOf(e.s); if (lean) t.l = lean;
+    /* a mural or glyph panel's thin side (D574): the wall it is set into lies across it, which a corner cannot tell */
+    if ((e.t === 'mural' || e.t === 'glyph') && t.s === 'panel') t.ax = e.s[0] < e.s[2] ? 'x' : 'z';
     if (role) Object.assign(t, role);
     return token(t);
   };
