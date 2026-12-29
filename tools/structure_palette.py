@@ -18,7 +18,7 @@ for each dungeon. Read by tools/gen_structures.py; the pages keep their coloured
 MOD = "bsp_dungeons_bosses_loot"
 
 # D212: each dungeon's stone for our blocks (the temple stone's blocks have no prefix)
-STONE = {"carvers_deep": "", "first_reliquary": ""}
+STONE = {"carvers_deep": "", "first_reliquary": "", "shard_circle": ""}
 
 # D14, D358: the four tiers' tables
 TABLES = {"B": f"{MOD}:chests/dungeon_basic", "M": f"{MOD}:chests/dungeon_mid", "E": f"{MOD}:vault/epic", "L": f"{MOD}:altar/legendary"}
@@ -279,15 +279,93 @@ RELIQUARY_C = _over(
     altar={"*": B("polished_blackstone")},
 )
 
+# ---- the Shard Circle (D598, D605, D606): three palettes, each copy rolling one; the Reliquary's kinds and furniture, honeycomb
+# gold, flush murals; the standing stones (calc) dressed per palette ----
+# Palette A, grey sarsens: andesite standing stones over the Reliquary's stone brick and deepslate; green cloth, spruce
+SHARD_A = _over(
+    RELIQUARY_A,
+    calc={"*": B("andesite"), "panel": slab("andesite_slab"), "low": slab("andesite_slab")},
+    banner={"*": _wall_banner("green")},
+    carpet={"*": B("green_carpet", full=False)},
+)
+
+# Palette B, sun-baked: sandstone standing stones, cut sandstone rings, terracotta deep levels; orange murals, cyan glyphs, yellow cloth, jungle
+SHARD_B = _over(
+    SHARD_A,
+    calc={"*": B("smooth_sandstone"), "panel": slab("smooth_sandstone_slab"), "low": slab("smooth_sandstone_slab")},
+    brick={"*": B("cut_sandstone"), "low": slab("cut_sandstone_slab"), "high": slab("cut_sandstone_slab", "top")},
+    mossy={"*": B("mossy_cobblestone")},
+    cracked={"*": B("sandstone")},
+    deep={"*": B("terracotta")},
+    deeptile={"*": B("brown_terracotta")},
+    chis={"*": B("chiseled_sandstone")},
+    polish={"*": B("smooth_sandstone"), "low": slab("smooth_sandstone_slab"), "high": slab("smooth_sandstone_slab", "top"),
+            "prop": slab("smooth_sandstone_slab"), "post": B("sandstone_wall", conn="wall", full=False), "small": slab("smooth_sandstone_slab")},
+    plinth={"*": B("cut_sandstone")},
+    sarc={"*": B("smooth_sandstone")},
+    mural={"*": B("orange_terracotta")},
+    glyph={"*": B("cyan_terracotta")},
+    banner={"*": _wall_banner("yellow")},
+    carpet={"*": B("yellow_carpet", full=False)},
+    gravel={"*": B("gravel", conn="fall", stand=B("sandstone"))},
+    ladderback={"*": B("sandstone")},
+    dwood={"*": B("jungle_fence", {"waterlogged": "false"}, conn="fence", full=False), "full": B("jungle_log", {"axis": "y"})},
+    wood={"*": B("jungle_planks"), "prop": slab("jungle_slab")},
+    table={"*": slab("jungle_slab", "top")},
+    slab={"*": slab("smooth_sandstone_slab")},
+    trapdoor={"*": B("jungle_trapdoor", {"facing": "north", "half": "top", "open": "false", "powered": "false", "waterlogged": "false"}, conn="trapdoor", full=False)},
+    phead={"*": B("cut_sandstone")},
+    sealdoor={"*": B("cut_sandstone")},
+    sandtrap={"*": B("air", full=False), "full": B("cut_sandstone")},
+    door={"*": B("smooth_sandstone")},
+    altar={"*": B("smooth_sandstone")},
+)
+
+# Palette C, shard-dark: basalt standing stones, deepslate rings and deep levels; purple murals, amethyst glyphs, purple cloth, dark oak
+SHARD_C = _over(
+    SHARD_A,
+    calc={"*": B("smooth_basalt"), "panel": slab("polished_deepslate_slab"), "low": slab("polished_deepslate_slab")},
+    stone={"*": B("deepslate", {"axis": "y"})},
+    brick={"*": B("deepslate_bricks"), "low": slab("deepslate_brick_slab"), "high": slab("deepslate_brick_slab", "top")},
+    mossy={"*": B("mossy_cobblestone")},
+    cracked={"*": B("cracked_deepslate_bricks")},
+    deep={"*": B("deepslate_tiles")},
+    deeptile={"*": B("polished_deepslate")},
+    chis={"*": B("chiseled_deepslate")},
+    polish={"*": B("polished_deepslate"), "low": slab("polished_deepslate_slab"), "high": slab("polished_deepslate_slab", "top"),
+            "prop": slab("polished_deepslate_slab"), "post": B("polished_deepslate_wall", conn="wall", full=False), "small": slab("polished_deepslate_slab")},
+    plinth={"*": B("polished_basalt", {"axis": "y"})},
+    sarc={"*": B("polished_basalt", {"axis": "y"})},
+    mural={"*": B("purple_terracotta")},
+    glyph={"*": B("amethyst_block")},
+    banner={"*": _wall_banner("purple")},
+    carpet={"*": B("purple_carpet", full=False)},
+    gravel={"*": B("gravel", conn="fall", stand=B("cobbled_deepslate"))},
+    ladderback={"*": B("cobbled_deepslate")},
+    dwood={"*": B("dark_oak_fence", {"waterlogged": "false"}, conn="fence", full=False), "full": B("dark_oak_log", {"axis": "y"})},
+    wood={"*": B("dark_oak_planks"), "prop": slab("dark_oak_slab")},
+    table={"*": slab("dark_oak_slab", "top")},
+    slab={"*": slab("polished_deepslate_slab")},
+    trapdoor={"*": B("dark_oak_trapdoor", {"facing": "north", "half": "top", "open": "false", "powered": "false", "waterlogged": "false"}, conn="trapdoor", full=False)},
+    phead={"*": B("deepslate_bricks")},
+    sealdoor={"*": B("deepslate_bricks")},
+    sandtrap={"*": B("air", full=False), "full": B("deepslate_bricks")},
+    door={"*": B("polished_deepslate")},
+    altar={"*": B("polished_deepslate")},
+)
+
 # D440, D442: each dungeon's palettes; a copy rolls one of them (D443). The first is the one older files carry alone.
 PALETTES = {
     "carvers_deep": [("A", "andesite and stone brick", CARVERS_A), ("B", "granite and mud brick", CARVERS_B), ("C", "tuff and deepslate", CARVERS_C)],
     "first_reliquary": [("A", "stone brick and deepslate", RELIQUARY_A), ("B", "quartz and calcite", RELIQUARY_B), ("C", "blackstone and deepslate", RELIQUARY_C)],
+    "shard_circle": [("A", "grey sarsens", SHARD_A), ("B", "sun-baked", SHARD_B), ("C", "shard-dark", SHARD_C)],
 }
 
 
-# kinds the pages draw only where a record names the cell (a chest, a guard spot, a trap block): never mapped by kind
-ROLE_KINDS = {"chB", "chM", "chE", "chL", "guard", "boss", "crumb", "memst", "mshade", "rune", "vent", "watch", "dispSlow", "dispPoison", "plever", "hook"}
+# kinds the pages draw only where a record names the cell (a chest, a guard spot, a trap block; the Shard Circle's mirror plinths,
+# Turning Plinths whose record comes with its export, D598): never mapped by kind
+ROLE_KINDS = {"chB", "chM", "chE", "chL", "guard", "boss", "crumb", "memst", "mshade", "rune", "vent", "watch", "dispSlow", "dispPoison", "plever", "hook",
+              "mirror"}
 
 
 def ours(dungeon, name):

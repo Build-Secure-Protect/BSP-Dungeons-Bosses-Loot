@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /*
  * Writes a dungeon in real blocks, three palettes to pick from (D364): tools/preview/carvers_deep_palettes.html (D432) and
- * tools/preview/first_reliquary_palettes.html (D566).
+ * tools/preview/first_reliquary_palettes.html (D566) and tools/preview/shard_circle_palettes.html (D598).
  *
- *   node tools/preview/build_palette_page.js [carvers_deep | first_reliquary | all]     (carvers_deep when none is named)
+ *   node tools/preview/build_palette_page.js [carvers_deep | first_reliquary | shard_circle | all]     (carvers_deep when none is named)
  *
  * The page's builders, kits and designs are copied out of the dungeon's versions page when this runs,
  * so the palette page always draws the same copies as the versions page. Each palette maps every page kind (and the shape
@@ -543,6 +543,63 @@ SETS.relp = { el:'v-rel', card:'c-rel', concepts: SETS.rel.concepts.map(c => ({ 
   .concat([{ id:'arena', design:'4', size:'M', name:'Arena form', build:relA, seed:SETS.rel.concepts[0].seed, axis:'x',
     sizeText:'Levels: nave, antechamber, crypt. The same for all three versions; for Region Guard\\'s arenas and staff placement, never in new land.' }]) };`;
 
+/* ---------- the Shard Circle (D598): the Reliquary's kinds and furniture, the standing stones (calc) dressed per palette ---------- */
+const SC_BLOCKS = { ...REL_BLOCKS,
+  'andesite': ['noise', '#888888', '#737373', '#9b9b9b'],
+  'sandstone': ['strata', '#d8cb9a', '#c4b585', '#e3d8ab'],
+  'cut_sandstone': ['bricks', '#d9cc9c', '#bfb184', '#e5daae'],
+  'chiseled_sandstone': ['chiseled', '#d6c897', '#b9aa7c', '#e4d8aa'],
+  'orange_terracotta': ['noise', '#a15325', '#8c471f', '#b0602e'],
+  'brown_terracotta': ['noise', '#4d3324', '#41291d', '#5a3d2b'],
+  'cyan_terracotta': ['noise', '#575b5b', '#4a4e4e', '#656a6a'],
+  'green_wall_banner': ['carpet', '#546d1b', '#405314', '#c9a227'],
+  'green_carpet': ['carpet', '#546d1b', '#405314', '#627f21'],
+  'yellow_wall_banner': ['carpet', '#f8c527', '#d9a61a', '#8b5a2b'],
+  'yellow_carpet': ['carpet', '#f8c527', '#d9a61a', '#fbd348']
+};
+const SC_ALIAS = { ...REL_ALIAS, 'andesite_slab': 'andesite', 'cut_sandstone_slab': 'cut_sandstone', 'jungle_fence': 'jungle_planks' };
+const SC_PAL = {
+  A: { name: 'Grey sarsens', short: 'Andesite and stone brick',
+    text: 'The versions page in real blocks. Standing stones and trilithons of rough andesite, stone-brick rings and shrines going mossy and cracked, deepslate bricks and tiles on the deep levels, chiselled stone brick for the carved bands and polished andesite for plinths, stairs and sarcophagi. Faded terracotta murals with glyphs of weathered green copper; green banners and carpets. Spruce timber. It sits in ordinary overworld stone without a seam.',
+    dress: { ...REL_COMMON,
+      calc: { '*': 'andesite', panel: 'andesite_slab', low: 'andesite_slab' },
+      stone: 'stone', brick: { '*': 'stone_bricks', low: 'stone_brick_slab' }, mossy: 'mossy_stone_bricks', cracked: 'cracked_stone_bricks',
+      deep: 'deepslate_bricks', deeptile: 'deepslate_tiles', chis: 'chiseled_stone_bricks',
+      polish: { '*': 'polished_andesite', prop: 'polished_andesite_slab' }, plinth: 'polished_andesite', sarc: 'polished_andesite',
+      mural: 'terracotta', glyph: 'oxidized_cut_copper', banner: 'green_wall_banner', carpet: 'green_carpet',
+      dwood: { '*': 'spruce_fence', full: 'spruce_log' }, wood: { '*': 'spruce_planks', prop: 'spruce_slab' }, table: 'spruce_slab',
+      slab: 'smooth_stone_slab', trapdoor: 'spruce_trapdoor', phead: 'stone_bricks' } },
+  B: { name: 'Sun-baked', short: 'Sandstone and terracotta',
+    text: 'A circle of sun-bleached stones. Standing stones of smooth sandstone, rings and shrines of cut sandstone weathering to plain sandstone and mossy cobble, the deep levels in baked terracotta, brown below, chiselled sandstone bands and cut sandstone plinths. Orange terracotta murals with grey-cyan glyphs; yellow banners and carpets. Jungle timber. The warmest of the three: it shows its seam where it meets grey stone.',
+    dress: { ...REL_COMMON,
+      calc: { '*': 'smooth_sandstone', panel: 'smooth_sandstone_slab', low: 'smooth_sandstone_slab' },
+      stone: 'stone', brick: { '*': 'cut_sandstone', low: 'cut_sandstone_slab' }, mossy: 'mossy_cobblestone', cracked: 'sandstone',
+      deep: 'terracotta', deeptile: 'brown_terracotta', chis: 'chiseled_sandstone',
+      polish: { '*': 'smooth_sandstone', prop: 'smooth_sandstone_slab' }, plinth: 'cut_sandstone', sarc: 'smooth_sandstone',
+      mural: 'orange_terracotta', glyph: 'cyan_terracotta', banner: 'yellow_wall_banner', carpet: 'yellow_carpet',
+      dwood: { '*': 'jungle_fence', full: 'jungle_log' }, wood: { '*': 'jungle_planks', prop: 'jungle_slab' }, table: 'jungle_slab',
+      slab: 'smooth_sandstone_slab', trapdoor: 'jungle_trapdoor', phead: 'cut_sandstone' } },
+  C: { name: 'Shard-dark', short: 'Basalt and amethyst',
+    text: 'A circle of dark stones round the shards. Standing stones of smooth basalt, rings and shrines of deepslate brick breaking into cracked bricks and mossy cobble over deepslate rock, deepslate tiles and polished deepslate on the deep levels, chiselled deepslate bands, polished basalt plinths and sarcophagi. Purple terracotta murals with amethyst glyphs that pick up the shards\' colour; purple banners and carpets. Dark oak timber. The gloomiest of the three; lanterns and the shards read strongly against it.',
+    dress: { ...REL_COMMON,
+      calc: { '*': 'smooth_basalt', panel: 'polished_deepslate_slab', low: 'polished_deepslate_slab' },
+      stone: 'deepslate', brick: { '*': 'deepslate_bricks', low: 'deepslate_brick_slab' }, mossy: 'mossy_cobblestone',
+      cracked: 'cracked_deepslate_bricks', deep: 'deepslate_tiles', deeptile: 'polished_deepslate', chis: 'chiseled_deepslate',
+      polish: { '*': 'polished_deepslate', prop: 'polished_deepslate_slab' }, plinth: 'polished_basalt', sarc: 'polished_basalt',
+      mural: 'purple_terracotta', glyph: 'amethyst_block', banner: 'purple_wall_banner', carpet: 'purple_carpet',
+      dwood: { '*': 'dark_oak_fence', full: 'dark_oak_log' }, wood: { '*': 'dark_oak_planks', prop: 'dark_oak_slab' }, table: 'dark_oak_slab',
+      slab: 'polished_deepslate_slab', trapdoor: 'dark_oak_trapdoor', phead: 'deepslate_bricks' } }
+};
+const SC_GROUPS = [['Standing stones', ['calc']], ['Rings and shrines', ['brick', 'mossy', 'cracked']], ['Deep levels', ['deep', 'deeptile']],
+  ['Carved and polished', ['chis', 'polish', 'plinth', 'sarc']], ['Murals, banners and carpets', ['mural', 'glyph', 'banner', 'carpet']],
+  ['Rock and fill', ['stone', 'gravel', 'soil']], ['Timber', ['dwood', 'wood', 'table', 'trapdoor']], ['Gold trims', ['gold']],
+  ['Ore (the three versions, not the arena form)', ['oreT', 'oreI', 'oreTD', 'oreID']]];
+/* the viewer's copies: the three versions and the arena form, each its own key */
+const SC_EXTRA = `
+SETS.scp = { el:'v-sc', card:'c-sc', concepts: SETS.sc.concepts.map(c => ({ ...c, design:c.id, size:'M', sizeText:'Levels: ' + c.floors.replace(/^\\d+: /, '') + '.' }))
+  .concat([{ id:'arena', design:'4', size:'M', name:'Arena form', build:relB, seed:SETS.sc.concepts[0].seed, axis:'x',
+    sizeText:'Levels: shrine ring, vault, boss chamber. The same for all three versions; for Region Guard\\'s arenas and staff placement, never in new land.' }]) };`;
+
 /* ---------- the dungeons ---------- */
 const DUNGEONS = {
   carvers_deep: { src: 'carvers_deep_versions.html', out: 'carvers_deep_palettes.html', key: 'cd', set: 'cd', extra: '',
@@ -562,6 +619,18 @@ const DUNGEONS = {
    LAYOUT title band; viewer left with its card right (stacked under 900px); three boards in a row; picks */`,
     lede: '<p class="lede">The same copies as the versions page, dressed in the blocks a copy would be written in: three palettes to pick from. Only the stone, brick, carving, mural, cloth and timber dress changes between them; the furniture, chains, lanterns, candles, bells, liquids and our own blocks stay the same. Pick one, two or all three; with more than one, each copy rolls one when it is made and keeps it.</p>',
     keys: '<p class="lede">A, B and C show each palette; 1, 2 and 3 switch versions (Cruciform Cathedral, Twin Naves, Monastery of the Shards) and 4 shows the arena form. The blocks are drawn as small pixel textures close to the game’s, at the stand-ins’ shapes. The versions are about 160 blocks across, so give each a moment to draw.</p>',
+    pick: '<p class="note">If more than one palette is picked, each copy rolls its palette from its own seed, after its traps, puzzle and rooms, so the same seed always makes the same copy in the same palette. The rooms, traps, chests, guards and puzzle are the same whichever palette it rolls; only the blocks named here change. The arena form rolls one too.</p>',
+    note: "c.design + ': ' + c.name + '. ' + c.sizeText" },
+  shard_circle: { src: 'shard_circle_versions.html', out: 'shard_circle_palettes.html', key: 'sc', set: 'scp', extra: SC_EXTRA,
+    title: 'The Shard Circle in real blocks: three palettes', sizes: '[]', PAL: SC_PAL, GROUPS: SC_GROUPS, blocks: SC_BLOCKS, alias: SC_ALIAS,
+    voice: `/* VOICE everyday: a designer's board of the three block palettes a ring of standing stones and its buried shrines could be written in
+   IDEA the same henge dressed three ways, turning in the viewer, every block laid out on a swatch board under it
+   PICTURE one large turning voxel cutaway with palette keys A / B / C and copies 1 / 2 / 3 / 4; three swatch boards below
+   COLOUR BSP dark board: ground #0F1115, panels #10151C, slots #0C0E12; teal for the picked palette
+   TYPE Silkscreen for labels and keys, IBM Plex Sans for text
+   LAYOUT title band; viewer left with its card right (stacked under 900px); three boards in a row; picks */`,
+    lede: '<p class="lede">The same copies as the versions page, dressed in the blocks a copy would be written in: three palettes to pick from. The standing stones, rings, shrines, carving, murals, cloth and timber change between them; the furniture, chains, lanterns, candles, liquids, the shards and our own blocks stay the same. Pick one, two or all three; with more than one, each copy rolls one when it is made and keeps it.</p>',
+    keys: '<p class="lede">A, B and C show each palette; 1, 2 and 3 switch versions (Great Henge, The Spiral, The Seven Circles) and 4 shows the arena form. The blocks are drawn as small pixel textures close to the game’s, at the stand-ins’ shapes. The versions are about 155 blocks across, so give each a moment to draw.</p>',
     pick: '<p class="note">If more than one palette is picked, each copy rolls its palette from its own seed, after its traps, puzzle and rooms, so the same seed always makes the same copy in the same palette. The rooms, traps, chests, guards and puzzle are the same whichever palette it rolls; only the blocks named here change. The arena form rolls one too.</p>',
     note: "c.design + ': ' + c.name + '. ' + c.sizeText" }
 };

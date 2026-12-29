@@ -310,6 +310,8 @@ All notable changes to BSP-Dungeons-Bosses-Loot are written here. The format fol
   - The tablet may stand far from the clock: it is set when its land is loaded, and a hand counts while the stones and the cradle are loaded.
   - `/dbl_dev puzzle shadow_clock` builds a room with the twelve stones, the gnomon, the cradle and the tablet in a dev run.
 - GameTests for both puzzles: 2,000 rolls of each, every rings roll checked against an answer found by trying every pull; each driven in its dev room by a player's hands, with a ring dragging the next, a lever pulled while it is out, a wrong stone, the cradle, the solve once, a solved room staying solved, the return rolling anew, and a lever and the shard loaded after the return put back; tiles away at the roll shown when their chunk loads; an arena copy and a room laid otherwise left as they stand; a removed copy forgotten.
+- The Shard Circle's three palettes, of which each copy will pick one: grey sarsens (andesite standing stones, stone brick and deepslate); sun-baked (sandstone standing stones, cut sandstone, terracotta below); shard-dark (basalt standing stones, deepslate, amethyst glyphs). Its gold trims are honeycomb blocks. They are in `tools/structure_palette.py`; no Shard Circle copy is written yet.
+  - The page of the three, `tools/preview/shard_circle_palettes.html`, shows the three versions and the arena form in each palette, written by `tools/preview/build_palette_page.js` (`shard_circle`, or `all`).
 
 ### Changed
 - Dev runs only: the guards' drops GameTest counts experience as each orb's value times its count, so orbs that merge while it waits no longer read as less experience and fail it. A GameTest checks that two merged orbs are counted whole.
