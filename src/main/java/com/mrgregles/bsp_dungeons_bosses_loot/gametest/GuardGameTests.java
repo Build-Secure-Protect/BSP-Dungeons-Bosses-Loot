@@ -325,6 +325,49 @@ public class GuardGameTests {
         h.succeed();
     }
 
+    /**
+     * The experience the orbs in {@code area} hold, leaving out those in {@code older}: each orb's value times its count,
+     * since vanilla merges orbs of one value into one orb that keeps how many it is (DBL-T2, D597).
+     */
+    static int experience(ServerLevel level, AABB area, Set<UUID> older) {
+        int sum = 0;
+        for (ExperienceOrb o : level.getEntitiesOfClass(ExperienceOrb.class, area, e -> !older.contains(e.getUUID()))) sum += o.getValue() * orbs(o);
+        return sum;
+    }
+
+    /** How many orbs the orb {@code o} is (1 unless others merged into it), read from its saved tag. */
+    static int orbs(ExperienceOrb o) {
+        CompoundTag t = o.saveWithoutId(new CompoundTag());
+        check(t.contains("Count", Tag.TAG_INT), "an experience orb saves no count: " + t);
+        return Math.max(1, t.getInt("Count"));
+    }
+
+    @GameTest(template = EMPTY)
+    public void merged_experience_orbs_are_counted_whole(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        AABB area = new AABB(h.absolutePos(new BlockPos(3, 2, 3))).inflate(1);
+        Set<UUID> older = new HashSet<>();
+        for (Entity e : level.getEntities((Entity) null, area, e -> e instanceof ExperienceOrb)) older.add(e.getUUID());
+        Vec3 at = Vec3.atCenterOf(h.absolutePos(new BlockPos(3, 2, 3)));
+        ExperienceOrb one = new ExperienceOrb(level, at.x, at.y, at.z, 3), merged = new ExperienceOrb(level, at.x, at.y, at.z, 3);
+        // two orbs of 3 merged into one, as vanilla's merge leaves it: one orb of value 3, count 2
+        CompoundTag t = merged.saveWithoutId(new CompoundTag());
+        t.putInt("Count", 2);
+        merged.load(t);
+        try {
+            one.setNoGravity(true);
+            merged.setNoGravity(true);
+            level.addFreshEntity(one);
+            level.addFreshEntity(merged);
+            check(merged.getValue() == 3 && orbs(merged) == 2 && orbs(one) == 1, "the orbs read value " + merged.getValue() + ", counts " + orbs(merged) + " and " + orbs(one));
+            check(experience(level, area, older) == 9, "the orbs hold " + experience(level, area, older) + " experience, not 9");
+        } finally {
+            one.discard();
+            merged.discard();
+        }
+        h.succeed();
+    }
+
     @GameTest(template = EMPTY, timeoutTicks = 200)
     public void a_guard_drops_its_kinds_loot_and_experience_once_never_what_it_holds_and_its_spot_spawns_no_more(GameTestHelper h) {
         ServerLevel level = h.getLevel();
@@ -372,7 +415,7 @@ public class GuardGameTests {
                             check(e.getItem().is(Items.ARROW) || e.getItem().is(Items.BONE) || e.getItem().is(Items.TIPPED_ARROW), "the stray dropped " + e.getItem());
                         }
                         first[0] = items.stream().mapToInt(e -> e.getItem().getCount()).sum();
-                        first[1] = level.getEntitiesOfClass(ExperienceOrb.class, area, e -> !older.contains(e.getUUID())).stream().mapToInt(ExperienceOrb::getValue).sum();
+                        first[1] = experience(level, area, older);
                         check(first[1] > 0, "a stray killed by a player gave no experience");
                         // a player near, check after check: the spent spot spawns nothing more
                         wakeWith(h, killer);
@@ -386,7 +429,7 @@ public class GuardGameTests {
                     try {
                         check(guardsIn(level, area, copy) == 0, "the spent spot spawned again");
                         int items = level.getEntitiesOfClass(ItemEntity.class, area, e -> !older.contains(e.getUUID())).stream().mapToInt(e -> e.getItem().getCount()).sum();
-                        int xp = level.getEntitiesOfClass(ExperienceOrb.class, area, e -> !older.contains(e.getUUID())).stream().mapToInt(ExperienceOrb::getValue).sum();
+                        int xp = experience(level, area, older);
                         check(items == first[0] && xp == first[1], "drops came again: items " + first[0] + " then " + items + ", experience " + first[1] + " then " + xp);
                     } finally {
                         tidy(h, copy);

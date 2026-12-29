@@ -312,6 +312,7 @@ All notable changes to BSP-Dungeons-Bosses-Loot are written here. The format fol
 - GameTests for both puzzles: 2,000 rolls of each, every rings roll checked against an answer found by trying every pull; each driven in its dev room by a player's hands, with a ring dragging the next, a lever pulled while it is out, a wrong stone, the cradle, the solve once, a solved room staying solved, the return rolling anew, and a lever and the shard loaded after the return put back; tiles away at the roll shown when their chunk loads; an arena copy and a room laid otherwise left as they stand; a removed copy forgotten.
 
 ### Changed
+- Dev runs only: the guards' drops GameTest counts experience as each orb's value times its count, so orbs that merge while it waits no longer read as less experience and fail it. A GameTest checks that two merged orbs are counted whole.
 - Dev runs only: the fitting stones' socket GameTest no longer fails at a roll whose rock and first stone fill whole rows, leaving no open cell where a bar of four across cannot lie; it lets the boss return until the roll leaves one, as it already did until the socket had rock.
 - The middle and large Carvers' Deep files are written again with their two ore blocks among their blocks; the small forms' files are unchanged.
 - Two older GameTests no longer depend on where they stand in the test world: the `/place structure` test checks whichever puzzle the world's seed rolls there, and the vault door test counts only items dropped during it.
