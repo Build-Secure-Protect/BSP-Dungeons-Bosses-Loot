@@ -381,6 +381,71 @@ const PUZZLE_CHECKS = {
     if (cols.size !== 25 || lamps.some(l => !cols.has(l.at[0] + ',' + l.at[2]) || !stars.some(s => s.at[0] === l.at[0] && s.at[2] === l.at[2] && s.at[1] > l.at[1])))
       out.push('a floor tile is not straight under its own ceiling tile');
   }); },
+  /* the Shard Circle's three (D600, D608): puzzle/LightOfTheShard, puzzle/TurningRings, puzzle/ShadowClock */
+  light_of_the_shard(P, m, tok) {
+    const out = [], src = P.spots[0], lens = P.spots[P.spots.length - 1], mirrors = P.spots.slice(1, -1);
+    if (new Set(P.spots.map(s => key(...s.at))).size !== P.spots.length) out.push('a spot is listed twice');
+    const T0 = src && tokAt(m, tok, src.at);
+    if (!src || src.role !== 'shard plinth' || !T0 || T0.role !== 'turning plinth' || T0.top !== 'shard' || T0.turn !== src.turn) out.push('its first spot is not the shard\'s plinth as recorded');
+    for (const s of mirrors) { const T = tokAt(m, tok, s.at);
+      if (s.role !== 'mirror' || !T || T.role !== 'turning plinth' || T.top !== 'mirror') out.push(`its spot at ${s.at} is not a mirror plinth`); }
+    for (const s of [src, ...mirrors]) if (s && !isSolid(m, tok, [s.at[0], s.at[1] - 1, s.at[2]])) out.push(`the plinth at ${s.at} stands on nothing`);
+    const TL = lens && tokAt(m, tok, lens.at);
+    if (!lens || lens.role !== 'lens' || !TL || TL.role !== 'marked tile' || TL.facing !== lens.facing) out.push('its last spot is not the lens, a Marked Tile facing as recorded');
+    if (mirrors.length < 2) out.push(`${mirrors.length} mirrors, fewer than 2`);
+    if (mirrors.length > 16) out.push(`${mirrors.length} mirrors: too many to try every turn`);
+    if (out.length) return out;
+    /* the light as the rule traces it (at most 24 blocks and 8 mirrors), each mirror on one of its two diagonals; any block that is not see-through stops it */
+    const FRONT = [[0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1], [1, 0], [1, 1]], C = [1, Math.SQRT1_2, 0, -Math.SQRT1_2, -1, -Math.SQRT1_2, 0, Math.SQRT1_2],
+      S = [0, Math.SQRT1_2, 1, Math.SQRT1_2, 0, -Math.SQRT1_2, -1, -Math.SQRT1_2], ix = new Map(mirrors.map((s, i) => [key(...s.at), i])), lensKey = key(...lens.at);
+    const reaches = steps => { let [dx, dz] = FRONT[((src.turn % 8) + 8) % 8], at = src.at, n = 0, hit = 0;
+      while (n < 24) { at = [at[0] + dx, at[1], at[2] + dz]; n++; const k = key(...at);
+        if (ix.has(k)) { if (hit >= 8) return false; hit++; const st = steps[ix.get(k)], dot = dx * C[st] + dz * S[st]; [dx, dz] = [Math.round(2 * dot * C[st] - dx), Math.round(2 * dot * S[st] - dz)]; continue; }
+        if (k === lensKey) { const f = DV[lens.facing]; return f[0] === -dx && f[2] === -dz; }
+        if (isSolid(m, tok, at)) return false; }
+      return false; };
+    let solved = 0, total = 1 << mirrors.length;
+    for (let b = 0; b < total; b++) if (reaches(mirrors.map((_, i) => (b >> i) & 1 ? 3 : 1))) solved++;
+    if (!solved) out.push('no turning of the mirrors leads the light to the lens');
+    else if (solved === total) out.push('every turning of the mirrors leads the light to the lens');
+    return out;
+  },
+  turning_rings(P, m, tok) {
+    const rings = [0, 1, 2].map(i => P.spots.slice(i * 8, i * 8 + 8)), levers = P.spots.slice(24, 27), keys = P.spots.slice(27);
+    const out = shardTiles(P, m, tok, { 'ring tile': 24, lever: 3, 'key tile': 3 });
+    if (out.length) return out;
+    if (P.spots.length !== 30 || rings.flat().some(s => s.role !== 'ring tile' || s.facing !== 'up') || levers.some(s => s.role !== 'lever') || keys.some(s => s.role !== 'key tile'))
+      return ['its spots are not the 24 ring tiles, the 3 levers, then the 3 keystone tiles'];
+    const c = [rings[2].reduce((a, s) => a + s.at[0], 0) / 8, rings[2][0].at[1], rings[2].reduce((a, s) => a + s.at[2], 0) / 8];
+    const CW = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]], dirOf = s => CW.findIndex(([a, b]) => Math.sign(s.at[0] - c[0]) === a && Math.sign(s.at[2] - c[2]) === b);
+    rings.forEach((ring, i) => { const r = [6, 4, 2][i], g = dirOf(ring[0]);
+      ring.forEach((s, k) => { const [a, b] = CW[(g + k) % 8];
+        if (g < 0 || s.at[1] !== c[1] || s.at[0] !== c[0] + a * r || s.at[2] !== c[2] + b * r) out.push(`ring ${i + 1}'s tile ${k + 1} at ${s.at} is not ${r} out, clockwise from its gate`); });
+      if (dirOf(ring[0]) !== dirOf(rings[0][0])) out.push(`ring ${i + 1}'s gate is not on the outer ring's side`); });
+    levers.forEach((s, i) => { const T = tokAt(m, tok, s.at), f = DV[s.facing];
+      if (!T || T.role !== 'puzzle lever' || T.ways !== 'pull' || T.face !== 'wall' || T.facing !== s.facing) out.push(`lever ${i + 1} at ${s.at} is not a pull lever on a wall facing ${s.facing}`);
+      else if (!f || !isSolid(m, tok, [s.at[0] - f[0], s.at[1], s.at[2] - f[2]])) out.push(`lever ${i + 1} at ${s.at} hangs on no wall`); });
+    if (!straightN(levers, 2) && !straightN(levers, 1)) out.push('the three levers are not a row on one wall');
+    if (!straightN(keys, 1)) out.push('the keystone\'s three tiles are not a row in one wall');
+    return out;
+  },
+  shadow_clock(P, m, tok) {
+    const stones = P.spots.slice(0, 12), tablet = P.spots.slice(12, 15), over = P.spots.slice(15, 27), cradle = P.spots[27];
+    const out = shardTiles(P, m, tok, { stone: 12, 'tablet tile': 3, 'over stone': 12, cradle: 1 });
+    if (out.length) return out;
+    if (P.spots.length !== 28 || stones.some(s => s.role !== 'stone' || s.facing !== 'up') || tablet.some(s => s.role !== 'tablet tile') || over.some(s => s.role !== 'over stone') || cradle.role !== 'cradle')
+      return ['its spots are not the 12 stones, the 3 tablet tiles, the 12 spots over the stones, then the cradle'];
+    const HOURS = [[0, -4], [2, -3], [3, -2], [4, 0], [3, 2], [2, 3], [0, 4], [-2, 3], [-3, 2], [-4, 0], [-3, -2], [-2, -3]], c = [stones[0].at[0], stones[0].at[1], stones[0].at[2] + 4];
+    stones.forEach((s, k) => { if (s.at[1] !== c[1] || s.at[0] !== c[0] + HOURS[k][0] || s.at[2] !== c[2] + HOURS[k][1]) out.push(`stone ${k + 1} at ${s.at} is not in the ring, clockwise from the north stone`); });
+    over.forEach((s, k) => { const st = stones[k].at;
+      if (s.at[0] !== st[0] || s.at[1] !== st[1] + 1 || s.at[2] !== st[2]) out.push(`the spot over stone ${k + 1} is not straight over it`);
+      else if (!isOpen(m, tok, s.at)) out.push(`the spot over stone ${k + 1} at ${s.at} is not open`); });
+    const T = tokAt(m, tok, cradle.at);
+    if (!T || T.role !== 'puzzle piece' || T.piece !== 'shard') out.push(`the cradle at ${cradle.at} holds no shard`);
+    else if (!isSolid(m, tok, [cradle.at[0], cradle.at[1] - 1, cradle.at[2]])) out.push(`the cradle at ${cradle.at} stands on nothing`);
+    if (!straightN(tablet, 1)) out.push('the tablet\'s three tiles are not a row in one wall');
+    return out;
+  },
 };
 
 /* an arrow trap's wiring (D480), or why it would not fire: null when its hooks, string and redstone are as vanilla needs them */
@@ -396,6 +461,23 @@ function reliquaryTiles(P, m, tok, counts, more) {
   for (const [r, c] of Object.entries(counts)) if (n[r] !== c) out.push(`${c} ${r} spots wanted, found ${n[r] || 0}`);
   if (!out.length) more(out);
   return out;
+}
+/* the Shard Circle's spots: the role counts, every Marked Tile spot a Marked Tile facing as its spot says with the cell in front open, nothing listed twice */
+function shardTiles(P, m, tok, counts) {
+  const out = [], n = {};
+  if (new Set(P.spots.map(s => key(...s.at))).size !== P.spots.length) out.push('a spot is listed twice');
+  for (const s of P.spots) { n[s.role] = (n[s.role] || 0) + 1; if (!s.facing || s.role === 'lever') continue;
+    const T0 = tokAt(m, tok, s.at), f = DV[s.facing];
+    if (!T0 || T0.role !== 'marked tile' || T0.facing !== s.facing) out.push(`its ${s.role} at ${s.at} is not a Marked Tile facing ${s.facing}`);
+    else if (!f || !isOpen(m, tok, [s.at[0] + f[0], s.at[1] + f[1], s.at[2] + f[2]])) out.push(`its ${s.role} at ${s.at} faces into a block`); }
+  for (const [r, c] of Object.entries(counts)) if (n[r] !== c) out.push(`${c} ${r} spots wanted, found ${n[r] || 0}`);
+  return out;
+}
+/* spots in a straight row on one level, gap apart, all facing one way */
+function straightN(row, gap) {
+  if (row.some(s => s.facing !== row[0].facing || s.at[1] !== row[0].at[1])) return false;
+  const d = [row[1].at[0] - row[0].at[0], row[1].at[2] - row[0].at[2]];
+  return Math.abs(d[0]) + Math.abs(d[1]) === gap && (d[0] === 0 || d[1] === 0) && row.every((s, i) => s.at[0] === row[0].at[0] + d[0] * i && s.at[2] === row[0].at[2] + d[1] * i);
 }
 /* five spots in a straight row of touching cells on one level, all facing one way */
 function straight(row) {

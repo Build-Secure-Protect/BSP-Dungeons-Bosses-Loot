@@ -318,6 +318,12 @@ All notable changes to BSP-Dungeons-Bosses-Loot are written here. The format fol
   - the arena form's vault is reached down a stair from its ring corridor to an upright sealed door, where a sealed hatch stood;
   - each version rolls 20 to 40 blocks of Tetrium and Illyrium ore in small veins (deepslate ores on the lower two levels), none in the arena form;
   - the arena form is a form of its own (`arena`).
+- The Shard Circle's three puzzles are laid out on its page, in all four forms; each copy will roll one:
+  - the light of the shard: one fixed floor of mirror plinths per form, drawn so the light can always reach the lens, with the shard's plinth west of the floor and the lens in a short wall east of it;
+  - the turning rings: three rings of floor tiles in the antechamber, their three pull levers on its north wall, and the keystone in a shrine elsewhere in the dungeon;
+  - the shadow clock: twelve floor stones round a stone gnomon in the antechamber, the shard on its cradle beside them, and the tablet in the star chamber (in the Spiral, the star archive);
+  - the arena form's puzzle room is widened to 19 by 15 blocks inside, so each puzzle fits;
+  - `tools/export_checks.js` checks each puzzle as its rule reads it, and traces the light over every turning of the mirrors; `tools/structure_palette.py` places the Turning Plinths.
 
 ### Changed
 - Dev runs only: the guards' drops GameTest counts experience as each orb's value times its count, so orbs that merge while it waits no longer read as less experience and fail it. A GameTest checks that two merged orbs are counted whole.

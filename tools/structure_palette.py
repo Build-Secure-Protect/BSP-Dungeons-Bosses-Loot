@@ -363,7 +363,7 @@ PALETTES = {
 
 
 # kinds the pages draw only where a record names the cell (a chest, a guard spot, a trap block; the Shard Circle's mirror plinths,
-# Turning Plinths whose record comes with its export, D598): never mapped by kind
+# Turning Plinths placed by their records, D608): never mapped by kind
 ROLE_KINDS = {"chB", "chM", "chE", "chL", "guard", "boss", "crumb", "memst", "mshade", "rune", "vent", "watch", "dispSlow", "dispPoison", "plever", "hook",
               "mirror"}
 
@@ -436,6 +436,8 @@ def by_role(dungeon, t, pal=0):
         return trap("sand_spout", {"pouring": "false"}, full=True)
     if r == "sealing lever":
         return trap("sealing_lever", {"facing": f, "lit": "false"}, full=True)
+    if r == "turning plinth":             # the light of the shard's plinths (D272, D608): the shard's or a mirror, at its recorded step, dim
+        return B(ours(dungeon, "turning_plinth"), {"top": t["top"], "turn": str(t["turn"]), "light": "dim"}, full=False)
     if r == "puzzle bell":                 # the bell peal's bells (D561, D577): vanilla bells, hung as the page hangs them
         return B("bell", {"attachment": t["attachment"], "facing": t["facing"], "powered": "false"}, full=False)
     raise KeyError(f"no block for the role {r!r}")

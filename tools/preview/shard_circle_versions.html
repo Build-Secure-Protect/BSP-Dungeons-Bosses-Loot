@@ -96,7 +96,7 @@ code{font-size:14px;overflow-wrap:anywhere}
   <h2>How each part would be made</h2>
   <div class="picks">
     <div class="card"><h3>Blocks in templates</h3><p class="note">Standing stones, lintels, walls, stairs, plinths, statues, chains, bone piles, lanterns, the earth bank, pistons, dispensers and redstone are ordinary blocks (vanilla or from the pack) written into the structure's templates by the generator script. The ore in the walls is real BSP-Core Tetrium and Illyrium ore (deepslate ore below level 2), 20 to 40 blocks a copy, mostly on the lowest two levels. Nothing here is a renderer.</p></div>
-    <div class="card"><h3>New blocks</h3><p class="note">The sealed vault door, the boss altar and the puzzle pieces (DBL-2d: mirror plinths, turning ring stones, the gnomon) and the seven trap blocks (DBL-2e) are drawn as stand-ins. The Pendulum Blade will be an animated block-entity renderer; the others are blocks with server rules.</p></div>
+    <div class="card"><h3>New blocks</h3><p class="note">The sealed vault door, the boss altar and the puzzle pieces (DBL-2d: the Turning Plinths of the shard and its mirrors, Marked Tiles, pull levers and the shard; the shadow clock's gnomon is plain stone) and the seven trap blocks (DBL-2e) are drawn as stand-ins. The Pendulum Blade will be an animated block-entity renderer; the others are blocks with server rules.</p></div>
     <div class="card"><h3>Rules on the server</h3><p class="note">Chests are Lootr per-player chests with their tier's loot table. Red marks are guard spots (our own markers, never spawners). Trap rolls, the puzzle's answer, the seal on the Legendary chest and the boss are server rules with GameTests.</p></div>
   </div>
 </section>
@@ -239,7 +239,9 @@ function relB(b){ /* Ring of Plinths: a stone circle over a round well; a ring c
   b.rec('vault', {door:[0,-18,-6], facing:'south', inner:[-5,-19,-5,5,-12,5]});
   // the boss chamber, reached down a side stair from the ring
   b.stairs(-15,3,-10,0,1,12,3,'deeptile',4);
-  b.room(-18,-23,14,-12,-17,22,'deep','deeptile','deep'); for (let a=-1;a<=1;a++) for (let c=-1;c<=1;c++) b.set(-15+a*2,-23,18+c*2,'tile'); b.carve(-16,-21,14,-14,-18,14); b.anchor('Puzzle tiles',-15,-17,18,'p');
+  b.room(-32,-23,14,-12,-17,30,'deep','deeptile','deep'); b.carve(-16,-21,14,-14,-18,14);   // the puzzle room, 19 by 15 inside (D609)
+  scPool(b, -22, -23, 22, 401, {gate:'north', levers:[[-24,-21,15],[-22,-21,15],[-20,-21,15]], lf:'south',
+    key:[[-19,-8,15],[-20,-8,15],[-21,-8,15]], kf:'north', tablet:[[-20,-8,-9],[-21,-8,-9],[-22,-8,-9]], tf:'north'});   // D600, D610: shrines 2 and 3
   b.round(2,-31,14,12,8,'deep','deeptile',true); b.carve(-12,-30,15,-9,-25,17); b.carve(-12,-30,15,-12,-24,17); b.stairs(-13,16,-23,1,0,6,3,'deeptile',4);
   b.bossAltar(2,-30,15,'S'); b.boss(2,-30,19);
   for (let i=0;i<6;i++){ const a=i/6*Math.PI*2; b.plinth(2+Math.round(Math.cos(a)*8),-31,14+Math.round(Math.sin(a)*8),i%2===0); }
@@ -791,13 +793,73 @@ BP.helix = function(cx,cz,rc,w,a0,turns,y0,y1,h){ const hw = w/2, L = turns*Math
     if (t*L*rc - lastLamp >= 11){ lastLamp = t*L*rc; const x = Math.round(cx+Math.cos(a)*rc), z = Math.round(cz+Math.sin(a)*rc); this.put(x,y+h,z,'chain',[0.18,1,0.18,0,0,0]); this.put(x,y+h-1,z,'lantern',[0.45,0.5,0.45,0,0.1,0]); } }
   this.mix(cx-rc-hw-2,Math.min(y0,y1),cz-rc-hw-2,cx+rc+hw+2,Math.max(y0,y1)+h+1,cz+rc+hw+2,'brick','mossy',0.12);
   this.note('cor','spiral gallery'); };
-/* the light-of-the-shard floor: a 6 by 6 grid of plinths, mirrors on some of them (one sample roll), the shard that throws the beam on the west and the lens to the east; y is standing level */
-BP.mirrorFloor = function(cx,y,cz){ const R = rng(31+Math.abs(cx)*7+Math.abs(cz)*13);
-  for (let r=0;r<6;r++) for (let c=0;c<6;c++){ const x = cx-5+c*2, z = cz-5+r*2; this.put(x,y,z,'plinth',[0.8,1,0.8,0,0,0]);
-    if (R()<0.45) this.put(x,y+1,z,'mirror',(r+c)%2 ? [0.9,0.9,0.12,0,-0.05,0] : [0.12,0.9,0.9,0,-0.05,0]); }
-  const sz = cz-5+2*Math.floor(R()*6); this.put(cx-8,y,sz,'plinth'); this.put(cx-8,y+1,sz,'tet',[0.35,0.9,0.35,0,-0.05,0]);
-  this.put(cx+8,y,cz+5,'plinth'); this.put(cx+8,y+1,cz+5,'glyph',[0.3,0.9,0.7,0,-0.05,0]);
-  this.anchor('Puzzle: light of the shard',cx,y+5,cz,'p'); };
+/* ======================= KITS (DBL-8c2b): the Shard Circle's three puzzles, each laid as its rule reads it ======================= */
+/* A Marked Tile set into a floor or wall (D555); its front faces into the room. Each kit records its spots in its rule's own order
+   (puzzle/LightOfTheShard, puzzle/TurningRings, puzzle/ShadowClock) */
+Object.assign(K, { plever:['#c4c7cc'] });
+BP.markedTile = function(x,y,z,facing,role){ this.set(x,y,z,'tile'); this.rec('cell', {at:[x,y,z], role:'marked tile', facing}); return {at:[x,y,z], role, facing}; };
+const CW8 = [[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]];   // north, then clockwise seen from above
+const DV8 = { north:[0,-1], east:[1,0], south:[0,1], west:[-1,0] };
+/* the light of the shard (relPB, D272 to D282, D608): one fixed floor per form, drawn from seed as the page's card rolls it: a working path from the
+   shard to the lens, then four decoy mirrors off it; every other cell of the 6 by 6 grid (two apart round (cx, cz), at standing level y) is bare
+   floor, since a plain plinth would stop the light. The shard's plinth stands west of the grid's row the path starts on, its top facing east (step 6);
+   the lens is a wall Marked Tile in a short wall east of the bottom row, facing west. A mirror's step is its answer's diagonal (1 for one that turns
+   the light from east to south, 3 for east to north); the rule rolls each copy's start. The light runs at most 24 blocks past 8 mirrors (MAX_BLOCKS,
+   MAX_MIRRORS), so the path's length is kept within them */
+BP.lightFloor = function(cx,y,cz,seed){ const R = rng(seed), N = 6;
+  const trace = (m, row0) => { let r = row0, c = 0, dir = 0; const path = [];
+    for (let i=0;i<80;i++){ path.push([r,c]); const v = m[r][c]; if (v===1) dir = [3,2,1,0][dir]; else if (v===2) dir = [1,0,3,2][dir];
+      r += [0,1,0,-1][dir]; c += [1,0,-1,0][dir]; if (r<0||c<0||r>=N||c>=N) return {path, out:[r,c,dir]}; } return {path, out:null}; };
+  let sol = null, row0 = 0, path = [];
+  for (let tries=0; tries<2000 && !sol; tries++){
+    const m = Array.from({length:N},()=>Array(N).fill(0)), r0 = Math.floor(R()*N); let r = r0, c = 0, dir = 0, ok = false, n = 0;
+    while (n++ < 60){ if (r===N-1 && c===N-1 && dir===0){ ok = true; break; }
+      if (dir===0 && c<N-1 && r<N-1 && R()<0.45){ m[r][c] = 2; dir = 1; }
+      else if (dir===0 && c<N-1 && r>0 && R()<0.15){ m[r][c] = 1; dir = 3; }
+      else if (dir!==0 && R()<0.6){ m[r][c] = dir===1 ? 2 : 1; dir = 0; }
+      const nr = r+[0,1,0,-1][dir], nc = c+[1,0,-1,0][dir]; if (nr<0||nc<0||nr>=N||nc>=N||m[nr][nc]) break; r = nr; c = nc; }
+    if (!ok) continue;
+    const t = trace(m, r0), turns = t.path.filter(([pr,pc]) => m[pr][pc]).length, down = t.path.reduce((a,[pr],k) => a + (k ? Math.abs(pr - t.path[k-1][0]) : 0), 0);
+    if (!(t.out && t.out[0]===N-1 && t.out[1]===N && t.out[2]===0) || turns < 2 || turns > 8 || 12 + down*2 > 24) continue;
+    sol = m; row0 = r0; path = t.path; }
+  const mir = sol.map(rw => rw.map(v => v>0)); let d = 0, guard = 0;
+  while (d < 4 && guard++ < 400){ const rr = Math.floor(R()*N), cc = Math.floor(R()*N);
+    if (!mir[rr][cc] && !path.some(([pr,pc]) => pr===rr && pc===cc)){ mir[rr][cc] = true; sol[rr][cc] = 1+Math.floor(R()*2); d++; } }
+  const spots = [], sx = cx-6, sz = cz-5+row0*2;
+  this.set(sx,y,sz,'tet',[0.8,1,0.8,0,0,0]); this.rec('cell', {at:[sx,y,sz], role:'turning plinth', top:'shard', turn:6}); spots.push({at:[sx,y,sz], role:'shard plinth', turn:6});
+  for (let r=0;r<N;r++) for (let c=0;c<N;c++) if (mir[r][c]){ const x = cx-5+c*2, z = cz-5+r*2, turn = sol[r][c]===2 ? 1 : 3;
+    this.set(x,y,z,'mirror',[0.8,1,0.8,0,0,0]); this.rec('cell', {at:[x,y,z], role:'turning plinth', top:'mirror', turn}); spots.push({at:[x,y,z], role:'mirror', turn}); }
+  for (let z=cz+4;z<=cz+6;z++) for (let h=0;h<3;h++) this.set(cx+6,y+h,z,'brick');
+  spots.push(this.markedTile(cx+6,y,cz+5,'west','lens'));
+  this.rec('puzzle', {id:'light_of_the_shard', spots}); this.anchor('Puzzle: light of the shard',cx,y+5,cz,'p'); };
+/* the turning rings (relPF, D592 to D596): three rings of eight floor tiles, six, four and two out from (cx, cz) in the floor at fy; each ring from its
+   gate tile (on the gate's side) clockwise seen from above, the outer ring first. Then the three pull levers on a wall, outer to inner from the left
+   of a player facing them ([x, y, z] each, facing lf, toward the player), then the keystone's three wall tiles, outer to inner from the left, facing kf */
+BP.turningRings = function(cx,fy,cz,gate,levers,lf,key,kf){ const spots = [], g = CW8.findIndex(([a,c]) => a===DV8[gate][0] && c===DV8[gate][1]);
+  for (const r of [6,4,2]) for (let k=0;k<8;k++){ const [a,c] = CW8[(g+k)%8]; spots.push(this.markedTile(cx+a*r,fy,cz+c*r,'up','ring tile')); }
+  for (const [x,y,z] of levers){ this.set(x,y,z,'plever',[0.25,0.5,0.25,0,-0.1,0]); this.rec('cell', {at:[x,y,z], role:'puzzle lever', facing:lf, face:'wall', ways:'pull'}); spots.push({at:[x,y,z], role:'lever', facing:lf}); }
+  for (const [x,y,z] of key) spots.push(this.markedTile(x,y,z,kf,'key tile'));
+  this.rec('puzzle', {id:'turning_rings', spots}); this.anchor('Puzzle: the turning rings',cx,fy+6,cz,'p'); this.anchor('Keystone',key[1][0],key[1][1]+2,key[1][2],'p'); };
+/* the shadow clock (relPG, D592 to D596, D611): twelve floor stones four out round a gnomon at (cx, cz) in the floor at fy, clockwise seen from above
+   from the north stone; the tablet's three wall tiles, hours I to III from the left of a player facing them, facing tf; the spot over each stone; the
+   shard's cradle [x, z] at standing level, the shard on it. The gnomon is plain blocks: three of chiseled stone and a slab cap */
+const HOURS12 = [[0,-4],[2,-3],[3,-2],[4,0],[3,2],[2,3],[0,4],[-2,3],[-3,2],[-4,0],[-3,-2],[-2,-3]];
+BP.shadowClock = function(cx,fy,cz,tablet,tf,cradle){ const spots = [];
+  for (const [a,c] of HOURS12) spots.push(this.markedTile(cx+a,fy,cz+c,'up','stone'));
+  for (const [x,y,z] of tablet) spots.push(this.markedTile(x,y,z,tf,'tablet tile'));
+  for (const [a,c] of HOURS12) spots.push({at:[cx+a,fy+1,cz+c], role:'over stone'});
+  for (let h=1;h<=3;h++) this.set(cx,fy+h,cz,'chis'); this.set(cx,fy+4,cz,'slab',[1,0.5,1,0,-0.25,0]);
+  const [qx,qz] = cradle; this.set(qx,fy+1,qz,'tet',[0.4,0.5,0.4,0,-0.25,0]); this.rec('cell', {at:[qx,fy+1,qz], role:'puzzle piece', piece:'shard'}); spots.push({at:[qx,fy+1,qz], role:'cradle'});
+  this.rec('puzzle', {id:'shadow_clock', spots}); this.anchor('Puzzle: the shadow clock',cx,fy+7,cz,'p'); this.anchor('Tablet',tablet[1][0],tablet[1][1]+2,tablet[1][2],'p'); };
+/* the pool (D85, D600): each puzzle its own overlay in the antechamber round (cx, cz) at floor fy; o gives the gate's side, the levers' cells on the
+   antechamber's north wall (clear of its doorway) and their facing, the keystone's shrine wall (D610) and the tablet's star chamber wall */
+function scPool(b, cx, fy, cz, seed, o){
+  b.puzzlePool([
+    ['relPB', 'light_of_the_shard', t => t.lightFloor(cx, fy+1, cz, seed)],
+    ['relPF', 'turning_rings', t => t.turningRings(cx, fy, cz, o.gate, o.levers, o.lf, o.key, o.kf)],
+    ['relPG', 'shadow_clock', t => t.shadowClock(cx, fy, cz, o.tablet, o.tf, [cx+6, cz])]
+  ]);
+}
 /* a narrow passage on any line (replaces the template's: on a diagonal it now steps sideways at every corner, so it can be walked;
    the template's cells touched only at their corners, which no one can pass) */
 BP.line = function(x0,z0,x1,z1,y,h){ h = h||3; const n = Math.max(1,Math.abs(x1-x0),Math.abs(z1-z0)), cells = []; let px = null, pz = null;
@@ -903,7 +965,8 @@ function scV1(b){ /* 1: Great Henge. The Ring of Plinths grown: a bank and ditch
   b.ringPlinths(0,0,19.5,ST[1],16,0.5); b.ringPlinths(0,0,43.5,ST[1],24,0.25);
   for (let i=0;i<8;i++){ const [x,z] = P(i/8*Math.PI*2+0.2,44.5); b.put(x,-8,z,'banner',[0.9,1.8,0.9,0,-0.4,0]); }
   b.ringPlinths(0,0,26,ST[2],12,0.5); b.ringPlinths(0,0,32,ST[3],12,0.25);
-  b.mirrorFloor(-10,ST[4],-41);
+  scPool(b, -10, FL[4], -41, 401, {gate:'north', levers:[[-12,ST[4]+1,-51],[-10,ST[4]+1,-51],[-8,ST[4]+1,-51]], lf:'south',
+    key:[[-41,ST[1]+3,38],[-41,ST[1]+3,37],[-41,ST[1]+3,36]], kf:'east', tablet:[[-29,ST[3]+3,-39],[-29,ST[3]+3,-40],[-29,ST[3]+3,-41]], tf:'east'});   // D600, D610: shrine 4 on level 1, the star chamber
   b.ringPlinths(0,0,13,ST[4],12,0);
   b.bossAltar(0,ST[4],1,'S');
   b.chain(0,-49,-47,0); b.set(0,-50,0,'tet',[0.5,1,0.5,0,0,0]); b.set(0,-51,0,'tet',[0.3,0.7,0.3,0,0.15,0]);
@@ -1028,7 +1091,8 @@ function scV2(b){ /* 2: The Spiral. One spiral of standing stones on the surface
 
   /* ---- dressing ---- */
   for (const [x,z] of [[-8,-8],[8,8]]) b.statue(x,ST[2],z);
-  b.mirrorFloor(-1,ST[4],-2);
+  scPool(b, -1, FL[4], -2, 409, {gate:'north', levers:[[-7,ST[4]+1,-11],[-5,ST[4]+1,-11],[-3,ST[4]+1,-11]], lf:'south',
+    key:[[46,ST[4]+3,39],[46,ST[4]+3,40],[46,ST[4]+3,41]], kf:'west', tablet:[[31,ST[3]+3,60],[30,ST[3]+3,60],[29,ST[3]+3,60]], tf:'north'});   // D600, D610: the last shrine, the star archive
   b.ringPlinths(0,-56,12,ST[4],12,0);
   b.bossAltar(0,ST[4],-55,'S');
   b.chain(0,-49,-47,-56); b.set(0,-50,-56,'tet',[0.5,1,0.5,0,0,0]); b.set(0,-51,-56,'tet',[0.3,0.7,0.3,0,0.15,0]);
@@ -1164,7 +1228,8 @@ function scV3(b){ /* 3: The Seven Circles. Seven henges, each over its own round
   b.ringPlinths(0,0,14,ST[3],12,0.5); b.totem(0,ST[3],0,10,false);
   b.chain(0,-24,-19,0); b.set(0,-25,0,'tet',[0.6,1,0.6,0,0,0]); b.set(0,-26,0,'tet',[0.4,0.8,0.4,0,0.1,0]); b.anchor('The hanging shard',0,-23,0,'');
   for (let i=0;i<8;i++){ const [x,z] = P(i/8*Math.PI*2+0.2,22.5); b.statue(x,ST[3],z); }
-  b.mirrorFloor(-2,ST[4],50);
+  scPool(b, -2, FL[4], 50, 419, {gate:'north', levers:[[-6,ST[4]+1,41],[-4,ST[4]+1,41],[-2,ST[4]+1,41]], lf:'south',
+    key:[[-1,ST[4]+3,-52],[0,ST[4]+3,-52],[1,ST[4]+3,-52]], kf:'south', tablet:[[-8,ST[3]+3,58],[-8,ST[3]+3,57],[-8,ST[3]+3,56]], tf:'east'});   // D600, D610: the level 4 shrine, the star chamber
   b.ringPlinths(0,0,15,ST[4],12,0);
   b.bossAltar(0,ST[4],1,'S');
   b.chain(0,-49,-47,0); b.set(0,-50,0,'tet',[0.5,1,0.5,0,0,0]);
@@ -1208,15 +1273,15 @@ const SETS = {
     {id:'1', name:'Great Henge', build:scV1, arena:relB, seed:401, axis:'x',
       floors:'4: two rings and the shrines, bone ring and crypts, deep ring and vault, boss circle', arenaFloors:'3 (shrine ring, vault, boss chamber)',
       text:'The Ring of Plinths grown into a great henge. Above ground: an earth bank and ditch round the whole site, broken where four avenues of paired stones and little cairns come in; an outer circle of thirty stones with lintels; a horseshoe of five trilithons; a ring of bluestones round a paved sanctuary with an altar stone, shard plinths and a well (a way in); obelisks at the quarters, the great shard lying fallen, dead trees, and a long barrow on the south avenue whose stone passage is the main entrance. A cairn hides a hatch (the second way in). Level 1: the well chamber, an inner and an outer ring joined by four radials of four corridor styles, four quarter rooms between the rings, twelve shrines round the outside, the barrow\'s hall, and the true reliquary off a blind alcove. Level 2: the cistern, the bone ring, eight crypts, the barrow\'s burial chamber, the cairn ossuary and a secret crypt. Level 3: the deep ring, four rooms, the deep works, an oubliette under a pit, and a bridge over a chasm to the vault. Level 4: the floor of mirrors and the round boss circle under the sanctuary.',
-      arenaText:'The arena form, the same for all three versions: a ring of twelve stones over a wide spiral well, a ring corridor with six shrines, a round vault under the well behind a sealed door down a stair from the ring, and a side stair past the puzzle tiles to a round boss chamber ringed with plinths. It holds no ore.'},
+      arenaText:'The arena form, the same for all three versions: a ring of twelve stones over a wide spiral well, a ring corridor with six shrines, a round vault under the well behind a sealed door down a stair from the ring, and a side stair past the puzzle room to a round boss chamber ringed with plinths. It holds no ore.'},
     {id:'2', name:'The Spiral', build:scV2, arena:relB, seed:409, axis:'x',
       floors:'4: one gallery winding down three turns, a landing on each level', arenaFloors:'3 (shrine ring, vault, boss chamber)',
       text:'One spiral of standing stones on the surface, winding nearly three turns inward to the spindle stone, with a gravel path between its arms; the stones grow taller toward the heart. A stair under a trilithon at the heart is the main entrance. Below, a gallery five wide winds down three full turns round a solid core, from level 1 to level 4, with eighteen shrines opening off it and a landing on each level. Level 1: a ring round the gallery, eight rooms beyond it and the foot of a ruined watch tower (a way in). Level 2: the bone ring, six crypts, the cairn ossuary (a hatch from a cairn), a secret crypt under a hidden stair, and the true reliquary inside the core behind a piston door in the gallery wall. Level 3: the vault inside the core, a deep road to the deep works and the star archive, and a bridge over a chasm to the shard quarry. Level 4: the floor of mirrors at the core\'s foot, the boss circle beyond the gallery to the north, the last shrine and the founders\' kist.',
-      arenaText:'The arena form, the same for all three versions: a ring of twelve stones over a wide spiral well, a ring corridor with six shrines, a round vault under the well behind a sealed door down a stair from the ring, and a side stair past the puzzle tiles to a round boss chamber ringed with plinths. It holds no ore.'},
+      arenaText:'The arena form, the same for all three versions: a ring of twelve stones over a wide spiral well, a ring corridor with six shrines, a round vault under the well behind a sealed door down a stair from the ring, and a side stair past the puzzle room to a round boss chamber ringed with plinths. It holds no ore.'},
     {id:'3', name:'The Seven Circles', build:scV3, arena:relB, seed:419, axis:'x',
       floors:'4: seven round chambers, tunnels and a great chamber two levels tall, rooms round its floor, boss circle', arenaFloors:'3 (shrine ring, vault, boss chamber)',
       text:'Seven smaller stone circles, each its own kind: the great circle with trilithons and an unfinished totem in the middle (its stair is the main entrance), a gate circle, a well circle (a way in), a circle of keeper statues, a fallen circle, a circle of obelisks and a circle of dead trees with the great shard lying beside it; gravel paths join them, and a cairn hides a hatch. Level 1: a round chamber under each circle, each dressed as its own room, with a kist beside it and crawls between neighbours; the true reliquary behind a kist. Level 2: from under each outer circle a tunnel of its own style runs in to a balcony round the great chamber, with side rooms along them; the cairn ossuary and a secret crypt. Level 3: the great chamber\'s floor, two levels below its dome, with stairs down from the balcony, a hanging shard and a ring of keepers; four ways out to the vault over a chasm, the deep works, the keepers\' tomb and the star chamber; an oubliette. Level 4: the floor of mirrors and the boss circle right under the great chamber.',
-      arenaText:'The arena form, the same for all three versions: a ring of twelve stones over a wide spiral well, a ring corridor with six shrines, a round vault under the well behind a sealed door down a stair from the ring, and a side stair past the puzzle tiles to a round boss chamber ringed with plinths. It holds no ore.'} ]}
+      arenaText:'The arena form, the same for all three versions: a ring of twelve stones over a wide spiral well, a ring corridor with six shrines, a round vault under the well behind a sealed door down a stair from the ring, and a side stair past the puzzle room to a round boss chamber ringed with plinths. It holds no ore.'} ]}
 };
 
 /* the arena form as a concept of its own (D599), so the exporter can name it: the same build as every version's arena form */
