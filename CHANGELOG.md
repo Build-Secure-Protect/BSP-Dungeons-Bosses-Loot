@@ -324,6 +324,8 @@ All notable changes to BSP-Dungeons-Bosses-Loot are written here. The format fol
   - the shadow clock: twelve floor stones round a stone gnomon in the antechamber, the shard on its cradle beside them, and the tablet in the star chamber (in the Spiral, the star archive);
   - the arena form's puzzle room is widened to 19 by 15 blocks inside, so each puzzle fits;
   - `tools/export_checks.js` checks each puzzle as its rule reads it, and traces the light over every turning of the mirrors; `tools/structure_palette.py` places the Turning Plinths.
+- All four forms of the Shard Circle now export with every check passing: three trap spots that stood where no trap fits (two of them on bridges over a chasm) moved to corridors of their own, and two guards no longer stand on the gravel a pit drops players onto. Nine of its 35 trap spots roll only the traps that fit there.
+- The Shard Circle's four dungeon files and structures: `shard_circle/1`, `/2`, `/3` and `/arena`, each with its three palettes, its parts, its trap spots and all three of its puzzles; the versions carry their ore. GameTests read each file with its parts and its whole pool, and check that every block of every palette exists. The Shard Circle is not yet placed in new land.
 
 ### Changed
 - Dev runs only: the guards' drops GameTest counts experience as each orb's value times its count, so orbs that merge while it waits no longer read as less experience and fail it. A GameTest checks that two merged orbs are counted whole.

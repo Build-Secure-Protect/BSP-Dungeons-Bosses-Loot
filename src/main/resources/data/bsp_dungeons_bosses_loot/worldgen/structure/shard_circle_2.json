@@ -1,0 +1,8 @@
+{
+  "type": "bsp_dungeons_bosses_loot:dungeon",
+  "dungeon": "bsp_dungeons_bosses_loot:shard_circle/2",
+  "biomes": [],
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none"
+}
