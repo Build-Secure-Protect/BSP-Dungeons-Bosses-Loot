@@ -191,7 +191,7 @@ function relB(b){ /* Ring of Plinths: a stone circle over a round well; a ring c
   for (let i=0;i<12;i++){ const a = i/12*Math.PI*2, x = Math.round(Math.cos(a)*15), z = Math.round(Math.sin(a)*15), h = 3+Math.floor(b.r()*5);
     b.fill(x,0,z,x,h,z,'calc'); b.set(x+(i%2),0,z,'calc'); if (h>6 && i%3===0){ const a2 = (i+1)/12*Math.PI*2; b.fill(x,h+1,z,Math.round(Math.cos(a2)*15),h+1,Math.round(Math.sin(a2)*15),'chis'); } }
   b.fill(-6,0,-6,6,0,6,'polish'); b.mix(-6,0,-6,6,0,6,'polish','mossy',0.4); b.crumble(-6,0,-6,6,0,6,0.15);
-  b.lantern(-4,1,-4); b.lantern(4,1,4); b.set(-4,0,4,'polish'); b.set(4,0,-4,'polish'); b.chest(-4,1,4,'B'); b.chest(4,1,-4,'B'); b.anchor('Entrance',0,6,0,'e');
+  b.lantern(-4,1,-4); b.lantern(4,1,4); b.set(-4,0,4,'polish'); b.set(4,0,-4,'polish'); b.chest(-4,1,4,'B'); b.chest(4,1,-4,'B'); b.anchor('Entrance',0,6,0,'e'); b.rec('entrance', {at:[0,1,5]});
   // the well: a wide spiral to the ring floor
   b.spiral(0,0,4,0,-10,'brick','deeptile');
   // the ring corridor and six shrines
@@ -203,20 +203,21 @@ function relB(b){ /* Ring of Plinths: a stone circle over a round well; a ring c
     b.room(cx-3,-11,cz-3,cx+3,-6,cz+3,'brick','deeptile','deep');
     const mx = Math.round(Math.cos(a)*19), mz = Math.round(Math.sin(a)*19); b.carve(mx-1,-10,mz-1,mx+1,-8,mz+1); b.carve(Math.round(Math.cos(a)*20.5)-1,-10,Math.round(Math.sin(a)*20.5)-1,Math.round(Math.cos(a)*20.5)+1,-8,Math.round(Math.sin(a)*20.5)+1);
     if (i<4) b.chest(cx,-10,cz,'M'); else b.plinth(cx,-10,cz,true);
-    b.mural(cx+(cx>0?2:-2),-9,cz,'x'); b.candle(cx-1,-10,cz+1); b.guard(Math.round(Math.cos(a)*15),-10,Math.round(Math.sin(a)*15)); }
+    b.mural(cx+(cx>0?2:-2),-9,cz,'x'); b.candle(cx-1,-10,cz+1); b.guard(Math.round(Math.cos(a)*15)+(i===4?4:0),-10,Math.round(Math.sin(a)*15)); }   // the north guard stands aside of the vault stair
   b.anchor('Shrine ring',19,-5,0,'');
-  // the round vault below the well, a sealed door from the ring
-  b.spiral(0,0,4,-11,-14,'brick','deeptile');
+  // the round vault below the well, reached down a stair from the ring to its sealed door in the north wall (DBL-8c2a: the Sealed Vault Door stands upright)
   b.round(0,-20,0,6,5,'deeptile','deeptile',false);
+  b.stairs(0,-16,-10,0,1,10,3,'deeptile',4);
   for (let i=0;i<3;i++){ const a=i/3*Math.PI*2; b.chest(Math.round(Math.cos(a)*4),-19,Math.round(Math.sin(a)*4),'E'); }
-  b.fill(-1,-14,-1,1,-14,1,'door'); b.anchor('Vault',0,-13,0,'v');
+  b.fill(-1,-19,-6,1,-17,-6,'door'); b.anchor('Vault',0,-13,0,'v');
+  b.rec('vault', {door:[0,-18,-6], facing:'south', inner:[-5,-19,-5,5,-12,5]});
   // the boss chamber, reached down a side stair from the ring
   b.stairs(-15,3,-10,0,1,12,3,'deeptile',4);
   b.room(-18,-23,14,-12,-17,22,'deep','deeptile','deep'); for (let a=-1;a<=1;a++) for (let c=-1;c<=1;c++) b.set(-15+a*2,-23,18+c*2,'tile'); b.carve(-16,-21,14,-14,-18,14); b.anchor('Puzzle tiles',-15,-17,18,'p');
   b.round(2,-31,14,12,8,'deep','deeptile',true); b.carve(-12,-30,15,-9,-25,17); b.carve(-12,-30,15,-12,-24,17); b.stairs(-13,16,-23,1,0,6,3,'deeptile',4);
-  b.fill(1,-31,13,3,-31,15,'altar'); b.set(2,-30,14,'ember',[0.8,0.3,0.8,0,-0.35,0]); b.boss(2,-30,19); b.chest(2,-30,24,'L');
+  b.bossAltar(2,-30,15,'S'); b.boss(2,-30,19);
   for (let i=0;i<6;i++){ const a=i/6*Math.PI*2; b.plinth(2+Math.round(Math.cos(a)*8),-31,14+Math.round(Math.sin(a)*8),i%2===0); }
-  b.anchor('Boss chamber',2,-20,14,'b'); b.anchor('Legendary',2,-28,24,'p');
+  b.anchor('Boss chamber',2,-20,14,'b'); b.anchor('Legendary',2,-28,16,'p');
   b.chest(15,-10,-6,'B'); b.chest(-15,-10,-6,'B');                             // in the ring, placed after it is dug
 }
 
@@ -224,14 +225,20 @@ function relB(b){ /* Ring of Plinths: a stone circle over a round well; a ring c
 Object.assign(K, { books:['#6b4a2b'], lectern:['#8a6a3e'], table:['#6f5232'], web:['#e8eef2'], skull:['#ece6d2'], sarc:['#9b9a92'],
   carpet:['#7d2a2a'], moss:['#5d8a3a'], root:['#6b4b2b'], barrel:['#5e4426'], pot:['#9c5a3c'], slab:['#8c8b84'],
   piston:['#8f8a7c'], phead:['#b89a62'], redstone:['#ff2a1a',1], lev:['#c4c7cc'], trapdoor:['#5a4128'], ladder:['#8a6a3e'],
-  plate:['#a7a59c'], string:['#f2f2f2'], dispenser:['#6f6f70'] });
+  plate:['#a7a59c'], string:['#f2f2f2'], dispenser:['#6f6f70'], hook:['#9a8a6a'] });
 const BP = Builder.prototype;
 BP.isAir = function(x,y,z){ return this.air.has(this.key(x,y,z)); };
 BP.has = function(x,y,z){ return this.v.has(this.key(x,y,z)); };
 /* walls and floors only go where nothing has been built or carved, so a corridor that meets a room opens into it */
 BP.solid = function(x,y,z,t){ const k = this.key(x,y,z); if (!this.v.has(k) && !this.air.has(k)) this.set(x,y,z,t); };
-BP.put = function(x,y,z,t,s){ if (this.isAir(x,y,z)) this.set(x,y,z,t,s); };
+/* a prop goes only into air, and never into the head room of a guard or the boss (the block over its spot), so a stacked prop
+   whose foot a guard or the boss already took (a bust on a plinth, a cloth on a table) is left out with it */
+BP.put = function(x,y,z,t,s){ const u = this.get(x,y-1,z); if (this.isAir(x,y,z) && u !== 'guard' && u !== 'boss') this.set(x,y,z,t,s); };
 BP.note = function(kind,name){ const s = this.st || (this.st = {rooms:0, cor:{}, sec:[]}); if (kind==='room') s.rooms++; else if (kind==='cor') s.cor[name] = (s.cor[name]||0)+1; else s.sec.push(name); };
+/* a record for the exporter (tools/export_dungeon.js listens here; the page draws nothing for it): what only a kit knows, such as a trap
+   block's cell and the way it faces, a Sealing Room's parts, the altar's front, a puzzle's spots in its rule's order, the vault and the entrance.
+   d.at is the cell a record names; d.role what the cell is (a cell named 'drawn' is drawn on the page only and takes no block of its own) */
+BP.rec = function(type, d){};
 /* a room: walls, floor and ceiling where free, air inside, then dressed by kind */
 BP.hall = function(x0,y0,z0,x1,y1,z1,kind,wall,floor){
   wall = wall||'brick'; floor = floor||'deeptile';
@@ -240,7 +247,7 @@ BP.hall = function(x0,y0,z0,x1,y1,z1,kind,wall,floor){
     if (y===y0) this.solid(x,y,z,floor); else if (y===y1) this.solid(x,y,z,'deep'); else if (edge) this.solid(x,y,z,wall); else this.del(x,y,z);
   }
   this.mix(x0,y0,z0,x1,y1,z1,wall,'mossy',0.16); this.mix(x0,y0,z0,x1,y1,z1,wall,'cracked',0.1);
-  if (kind) this.decor(x0,y0,z0,x1,y1,z1,kind);
+  if (kind) (this.roomQueue || (this.roomQueue = [])).push([x0,y0,z0,x1,y1,z1,kind]);   // dressed last, by placeTraps (DBL-8b2c2)
   this.note('room');
 };
 BP.opening = function(x,y,z,axis,w){ for (let i=0;i<(w||3);i++) for (let h=1;h<=3;h++) axis==='x' ? this.del(x+i-((w||3)>>1),y+h,z) : this.del(x,y+h,z+i-((w||3)>>1)); };
@@ -265,11 +272,11 @@ BP.decor = function(x0,y0,z0,x1,y1,z1,kind){
     case 'statues': wallCells.forEach(([x,z],i) => { if (i%3===0) this.statue(x,f,z); }); for (let x=xa+1;x<=xb-1;x++) this.put(x,f,cz,'carpet',[1,0.08,1,0,-0.46,0]); break;
     case 'garden': for (let x=xa;x<=xb;x++) for (let z=za;z<=zb;z++) if (r()<0.55) this.put(x,f,z,'moss',[1,0.1,1,0,-0.45,0]);
       for (let i=0;i<14;i++){ const x = xa+Math.floor(r()*(xb-xa+1)), z = za+Math.floor(r()*(zb-za+1)), n = 1+Math.floor(r()*3); for (let k=0;k<n;k++) this.put(x,top-k,z,'root',[0.15,1,0.15,0,0,0]); }
-      for (let a=-1;a<=1;a++) for (let b=-1;b<=1;b++) this.set(cx+a,y0,cz+b,'water'); for (let i=0;i<6;i++) this.put(xa+Math.floor(r()*(xb-xa+1)),f,za+Math.floor(r()*(zb-za+1)),'leaf',[0.8,0.6,0.8,0,-0.2,0]); break;
+      for (let a=-1;a<=1;a++) for (let b=-1;b<=1;b++) if (this.isAir(cx+a,f,cz+b)) this.set(cx+a,y0,cz+b,'water');   // never under rubble, which would fall in for (let i=0;i<6;i++) this.put(xa+Math.floor(r()*(xb-xa+1)),f,za+Math.floor(r()*(zb-za+1)),'leaf',[0.8,0.6,0.8,0,-0.2,0]); break;
     case 'storeroom': for (let i=0;i<16;i++){ const c = wallCells[Math.floor(r()*wallCells.length)]; if (!c) break; const t = r(); this.put(c[0],f,c[1], t<0.45?'barrel':t<0.75?'pot':'wood', t<0.45?[0.85,1,0.85,0,0,0]:t<0.75?[0.6,0.7,0.6,0,-0.15,0]:null); } break;
     case 'barracks': wallCells.forEach(([x,z,nx],i) => { if (i%3===0) this.put(x,f,z,'slab',[1,0.5,1,0,-0.25,0]); else if (i%7===1) { this.put(x,f,z,'iron',[0.15,1,0.15,0,0,0]); this.put(x,f+1,z,'iron',[0.15,0.6,0.15,0,-0.2,0]); } }); break;
     case 'treasury': for (let i=0;i<14;i++) this.put(xa+1+Math.floor(r()*(xb-xa-1)),f,za+1+Math.floor(r()*(zb-za-1)),'gold',[0.8,0.25+r()*0.5,0.8,0,-0.3,0]); this.plinth(cx,f,cz,true); break;
-    case 'murals': wallCells.forEach(([x,z,nx],i) => { if (i%2===0) this.put(x,f+1,z,i%4?'glyph':'mural',thin(nx)); }); for (let a=-1;a<=1;a++) for (let b=-1;b<=1;b++) this.put(cx+a*2,f,cz+b*2,'tile',[0.9,0.15,0.9,0,-0.43,0]); break;
+    case 'murals': wallCells.forEach(([x,z,nx,nz],i) => { if (i%2===0 && !(nx && nz)) this.put(x,f+1,z,i%4?'glyph':'mural',thin(nx)); }); break;   // never in a corner: a panel is set flush into one wall (D574)   // the antechamber: its puzzle is laid by the pool (DBL-8b2b)
   }
   if (H>=5){ this.put(cx,top,cz,'chain',[0.18,1,0.18,0,0,0]); this.put(cx,top-1,cz,'lantern',[0.45,0.5,0.45,0,0.1,0]); }
   if ((xb-xa)>=12) for (const dx of [-5,5]){ this.put(cx+dx,top,cz,'chain',[0.18,1,0.18,0,0,0]); this.put(cx+dx,top-1,cz,'lantern',[0.45,0.5,0.45,0,0.1,0]); }
@@ -332,7 +339,8 @@ BP.pistonDoor = function(x,y,z,axis,wall,vis,name){
 /* a trapdoor in a floor over a ladder shaft */
 BP.hatch = function(x,y,z,depth,name){
   for (let d=0;d<=depth;d++) this.del(x,y-d,z);
-  for (let d=1;d<=depth;d++) this.set(x,y-d,z,'ladder',[0.9,1,0.12,0,0,0.44]);
+  /* the ladder leans on the rock south of the shaft; where it hangs down through a room, a timber post stands behind it (D376) */
+  for (let d=1;d<=depth;d++){ this.set(x,y-d,z,'ladder',[0.9,1,0.12,0,0,0.44]); if (this.isAir(x,y-d,z+1)) this.set(x,y-d,z+1,'dwood'); }
   if (this.open) this.set(x,y+1,z,'trapdoor',[0.9,0.9,0.15,0,0,-0.42]); else this.set(x,y,z,'trapdoor',[1,0.18,1,0,0.41,0]);
   this.note('sec', name||'Trapdoor hatch'); this.anchor('Hidden: '+(name||'trapdoor hatch').toLowerCase(),x,y+3,z,'s');
 };
@@ -352,11 +360,21 @@ BP.trapPit = function(x0,z0,x1,z1,y,depth,plateDir){
   for (let x=Math.min(px,x0);x<=x1;x++) this.set(x,y-1,(z0+z1)>>1,'redstone',[1,0.12,1,0,0.44,0]);
   this.note('sec','Trap pit'); this.anchor('Trap: pit',(x0+x1)/2,y+3,(z0+z1)/2,'s');
 };
-/* tripwire across a corridor with dispensers in both walls */
+/* tripwire across a corridor with dispensers in both walls; a tripwire hook in each wall at the string's ends (the wall block there, hung on the rock
+   behind it), and redstone in a channel sealed in the rock behind each wall: the hook powers the block it hangs on, the redstone on that block carries it
+   along, lying on the block behind each dispenser (one higher behind a raised one, the cell over its neighbours left open for it to climb), so the
+   dispensers fire when the string is touched (D480) */
 BP.arrowTrap = function(x,y,z,axis,len,kw){ kw = kw||2;
-  const at = (t,k) => axis==='x' ? [x+t,z+k] : [x+k,z+t];
+  const at = (t,k) => axis==='x' ? [x+t,z+k] : [x+k,z+t], face = k => axis==='x' ? (k<0?'south':'north') : (k<0?'east':'west');
   for (let k=1-kw;k<=kw-1;k++){ const [a,b] = at(0,k); this.set(a,y+1,b,'string',axis==='x'?[0.12,0.05,1,0,-0.3,0]:[1,0.05,0.12,0,-0.3,0]); }
-  for (let t=1;t<=len;t+=2) for (const k of [-kw,kw]){ const [a,b] = at(t,k); this.set(a,y+1+(t%4===1?0:1),b,'dispenser'); }
+  for (let t=1;t<=len;t+=2) for (const k of [-kw,kw]){ const [a,b] = at(t,k); this.set(a,y+1+(t%4===1?0:1),b,'dispenser');
+    this.rec('cell', {at:[a,y+1+(t%4===1?0:1),b], role:'dispenser', facing: face(k)}); }
+  const up = t => t%2===1 && t%4!==1 ? 3 : 2;   // the redstone's height over the floor at t: over the block behind a raised dispenser, one higher
+  for (const k of [-kw,kw]){ const [hx,hz] = at(0,k), s = Math.sign(k);
+    this.set(hx,y+1,hz,'hook',axis==='x'?[0.3,0.5,0.15,0,0,-s*0.42]:[0.15,0.5,0.3,-s*0.42,0,0]); this.rec('cell', {at:[hx,y+1,hz], role:'tripwire hook', facing: face(k)});
+    for (let t=0;t<=len;t++){ const [cx,cz] = at(t,k+s), h = up(t);
+      this.set(cx,y+h,cz,'redstone',[1,0.12,1,0,-0.44,0]);
+      if (h===2 && ((t>0 && up(t-1)===3) || (t<len && up(t+1)===3))) this.del(cx,y+3,cz); } }
   this.note('sec','Arrow trap'); const [a,b] = at(len>>1,0); this.anchor('Trap: arrows',a,y+4,b,'s');
 };
 /* a stone circle */
@@ -367,13 +385,13 @@ BP.henge = function(cx,cz,r,n,hmin,hmax,lintel){ for (let i=0;i<n;i++){ const a 
 /* ======================= KITS (DBL-2a3): levels, shafts, surface ruins ======================= */
 /* the four levels: floor block, standing level and the usual ceiling block */
 const FL = [0,-12,-26,-42,-58], ST = [0,-11,-25,-41,-57], CL = [0,-4,-19,-35,-48];
-const DIR = {E:[1,0], W:[-1,0], S:[0,1], N:[0,-1]};
+const DIR = {E:[1,0], W:[-1,0], S:[0,1], N:[0,-1]}, FACE = {E:'east', W:'west', S:'south', N:'north'};
 /* shorthands for one builder, by level: halls, doorways, corridors, trap spots, chests and guards */
 function lv(b){ return {
   H:(l,x0,z0,x1,z1,k,w,top) => b.hall(x0,FL[l],z0,x1,top==null?CL[l]:top,z1,k,w),
   D:(l,x,z,ax,w) => b.opening(x,FL[l],z,ax,w||3),
   C:(l,x0,z0,x1,z1,s) => b.seg(x0,z0,x1,z1,FL[l],s),
-  T:(l,x,z,ax,w) => b.trapSpot(x,FL[l],z,ax,l,w),
+  T:(l,x,z,ax,w,o) => (b.trapQueue || (b.trapQueue = [])).push([l,x,z,ax,w,o]),   // placed last, by placeTraps (D580, D581)
   ch:(l,x,z,t) => b.chest(x,ST[l],z,t),
   g:(l,x,z) => b.guard(x,ST[l],z) }; }
 /* a spiral shaft from level lt down to level lb, with doorways out of the ring (dt, db: any of N S E W); radius 3 or more */
@@ -414,7 +432,9 @@ BP.quiet = function(fn){ const a = this.anchors.length, s = this.st ? this.st.se
 BP.pitBox = function(x0,z0,x1,z1,y,depth,bottom){ let broke = false;
   for (let x=Math.min(x0,x1);x<=Math.max(x0,x1);x++) for (let z=Math.min(z0,z1);z<=Math.max(z0,z1);z++){ let d = 0;
     for (; d<=depth; d++){ if (d>0 && this.isAir(x,y-d,z)){ broke = true; break; } this.del(x,y-d,z); }
-    if (d>depth) this.set(x,y-depth-1,z,bottom||'gravel'); }
+    if (d>depth) this.set(x,y-depth-1,z,bottom||'gravel');
+    /* the lid carries no loose fill (rubble over it would rest on its trapdoors and fall when they open, D438) */
+    for (let yy=y+1; ['gravel','sand'].includes(this.get(x,yy,z)); yy++) this.del(x,yy,z); }
   return broke; };
 BP.lavaPit = function(x0,z0,x1,z1,y,depth){ depth = depth||4; this.pitBox(x0,z0,x1,z1,y,depth,'lava');
   for (let x=Math.min(x0,x1);x<=Math.max(x0,x1);x++) for (let z=Math.min(z0,z1);z<=Math.max(z0,z1);z++) if (this.get(x,y-depth-1,z)==='lava') this.set(x,y-depth,z,'lava'); };
@@ -423,59 +443,258 @@ BP.spikePit = function(x0,z0,x1,z1,y,depth){ depth = depth||6; this.pitBox(x0,z0
 /* an arrow trap whose dispensers hold tipped arrows: tint dispPoison (poison) or dispSlow (slowness) */
 BP.poisonArrows = function(x,y,z,axis,len,kw,tint){ kw = kw||2; this.quiet(() => this.arrowTrap(x,y,z,axis,len,kw));
   const at = (t,k) => axis==='x' ? [x+t,z+k] : [x+k,z+t];
-  for (let t=1;t<=len;t+=2) for (const k of [-kw,kw]){ const [a,c] = at(t,k); this.set(a,y+1+(t%4===1?0:1),c,tint||'dispPoison'); } };
+  for (let t=1;t<=len;t+=2) for (const k of [-kw,kw]){ const [a,c] = at(t,k); this.set(a,y+1+(t%4===1?0:1),c,tint||'dispPoison');
+    this.rec('cell', {at:[a,y+1+(t%4===1?0:1),c], role:'dispenser', arrows: tint==='dispSlow' ? 'slowness' : 'poison', facing: axis==='x' ? (k<0?'south':'north') : (k<0?'east':'west')}); } };
 /* Recall Rune: a floor rune at y; Memory Stone: the marker in a wall that it sends players back to */
-BP.recallRune = function(x,y,z){ this.set(x,y,z,'rune'); };
-BP.memoryStone = function(x,y,z){ this.set(x,y,z,'memst',[0.7,1,0.7,0,0,0]); this.set(x,y+1,z,'memst',[0.5,0.5,0.5,0,-0.2,0]); this.anchor('Memory stone',x,y+3,z,'s'); };
+BP.recallRune = function(x,y,z){ this.set(x,y,z,'rune'); this.rec('cell', {at:[x,y,z], role:'recall rune'}); };
+BP.memoryStone = function(x,y,z,face){ this.set(x,y,z,'memst',[0.7,1,0.7,0,0,0]); this.set(x,y+1,z,'memst',[0.5,0.5,0.5,0,-0.2,0]); this.anchor('Memory stone',x,y+3,z,'s');
+  this.rec('cell', {at:[x,y,z], role:'memory stone', facing:FACE[face||'S']}); this.rec('cell', {at:[x,y+1,z], role:'drawn'}); };
 /* Watcher Statue in a wall cell at standing level y, its glowing eye looking toward face (N S E W) */
 BP.watcher = function(x,y,z,face){ const [fx,fz] = DIR[face]; this.set(x,y,z,'watch',[0.9,1,0.9,0,0,0]); this.set(x,y+1,z,'watch',[0.8,1,0.7,0,0,0]); this.set(x,y+2,z,'watch',[0.6,0.6,0.6,0,-0.2,0]);
-  this.put(x+fx,y+2,z+fz,'eye',[fz?0.3:0.1,0.2,fx?0.3:0.1,-fx*0.42,-0.2,-fz*0.42]); };
+  this.put(x+fx,y+2,z+fz,'eye',[fz?0.3:0.1,0.2,fx?0.3:0.1,-fx*0.42,-0.2,-fz*0.42]);
+  this.rec('cell', {at:[x,y,z], role:'watcher statue', facing:FACE[face]}); this.rec('cell', {at:[x,y+1,z], role:'watcher statue top', facing:FACE[face]});
+  this.rec('cell', {at:[x,y+2,z], role:'drawn'}); this.rec('cell', {at:[x+fx,y+2,z+fz], role:'drawn'}); };
 /* Crumbling Tiles over a three-block drop; sprung, they lie broken at the bottom */
 BP.crumbleTiles = function(x0,z0,x1,z1,y){ this.pitBox(x0,z0,x1,z1,y,3);
-  for (let x=Math.min(x0,x1);x<=Math.max(x0,x1);x++) for (let z=Math.min(z0,z1);z<=Math.max(z0,z1);z++){ if (this.open) this.put(x,y-3,z,'crumb',[0.8,0.3,0.8,0.1*((x+z)%3-1),-0.35,0]); else this.set(x,y,z,'crumb'); } };
+  for (let x=Math.min(x0,x1);x<=Math.max(x0,x1);x++) for (let z=Math.min(z0,z1);z<=Math.max(z0,z1);z++){ if (this.open) this.put(x,y-3,z,'crumb',[0.8,0.3,0.8,0.1*((x+z)%3-1),-0.35,0]); else this.set(x,y,z,'crumb');
+    if (!this.open) this.rec('cell', {at:[x,y,z], role:'crumbling tiles'}); } };
 /* Pendulum Blade hung from the ceiling over (x,z), swinging along a corridor that runs on axis; the blade spans the corridor */
 BP.pendulum = function(x,y,z,axis,hw){ hw = hw==null ? 1 : hw; let c = y+3; while (c<y+10 && !this.has(x,c,z)) c++;
   this.set(x,c,z,'iron',axis==='x'?[0.6,0.6,1,0,0,0]:[1,0.6,0.6,0,0,0]); for (let yy=c-1; yy>=y+3; yy--) this.set(x,yy,z,'chain',[0.15,1,0.15,0,0,0]);
-  for (let k=-hw;k<=hw;k++){ const [bx,bz] = axis==='x' ? [x,z+k] : [x+k,z]; this.set(bx,y+2,bz,'blade',axis==='x'?[0.1,0.7,1,0,-0.1,0]:[1,0.7,0.1,0,-0.1,0]); } };
+  for (let k=-hw;k<=hw;k++){ const [bx,bz] = axis==='x' ? [x,z+k] : [x+k,z]; this.set(bx,y+2,bz,'blade',axis==='x'?[0.1,0.7,1,0,-0.1,0]:[1,0.7,0.1,0,-0.1,0]); this.rec('cell', {at:[bx,y+2,bz], role:'drawn'}); }
+  this.rec('cell', {at:[x,c,z], role:'pendulum blade', axis}); for (let yy=c-1; yy>=y+3; yy--) this.rec('cell', {at:[x,yy,z], role:'drawn'}); };
 /* Mirror Shade in a wall cell at standing level y, its glass toward face */
 BP.mirrorShade = function(x,y,z,face){ const [fx,fz] = DIR[face], s = fx ? [0.15,1,0.9,fx*0.42,0,0] : [0.9,1,0.15,0,0,fz*0.42];
-  this.set(x,y,z,'mshade',s); this.set(x,y+1,z,'mshade',s); this.set(x,y+2,z,'gold',fx ? [0.2,0.25,1,fx*0.4,-0.37,0] : [1,0.25,0.2,0,-0.37,fz*0.4]); };
+  this.set(x,y,z,'mshade',s); this.set(x,y+1,z,'mshade',s); this.set(x,y+2,z,'gold',fx ? [0.2,0.25,1,fx*0.4,-0.37,0] : [1,0.25,0.2,0,-0.37,fz*0.4]);
+  this.rec('cell', {at:[x,y,z], role:'mirror shade', facing:FACE[face]}); this.rec('cell', {at:[x,y+1,z], role:'mirror shade top', facing:FACE[face]}); this.rec('cell', {at:[x,y+2,z], role:'drawn'}); };
 /* Sealing Room over a stretch of corridor: door blocks waiting in the ceiling at both ends, sand vents between, a plate in the middle, a hidden lever in the wall */
 BP.sealingRoom = function(x0,z0,x1,z1,y,lx,lz){ const xa = Math.min(x0,x1), xb = Math.max(x0,x1), za = Math.min(z0,z1), zb = Math.max(z0,z1), ax = (xb-xa) >= (zb-za) ? 'x' : 'z';
-  for (let x=xa;x<=xb;x++) for (let z=za;z<=zb;z++){ const end = ax==='x' ? (x===xa||x===xb) : (z===za||z===zb);
-    let c = y+1; while (c<y+9 && !this.has(x,c,z)) c++; if (c<y+9) this.set(x,c,z, end ? 'sealdoor' : 'sandtrap');
-    if (end){ if (this.open) for (let h=1;h<=3;h++) this.set(x,y+h,z,'sealdoor'); } else if (this.open) this.put(x,y+1,z,'sandtrap',[1,0.5,1,0,-0.25,0]); }
-  this.set(Math.round((xa+xb)/2),y+1,Math.round((za+zb)/2),'plate',[0.8,0.08,0.8,0,-0.46,0]); this.set(lx,y+2,lz,'lev',[0.3,0.5,0.3,0,0,0]); };
+  /* the room's ceiling is levelled to its lowest block (an arched corridor's notch is filled), so every spout sits in one ceiling and the doors fill
+     the doorway under it, as the server's Sealing Room reads them (trap/SealingRooms.check) */
+  const hang = t => ['chain','lantern','web','candle','banner','root','leaf'].includes(t);
+  const ceil = (x,z) => { let c = y+3; while (c<y+9 && (!this.has(x,c,z) || hang(this.get(x,c,z)))) c++; return c; };
+  let top = y+9; for (let x=xa;x<=xb;x++) for (let z=za;z<=zb;z++) top = Math.min(top, ceil(x,z));
+  /* its floor laid whole (a flooded corridor's water, a hole), so its sand cannot run out under it */
+  for (let x=xa-1;x<=xb+1;x++) for (let z=za-1;z<=zb+1;z++){ const t = this.get(x,y,z); if (!t || t==='water') this.set(x,y,z,'deeptile'); }
+  /* the room is cleared of rubble and hanging lamps below its ceiling */
+  for (let x=xa;x<=xb;x++) for (let z=za;z<=zb;z++) for (let yy=y+1; yy<top; yy++) if (this.has(x,yy,z)) this.del(x,yy,z);
+  for (let x=xa;x<=xb;x++) for (let z=za;z<=zb;z++){ const end = ax==='x' ? (x===xa||x===xb) : (z===za||z===zb), c = ceil(x,z);
+    if (top<y+9){ for (let yy=top+1; yy<c; yy++) this.set(x,yy,z,'brick'); this.set(x,top,z, end ? 'sealdoor' : 'sandtrap'); this.rec('cell', {at:[x,top,z], role: end ? 'wall' : 'sand spout'}); }
+    /* sprung (OPEN SECRETS) it is drawn after its lever was pulled: the doors back in the ceiling, the sand on the floor */
+    if (end){ for (let h=1;h<top-y;h++) this.rec('cell', {at:[x,y+h,z], role:'sealing door', axis:ax, top: h===top-y-1}); }
+    else if (this.open) this.put(x,y+1,z,'sandtrap',[1,0.5,1,0,-0.25,0]); }
+  const mx = Math.round((xa+xb)/2), mz = Math.round((za+zb)/2);
+  this.set(mx,y+1,mz,'plate',[0.8,0.08,0.8,0,-0.46,0]); this.rec('cell', {at:[mx,y,mz], role:'sealing plate'}); this.rec('cell', {at:[mx,y+1,mz], role:'drawn', as:'air'});   // the cell over the plate written open (cleared of rubble above)
+  /* the lever: in a side wall, the third block up (above the two blocks of sand), facing into the room */
+  this.set(lx,y+3,lz,'lev',[0.3,0.5,0.3,0,0,0]);
+  this.rec('cell', {at:[lx,y+3,lz], role:'sealing lever', facing: ax==='x' ? (lz<za?'south':'north') : (lx<xa?'east':'west')});
+  this.rec('sealing room', {inner: ax==='x' ? [xa+1,y+1,za,xb-1,top-1,zb] : [xa,y+1,za+1,xb,top-1,zb-1]}); };
 /* Flame Vents across a stretch of floor; one staggered burst is shown */
-BP.flameVents = function(x0,z0,x1,z1,y){ for (let x=Math.min(x0,x1);x<=Math.max(x0,x1);x++) for (let z=Math.min(z0,z1);z<=Math.max(z0,z1);z++){ this.set(x,y,z,'vent');
-  if ((((x+z)%3)+3)%3===0){ this.put(x,y+1,z,'flame',[0.5,0.9,0.5,0,0,0]); this.put(x,y+2,z,'flame',[0.25,0.6,0.25,0,-0.2,0]); } } };
+BP.flameVents = function(x0,z0,x1,z1,y){ for (let x=Math.min(x0,x1);x<=Math.max(x0,x1);x++) for (let z=Math.min(z0,z1);z<=Math.max(z0,z1);z++){ this.set(x,y,z,'vent'); this.rec('cell', {at:[x,y,z], role:'flame vents'});
+  if ((((x+z)%3)+3)%3===0){ this.put(x,y+1,z,'flame',[0.5,0.9,0.5,0,0,0]); this.put(x,y+2,z,'flame',[0.25,0.6,0.25,0,-0.2,0]); this.rec('cell', {at:[x,y+1,z], role:'drawn', as:'air'}); this.rec('cell', {at:[x,y+2,z], role:'drawn', as:'air'}); } } };   // the flames' cells written open (D465)
 /* a trap spot in a corridor running on axis (x or z), w wide, floor at y, on level l: rolls a band, then a trap of that band */
-BP.trapSpot = function(x,y,z,axis,level,w){
-  w = w||3; const hw = w>>1, r = this.tRand(), p = level>=3 ? [0.35,0.40] : [0.5,0.35];
-  const band = r<p[0] ? 'mild' : r<p[0]+p[1] ? 'mid' : 'deadly', list = TRAPS[band], kind = list[Math.floor(this.tRand()*list.length)];
+BP.trapSpot = function(x,y,z,axis,level,w,o){
+  w = w||3; const hw = w>>1, F = this.trapForce;
+  /* the exporter builds each spot once per kind and depth (trapForce); the page rolls them */
+  let band, kind; if (F){ kind = F.kind; band = Object.keys(TRAPS).find(k => TRAPS[k].includes(kind)); }
+  else { const r = this.tRand(), p = level>=3 ? [0.35,0.40] : [0.5,0.35]; band = r<p[0] ? 'mild' : r<p[0]+p[1] ? 'mid' : 'deadly'; const list = TRAPS[band].filter(k => !(o && o.skip || []).includes(k)); kind = list[Math.floor(this.tRand()*list.length)]; }
+  const depth = (lo,n) => F && F.depth != null ? F.depth : lo+Math.floor(this.tRand()*n);
   const A = (t,k) => axis==='x' ? [x+t,z+k] : [x+k,z+t], back = axis==='x' ? 'N' : 'W';
   const [ax0,az0] = A(-1,-hw), [ax1,az1] = A(1,hw);
+  /* a wall cell beside the corridor at t (side k, standing level y+h): it and the cell beyond it solid (not a room's air, not a crossing) */
+  const rock = (cx,yy,cz) => this.has(cx,yy,cz) ? this.get(cx,yy,cz)!=='door' : !this.isAir(cx,yy,cz);
+  const wallAt = (t,k,h) => { const [cx,cz] = A(t,k), [ox,oz] = A(t,k+Math.sign(k)); return rock(cx,y+h,cz) && rock(ox,y+h,oz); };
+  /* an arrow run: five long from two back, or further back along the corridor, so its tripwire and every dispenser stand between the corridor's
+     own side walls (never in a room); three long where the corridor is shorter */
+  /* its hooks' and its redstone's rock (D480): behind each wall a block two deep and four high from one before the hook to one past the last
+     dispenser, and the wall itself up to the corridor's top, all solid, so the channel cut in it opens into nothing */
+  const stone = (cx,yy,cz) => { const t = this.get(cx,yy,cz); return t ? !['door','string','plate','trapdoor','ladder','redstone','lantern','chain','web','water','lava','rail','candle','banner','bone','skull','root','leaf','moss','carpet','hook'].includes(t) : (yy<0 && !this.isAir(cx,yy,cz)); };
+  const sealed = (s0,len) => { for (const k of [-(hw+1),hw+1]) for (let t=-1;t<=len+1;t++){ const s = Math.sign(k);
+      for (const [kk,h0] of [[k,1],[k+s,1],[k+2*s,1]]) for (let h=h0;h<=4;h++){ const [cx,cz] = A(s0+t,kk); if (!stone(cx,y+h,cz)) return false; } } return true; };
+  const fits = (s,len) => { let ok = wallAt(s,-(hw+1),1) && wallAt(s,hw+1,1) && sealed(s,len);
+    for (let t=1;t<=len;t+=2) for (const k of [-(hw+1),hw+1]) if (!wallAt(s+t,k,1+(t%4===1?0:1))) ok = false; return ok; };
+  /* back along the corridor first, then on past the spot (D480: where the rock behind its walls lies only that way) */
+  const runAt = () => { if (o && o.run != null) for (const len of [5,3]) if (fits(o.run,len)) return [o.run,len];   // a place the page names (clear of a neighbour's Memory Stone)
+    for (const [len,s0] of [[5,-2],[3,-1]]) for (let s=s0; s>=s0-4; s--) if (fits(s,len)) return [s,len];
+    for (const len of [5,3]) for (let s=2; s<=6; s++) if (fits(s,len)) return [s,len]; return [-2,5]; };
+  /* the Memory Stone stands in the side wall nine back, or nearer where that is no wall of the corridor (a room) */
+  const stoneAt = () => { for (let t=-9; t<=-2; t++) if (wallAt(t,hw+1,1) && wallAt(t,hw+1,2)) return t; return -9; };
   const lid = () => { for (let t=-1;t<=1;t++) for (let k=-hw;k<=hw;k++){ const [cx,cz] = A(t,k);
       if (this.open) this.put(cx,y-1,cz,'trapdoor',axis==='x'?[0.9,0.9,0.15,0,0,0.42]:[0.15,0.9,0.9,0.42,0,0]); else this.set(cx,y,cz,'trapdoor',[1,0.18,1,0,0.41,0]); }
-    const [px,pz] = A(-3,0); this.set(px,y+1,pz,'plate',[0.8,0.08,0.8,0,-0.46,0]); };
+    const [px,pz] = A(-3,0); this.set(px,y+1,pz,'plate',[0.8,0.08,0.8,0,-0.46,0]);
+    /* a plate stands on a whole block (a flooded corridor's water under it laid as floor, D479) */
+    if (!this.has(px,y,pz) || ['water','gravel','sand'].includes(this.get(px,y,pz))) this.set(px,y,pz,'deeptile');
+    /* the plate and its lid, for the server's rule that opens the lid while the plate is pressed (D479: no redstone could open its middle) */
+    const shut = []; for (let t=-1;t<=1;t++) for (let k=-hw;k<=hw;k++){ const [cx,cz] = A(t,k); shut.push([cx,y,cz]); }
+    this.rec('pit', {plate:[px,y+1,pz], lid:shut}); };
+  /* a floor trap (its tiles, vents, rune or a pit's lid) is cleared of the corridor's rubble over its cells, so nothing stands on it (D465) */
+  const reach = {'crumbling tiles':2, 'flame vents':2, 'shallow pit':1, 'deep pit':1, 'spike pit':1, 'lava pit':1, 'recall rune':0}[kind];
+  if (reach != null) for (let t=-reach;t<=reach;t++) for (let k=(reach?-hw:0);k<=(reach?hw:0);k++){ const [cx,cz] = A(t,k);
+    const e1 = this.v.get(this.key(cx,y+1,cz));   /* D581: rubble and every prop (skulls, bones, candles), never a part */
+    if (e1 && !/^ch[BMEL]$|^guard$|^boss$|^tile$|^door$|^altar$/.test(e1.t) && (e1.s || ['cracked','gravel','sand'].includes(e1.t))) this.del(cx,y+1,cz);
+    if (['gravel','sand'].includes(this.get(cx,y+2,cz))) this.del(cx,y+2,cz); }
   switch (kind){
-    case 'shallow pit': this.pitBox(ax0,az0,ax1,az1,y,3+Math.floor(this.tRand()*3)); lid(); break;
-    case 'deep pit': this.pitBox(ax0,az0,ax1,az1,y,8+Math.floor(this.tRand()*5)); lid(); break;
+    case 'shallow pit': this.pitBox(ax0,az0,ax1,az1,y,depth(3,3)); lid(); break;
+    case 'deep pit': { /* cut short so its bottom stays two blocks above the ceiling of any space below it (D437) */
+      let d = depth(8,5); for (let cx=Math.min(ax0,ax1);cx<=Math.max(ax0,ax1);cx++) for (let cz=Math.min(az0,az1);cz<=Math.max(az0,az1);cz++)
+        for (let a=y-1; a>=y-d-4; a--) if (this.isAir(cx,a,cz)){ d = Math.min(d, y-a-4); break; }
+      this.trapDepth = d; this.pitBox(ax0,az0,ax1,az1,y,d); lid(); break; }
     case 'spike pit': this.spikePit(ax0,az0,ax1,az1,y,6); lid(); break;
     case 'lava pit': this.lavaPit(ax0,az0,ax1,az1,y,4); lid(); break;
-    case 'arrows': { const [sx,sz] = A(-2,0); this.quiet(() => this.arrowTrap(sx,y,sz,axis,5,hw+1)); break; }
-    case 'slowing arrows': case 'poison arrows': { const [sx,sz] = A(-2,0); this.poisonArrows(sx,y,sz,axis,5,hw+1,kind==='poison arrows'?'dispPoison':'dispSlow'); break; }
+    case 'arrows': { const [rs,rl] = runAt(), [sx,sz] = A(rs,0); this.quiet(() => this.arrowTrap(sx,y,sz,axis,rl,hw+1)); break; }
+    case 'slowing arrows': case 'poison arrows': { const [rs,rl] = runAt(), [sx,sz] = A(rs,0); this.poisonArrows(sx,y,sz,axis,rl,hw+1,kind==='poison arrows'?'dispPoison':'dispSlow'); break; }
     case 'crumbling tiles': { const [c0x,c0z] = A(-2,-hw), [c1x,c1z] = A(2,hw); this.crumbleTiles(c0x,c0z,c1x,c1z,y); break; }
     case 'flame vents': { const [c0x,c0z] = A(-2,-hw), [c1x,c1z] = A(2,hw); this.flameVents(c0x,c0z,c1x,c1z,y); break; }
     case 'watcher statue': { const [sx,sz] = A(2,hw+1); this.watcher(sx,y+1,sz,back); break; }
     case 'mirror shade': { const [sx,sz] = A(0,hw+1); this.mirrorShade(sx,y+1,sz,back); break; }
-    case 'recall rune': { const [rx,rz] = A(0,0), [mx,mz] = A(-9,hw+1); this.recallRune(rx,y,rz); this.memoryStone(mx,y+1,mz); break; }
+    case 'recall rune': { const [rx,rz] = A(0,0), [mx,mz] = A(stoneAt(),hw+1); this.recallRune(rx,y,rz); this.memoryStone(mx,y+1,mz,back); break; }
     case 'pendulum blade': this.pendulum(x,y,z,axis,hw); break;
     case 'sealing room': { const [s0x,s0z] = A(-3,-hw), [s1x,s1z] = A(3,hw), [lx,lz] = A(2,-hw-1); this.sealingRoom(s0x,s0z,s1x,s1z,y,lx,lz); break; }
   }
+  /* no loose fill is left resting on what the trap laid or opened (a tripwire, a lid, a hole): it would fall when touched (D438) */
+  for (let t=-10;t<=10;t++) for (let k=-hw-1;k<=hw+1;k++){ const [cx,cz] = A(t,k);
+    for (let yy=y+1; yy<=y+6; yy++){ const g = this.get(cx,yy,cz); if (g!=='gravel' && g!=='sand') continue;
+      const u = this.v.get(this.key(cx,yy-1,cz)); if (!u || u.s || ['string','trapdoor','plate','redstone','water','lava','flame','sandtrap'].includes(u.t)) this.del(cx,yy,cz); } }
   const s = this.st || (this.st = {rooms:0, cor:{}, sec:[]}); (s.traps || (s.traps = [])).push({band, kind, level});
   this.anchor('Trap ('+band+'): '+kind, x, y+5, z, 's');
 };
+/* ======================= KITS (DBL-8b2c2): where a trap spot can roll every trap ======================= */
+/* D581: a spot moves along its corridor, up to twelve blocks, to the nearest stretch with no whole block (a pillar) standing inside its width
+   over the five cells a floor trap covers. D580: where the corridor there is narrower than three or lower than four, a trap bay is cut:
+   three wide and four high for nine blocks round the spot, walled, floored and roofed where nothing was, so every trap fits (D455) */
+/* what a player or a falling block passes through, as tools/export_checks.js reads a block (THROUGH): anything else is a wall */
+const PASS = new Set(['water','web','string','plate','trapdoor','ladder','redstone','carpet','moss','candle','lantern','chain','banner','flame','sandtrap',
+  'bone','skull','ember','leaf','root','gravel','rail','plever','hook']);
+const LOOSE = new Set(['cracked','gravel','sand','skull','bone','candle','web','moss','carpet','root','leaf','lantern','chain','banner','string','redstone','plate','trapdoor']);
+/* D582: a banner hangs on a wall. Run last: a banner with no whole block beside it moves along its own thin axis, up to three blocks, to an
+   open cell that has one, or is left out */
+/* Every spot is placed before any trap is built and before any room is dressed: the exporter builds its base with the traps and the
+   dressings left out, so placing them here, on the same cells, gives the page and the export the same spots, bays and arrow runs */
+BP.placeTraps = function(){ const placed = (this.trapQueue || []).map(([l,x,z,ax,w,o]) => [l, this.trapPlace(x,FL[l],z,ax,w||3), o]);
+  for (const [l,p,o] of placed) this.trapSpot(p[0],FL[l],p[1],p[3],l,p[2], p[4].length ? {...(o||{}), skip:p[4]} : o);
+  this.trapQueue = []; this.dressRooms(); };
+BP.dressRooms = function(){ for (const a of this.roomQueue || []) this.decor(...a); this.roomQueue = []; };
+BP.hangBanners = function(){ const whole = (x,y,z) => { const e = this.v.get(this.key(x,y,z)); return !!e && !e.s && !LOOSE.has(e.t) && !['water','lava'].includes(e.t); };
+  const walled = (x,y,z) => whole(x+1,y,z) || whole(x-1,y,z) || whole(x,y,z+1) || whole(x,y,z-1);
+  let moved = 0, dropped = 0;
+  for (const e of [...this.v.values()].filter(e => e.t==='banner')){ if (walled(e.x,e.y,e.z)) continue;
+    const ax = e.s && e.s[0] < e.s[2] ? [1,0] : [0,1]; let to = null;
+    for (const d of [1,-1,2,-2,3,-3]){ const x = e.x+ax[0]*d, z = e.z+ax[1]*d; if (this.isAir(x,e.y,z) && walled(x,e.y,z)){ to = [x,z]; break; } }
+    this.del(e.x,e.y,e.z); if (to){ this.set(to[0],e.y,to[1],'banner',e.s); moved++; } else dropped++; }
+  const st = this.st || (this.st = {rooms:0, cor:{}, sec:[]}); st.banners = {moved, dropped}; };
+BP.trapPlace = function(x,y,z,axis0,w){ let axis = axis0; const A = (cx,cz,t,k) => axis==='x' ? [cx+t,cz+k] : [cx+k,cz+t];
+  /* a cell a player could stand in: carved air, or a prop or loose thing (never the land's unbuilt rock) */
+  const open = (cx,cy,cz) => { const e = this.v.get(this.key(cx,cy,cz)); return e ? !!e.s || LOOSE.has(e.t) : this.isAir(cx,cy,cz); };
+  /* the cells a floor trap covers (five along, three across, or the corridor's own width where it is narrower: the bay cuts its walls)
+     each on a floor and open two high: no pillar inside its width, and no rock where the corridor ends */
+  const hk = Math.min(1, (w||3)>>1);
+  const pillarFree = (cx,cz) => { for (let t=-2;t<=2;t++) for (let k=-hk;k<=hk;k++){ const [px,pz] = A(cx,cz,t,k);
+      if (!this.has(px,y,pz) || !open(px,y+1,pz) || !open(px,y+2,pz)) return false; } return true; };
+  /* a niche: an open cell in a side wall with rock behind it and nothing of the copy's in it (a skull alcove, not a doorway); it can be walled */
+  const niche = (cx,cz,t,k,h) => { const s = Math.sign(k), [px,pz] = A(cx,cz,t,k), [bx,bz] = A(cx,cz,t,k+s), e = this.v.get(this.key(px,y+h,pz));
+    return !open(bx,y+h,bz) && !(e && /^ch[BMEL]$|^guard$|^boss$|^door$|^tile$/.test(e.t)); };
+  /* a Sealing Room's box (D455): its side walls three long either way and the roof over it closed, but where the corridor itself runs */
+  /* the roof as sealingRoom finds it: over each cell the first block from three up that is no hanging lamp, chain or web (nine up at most);
+     the room is as high as the lowest of them and fills what rises above it, so only the walls up to that roof must close */
+  const hang = ['chain','lantern','web','candle','banner','root','leaf'];
+  const closed = (cx,cz) => { let top = 9;
+    for (let t=-3;t<=3;t++) for (let k=-1;k<=1;k++){ const [px,pz] = A(cx,cz,t,k); let h = 3;
+      while (h < 9 && (!this.has(px,y+h,pz) || hang.includes(this.get(px,y+h,pz)))) h++; top = Math.min(top, h); }
+    if (top >= 9) return false;
+    if (top < 5) top = 5;   /* lower than four inside: a trap bay will be cut, roofed at five; its side walls must close all the same */
+    /* a side cell closes if it is a wall as the export reads it (a cracked brick is one), or a niche the walling fills */
+    const wall = (px,yy,pz) => { const e = this.v.get(this.key(px,yy,pz)); return e ? !PASS.has(e.t) : !this.isAir(px,yy,pz); };
+    for (let t=-3;t<=3;t++) for (const k of [-2,2]) for (let h=1;h<=top;h++){ const [px,pz] = A(cx,cz,t,k); if (!wall(px,y+h,pz) && !niche(cx,cz,t,k,h)) return false; }
+    return true; };
+  /* an arrow run's rock (D480), exactly as trapSpot's runAt finds it for a three-wide spot */
+  const rocky = (cx,cz) => { const B = (t,k) => A(cx,cz,t,k);
+    const rock = (px,yy,pz) => this.has(px,yy,pz) ? this.get(px,yy,pz)!=='door' : !this.isAir(px,yy,pz);
+    const wallAt = (t,k,h) => { const [px,pz] = B(t,k), [ox,oz] = B(t,k+Math.sign(k)); return rock(px,y+h,pz) && rock(ox,y+h,oz); };
+    const stone = (px,yy,pz) => { const t = this.get(px,yy,pz); return t ? !['door','string','plate','trapdoor','ladder','redstone','lantern','chain','web','water','lava','rail','candle','banner','bone','skull','root','leaf','moss','carpet','hook'].includes(t) : (yy<0 && !this.isAir(px,yy,pz)); };
+    const sealed = (s0,len) => { for (const k of [-2,2]) for (let t=-1;t<=len+1;t++){ const sg = Math.sign(k);
+        for (const kk of [k,k+sg,k+2*sg]) for (let h=1;h<=4;h++){ const [px,pz] = B(s0+t,kk); if (!stone(px,y+h,pz) && !(Math.abs(kk)<=3 && niche(cx,cz,s0+t,kk,h))) return false; } } return true; };
+    const fits = (s0,len) => { let ok = wallAt(s0,-2,1) && wallAt(s0,2,1) && sealed(s0,len);
+      for (let t=1;t<=len;t+=2) for (const k of [-2,2]) if (!wallAt(s0+t,k,1+(t%4===1?0:1))) ok = false; return ok; };
+    for (const [len,a0] of [[5,-2],[3,-1]]) for (let s0=a0; s0>=a0-4; s0--) if (fits(s0,len)) return true;
+    for (const len of [5,3]) for (let s0=2; s0<=6; s0++) if (fits(s0,len)) return true;
+    return false; };
+  /* the rock under a pit (D437: its bottom two blocks over the ceiling of any space below): how far down the first open cell lies under the
+     three by three a pit digs. The spike pit's gravel lies seven down (open no nearer than ten), a shallow pit's six at most (nine), the
+     lava pit's five (eight); a deep pit cuts itself short */
+  const under = (cx,cz) => { let h = 1; for (; h<=12; h++) for (let t=-1;t<=1;t++) for (let k=-1;k<=1;k++){ const [px,pz] = A(cx,cz,t,k); if (this.isAir(px,y-h,pz)) return h; } return h; };
+  const deep = (cx,cz) => under(cx,cz) >= 10;
+  /* nothing of the copy's where the trap and its bay are laid (a pit's plate three back, the Sealing Room three either way, the bay four) */
+  const PART = /^ch[BMEL]$|^guard$|^boss$|^door$|^tile$/;
+  const clear = (cx,cz) => { for (let t=-4;t<=4;t++) for (let k=-2;k<=2;k++) for (let h=0;h<=3;h++){ const [px,pz] = A(cx,cz,t,k), e = this.v.get(this.key(px,y+h,pz)); if (e && PART.test(e.t)) return false; } return true; };
+  /* D584: what cannot fit at a place: the three arrow traps with no rock behind both walls, the Sealing Room where its walls cannot close,
+     a pit that would come within two of a space below */
+  const skipOf = (cx,cz) => { const u = under(cx,cz);
+    return [...(rocky(cx,cz) ? [] : ['arrows','slowing arrows','poison arrows']), ...(closed(cx,cz) ? [] : ['sealing room']),
+      ...(u >= 9 ? [] : ['shallow pit']), ...(u >= 10 ? [] : ['spike pit']), ...(u >= 8 ? [] : ['lava pit'])]; };
+  const cands = [0, ...Array.from({length:24}, (_, i) => (i>>1)+1).map((d, i) => i%2 ? -d : d)].map(d => A(x,z,d,0)).filter(([cx,cz]) => pillarFree(cx,cz));
+  let pick = cands.find(([cx,cz]) => clear(cx,cz) && closed(cx,cz) && rocky(cx,cz) && deep(cx,cz));
+  /* none along its own corridor (D585): the nearest corridor on the same level, either way, within sixty blocks, where a corridor runs nine
+     long, five clear of every chest, guard and the boss, and twelve from every other spot */
+  const spots = this.trapSpots || (this.trapSpots = []);
+  const runs = (cx,cz) => { for (let t=-4;t<=4;t++){ const [px,pz] = A(cx,cz,t,0); if (!this.has(px,y,pz) || !open(px,y+1,pz)) return false; } return true; };
+  const quiet = (cx,cz) => { for (let a=-5;a<=5;a++) for (let c=-5;c<=5;c++) for (let h=0;h<=3;h++){ const e = this.v.get(this.key(cx+a,y+h,cz+c)); if (e && /^ch[BMEL]$|^guard$|^boss$|^door$|^tile$/.test(e.t)) return false; }
+    return spots.every(([sx,sz,sy]) => sy !== y || Math.abs(sx-cx) + Math.abs(sz-cz) >= 12); };
+  if (!pick){ let best = null, bd = 1e9;
+    for (const ax of ['x','z']){ axis = ax;
+      for (let a=-60;a<=60;a++) for (let c=-60;c<=60;c++){ const d = Math.abs(a)+Math.abs(c); if (d >= bd) continue; const cx = x+a, cz = z+c;
+        if (runs(cx,cz) && pillarFree(cx,cz) && closed(cx,cz) && rocky(cx,cz) && deep(cx,cz) && quiet(cx,cz)){ best = [cx,cz,ax]; bd = d; } } }
+    if (best){ pick = [best[0],best[1]]; axis = best[2]; } else axis = axis0; }
+  /* still none: the place along its own corridor that leaves out the fewest traps, the nearest of those */
+  if (!pick){ let least = 99; for (const c of cands.filter(c => clear(...c))){ const n = skipOf(...c).length; if (n < least){ least = n; pick = c; } } }
+  pick = pick || [x,z];
+  const [px,pz] = pick; spots.push([px,pz,y]);
+  /* D584: where no place lets every trap fit, the spot leaves out what cannot and rolls the rest; the exporter builds, and the checks
+     accept, exactly those */
+  const skip = skipOf(px,pz);
+  /* its side walls' niches walled, eight either way, so the Sealing Room closes and the arrow runs find their rock */
+  for (let t=-8;t<=8;t++) for (const k of [-2,2,-3,3]) for (let h=1;h<=6;h++){ const [cx,cz] = A(px,pz,t,k); if (open(cx,y+h,cz) && niche(px,pz,t,k,h)) this.set(cx,y+h,cz,'brick'); }
+  const across = k => { const [cx,cz] = A(px,pz,0,k); return open(cx,y+1,cz); };
+  let width = 1; while (width < 7 && across(-((width+1)>>1)) && across((width+1)>>1)) width += 2;
+  let high = 0; while (high < 8 && open(px,y+1+high,pz)) high++;
+  if (w === 3 && width === 3 && high >= 4) return [px,pz,3,axis,skip];
+  /* the trap bay (D580): three wide, four high, nine long; its walls laid where the corridor was wider, and its roof closed */
+  for (let t=-4;t<=4;t++){
+    for (let k=-1;k<=1;k++){ const [cx,cz] = A(px,pz,t,k); for (let h=1;h<=4;h++){ const e = this.v.get(this.key(cx,y+h,cz)); if (!e || !/^ch[BMEL]$|^guard$|^boss$|^door$/.test(e.t)) this.del(cx,y+h,cz); }
+      this.solid(cx,y,cz,'deeptile'); if (open(cx,y+5,cz) || !this.has(cx,y+5,cz)) this.set(cx,y+5,cz,'deep'); }
+    for (const k of [-2,2]){ const [cx,cz] = A(px,pz,t,k); for (let h=1;h<=5;h++) if (width > 3 || !this.isAir(cx,y+h,cz)) { if (!this.has(cx,y+h,cz) || open(cx,y+h,cz)) this.set(cx,y+h,cz,'brick'); } } }
+  this.note('sec','Trap bay'); return [px,pz,3,axis,skip]; };
+/* ======================= KITS (from the Carvers' Deep page, DBL-2a4 and DBL-8a, by way of the First Reliquary's, DBL-8c2a): ore, the puzzle pool, the Boss Altar ======================= */
+/* real BSP-Core ore (D77, D82, D83): small veins of Tetrium and Illyrium ore in the walls, n blocks a copy, most on levels 3 and 4,
+   the deepslate ores below level 2. Never inside the boxes in keep (the vault's walls, the boss crypt's shell) and never within
+   three blocks of a sealed door. Arena forms get none. The veins roll per copy, like the traps */
+const OREWALL = new Set(['brick','mossy','cracked','deep','deeptile','stone','chis']);
+const lvOf = y => y >= -13 ? 1 : y >= -27 ? 2 : y >= -43 ? 3 : 4;
+BP.ores = function(n, keep){ const R = rng(4241 + (this.tSalt||0)*13 + (this.trapSeed||0)*7907), D6 = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+  const doors = [...this.v.values()].filter(e => e.t==='door');
+  const banned = (x,y,z) => keep.some(([x0,y0,z0,x1,y1,z1]) => x>=x0-1&&x<=x1+1&&y>=y0-1&&y<=y1+1&&z>=z0-1&&z<=z1+1) || doors.some(d => Math.abs(d.x-x)<=3&&Math.abs(d.y-y)<=3&&Math.abs(d.z-z)<=3);
+  const ok = e => !!e && !e.s && OREWALL.has(e.t) && e.y < -2 && !banned(e.x,e.y,e.z);
+  const pools = {1:[],2:[],3:[],4:[]};
+  for (const e of this.v.values()) if (ok(e) && D6.some(([a,b,c]) => this.isAir(e.x+a,e.y+b,e.z+c))) pools[lvOf(e.y)].push(e);
+  // shares by level: about a tenth on level 1, a seventh on level 2, the rest on levels 3 and 4; two veins in five are Illyrium
+  const quota = [Math.round(n*0.1), Math.round(n*0.15), 0, Math.round(n*0.35)]; quota[2] = n-quota[0]-quota[1]-quota[3];
+  const out = {n:0, t:0, i:0, by:[0,0,0,0]}; let vein = Math.floor(R()*5);
+  for (let l=1;l<=4;l++){ const pool = pools[l]; let tries = 0;
+    while (out.by[l-1] < quota[l-1] && pool.length && tries++ < 300){ const seed = pool[Math.floor(R()*pool.length)]; if (!ok(seed)) continue;
+      const ill = vein%5===1 || vein%5===3, t = ill ? (l>=3?'oreID':'oreI') : (l>=3?'oreTD':'oreT'), size = Math.min(quota[l-1]-out.by[l-1], 3+Math.floor(R()*4)), cells = [seed]; vein++;
+      for (let k=0; cells.length<size && k<40; k++){ const c = cells[Math.floor(R()*cells.length)], d = D6[Math.floor(R()*6)], e = this.v.get(this.key(c.x+d[0],c.y+d[1],c.z+d[2]));
+        if (ok(e) && lvOf(e.y)===l && !cells.includes(e)) cells.push(e); }
+      for (const e of cells){ e.t = t; out.n++; out[ill?'i':'t']++; out.by[l-1]++; } } }
+  const s = this.st || (this.st = {rooms:0, cor:{}, sec:[]}); s.ore = out; this.oreKeep = keep; };
+/* the puzzle antechamber (D352, D360): each puzzle of the dungeon's pool is its own overlay, laid in the empty room by itself. pool is a list of
+   [code, rule id ('' while the puzzle has no rule), fn(builder)]; the page draws one of them, the sample ROLL TRAPS steps through */
+BP.puzzlePool = function(pool){ pool[(this.trapSeed||0) % pool.length][2](this); };
+/* the Boss Altar (D203, D208): three wide and two deep at standing level y, its front middle at (x,z) and its front toward face, the ember over the
+   front middle, and the Legendary chest on the step in front of it */
+BP.bossAltar = function(x,y,z,face){ const [fx,fz] = DIR[face], [rx,rz] = [-fz,fx];
+  for (let row=0;row<2;row++) for (let col=-1;col<=1;col++) this.set(x+rx*col-fx*row,y,z+rz*col-fz*row,'altar');
+  this.set(x,y+1,z,'ember',[0.8,0.3,0.8,0,-0.35,0]); this.rec('cell', {at:[x,y+1,z], role:'drawn'});
+  this.rec('altar', {at:[x,y,z], facing:FACE[face]});
+  this.chest(x+fx,y,z+fz,'L'); };
 /* ======================= KITS (DBL-2a4): stone circles, earthworks, the spiral gallery, round rooms, the mirror floor, real ore ======================= */
 /* a point at angle a and radius r round the origin, rounded to blocks */
 const polar = (a,r,cx,cz) => [Math.round((cx||0)+Math.cos(a)*r), Math.round((cz||0)+Math.sin(a)*r)];
@@ -553,27 +772,6 @@ BP.mirrorFloor = function(cx,y,cz){ const R = rng(31+Math.abs(cx)*7+Math.abs(cz)
   const sz = cz-5+2*Math.floor(R()*6); this.put(cx-8,y,sz,'plinth'); this.put(cx-8,y+1,sz,'tet',[0.35,0.9,0.35,0,-0.05,0]);
   this.put(cx+8,y,cz+5,'plinth'); this.put(cx+8,y+1,cz+5,'glyph',[0.3,0.9,0.7,0,-0.05,0]);
   this.anchor('Puzzle: light of the shard',cx,y+5,cz,'p'); };
-/* real BSP-Core ore (D77, D82, D83): small veins of Tetrium and Illyrium ore in the walls, n blocks a copy, most on levels 3 and 4,
-   the deepslate ores below level 2. Never inside the boxes in keep (the vault's walls, the boss crypt's shell) and never within
-   three blocks of a sealed door. Arena forms get none. The veins roll per copy, like the traps */
-const OREWALL = new Set(['brick','mossy','cracked','deep','deeptile','stone','chis']);
-const lvOf = y => y >= -13 ? 1 : y >= -27 ? 2 : y >= -43 ? 3 : 4;
-BP.ores = function(n, keep){ const R = rng(4241 + (this.tSalt||0)*13 + (this.trapSeed||0)*7907), D6 = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
-  const doors = [...this.v.values()].filter(e => e.t==='door');
-  const banned = (x,y,z) => keep.some(([x0,y0,z0,x1,y1,z1]) => x>=x0-1&&x<=x1+1&&y>=y0-1&&y<=y1+1&&z>=z0-1&&z<=z1+1) || doors.some(d => Math.abs(d.x-x)<=3&&Math.abs(d.y-y)<=3&&Math.abs(d.z-z)<=3);
-  const ok = e => !!e && !e.s && OREWALL.has(e.t) && e.y < -2 && !banned(e.x,e.y,e.z);
-  const pools = {1:[],2:[],3:[],4:[]};
-  for (const e of this.v.values()) if (ok(e) && D6.some(([a,b,c]) => this.isAir(e.x+a,e.y+b,e.z+c))) pools[lvOf(e.y)].push(e);
-  // shares by level: about a tenth on level 1, a seventh on level 2, the rest on levels 3 and 4; two veins in five are Illyrium
-  const quota = [Math.round(n*0.1), Math.round(n*0.15), 0, Math.round(n*0.35)]; quota[2] = n-quota[0]-quota[1]-quota[3];
-  const out = {n:0, t:0, i:0, by:[0,0,0,0]}; let vein = Math.floor(R()*5);
-  for (let l=1;l<=4;l++){ const pool = pools[l]; let tries = 0;
-    while (out.by[l-1] < quota[l-1] && pool.length && tries++ < 300){ const seed = pool[Math.floor(R()*pool.length)]; if (!ok(seed)) continue;
-      const ill = vein%5===1 || vein%5===3, t = ill ? (l>=3?'oreID':'oreI') : (l>=3?'oreTD':'oreT'), size = Math.min(quota[l-1]-out.by[l-1], 3+Math.floor(R()*4)), cells = [seed]; vein++;
-      for (let k=0; cells.length<size && k<40; k++){ const c = cells[Math.floor(R()*cells.length)], d = D6[Math.floor(R()*6)], e = this.v.get(this.key(c.x+d[0],c.y+d[1],c.z+d[2]));
-        if (ok(e) && lvOf(e.y)===l && !cells.includes(e)) cells.push(e); }
-      for (const e of cells){ e.t = t; out.n++; out[ill?'i':'t']++; out.by[l-1]++; } } }
-  const s = this.st || (this.st = {rooms:0, cor:{}, sec:[]}); s.ore = out; this.oreKeep = keep; };
 /* a narrow passage on any line (replaces the template's: on a diagonal it now steps sideways at every corner, so it can be walked;
    the template's cells touched only at their corners, which no one can pass) */
 BP.line = function(x0,z0,x1,z1,y,h){ h = h||3; const n = Math.max(1,Math.abs(x1-x0),Math.abs(z1-z0)), cells = []; let px = null, pz = null;
@@ -652,6 +850,7 @@ function scV1(b){ /* 1: Great Henge. The Ring of Plinths grown: a bank and ditch
   C(3,-39,-8,-31,-8,'flooded'); C(3,4,32,4,49,'narrow');
   C(3,33,0,62,0,'bridge');                                                       // over a chasm to the vault
   b.fill(62,FL[3]+1,-4,62,CL[3]-1,4,'brick'); b.fill(62,ST[3],-1,62,ST[3]+2,1,'door'); b.anchor('Vault',69,CL[3]+3,0,'v');
+  b.rec('vault', {door:[62,-40,0], facing:'east', inner:[63,-41,-8,75,-36,8]});
   C(4,-6,-31,-6,-15,'vault'); C(4,-31,0,-15,0,'collapsed'); C(4,0,15,0,27,'ossuary');
 
   /* ---- stairs, shafts and hatches ---- */
@@ -680,12 +879,12 @@ function scV1(b){ /* 1: Great Henge. The Ring of Plinths grown: a bank and ditch
   b.ringPlinths(0,0,26,ST[2],12,0.5); b.ringPlinths(0,0,32,ST[3],12,0.25);
   b.mirrorFloor(-10,ST[4],-41);
   b.ringPlinths(0,0,13,ST[4],12,0);
-  b.fill(-1,ST[4],-1,1,ST[4],1,'altar'); b.set(0,ST[4]+1,0,'ember',[0.8,0.3,0.8,0,-0.35,0]);
+  b.bossAltar(0,ST[4],1,'S');
   b.chain(0,-49,-47,0); b.set(0,-50,0,'tet',[0.5,1,0.5,0,0,0]); b.set(0,-51,0,'tet',[0.3,0.7,0.3,0,0.15,0]);
   for (const [x,z] of [[-10,-10],[10,-10],[-10,10],[10,10]]){ b.chain(x,-52,-50,z); b.bones(x,ST[4],z); }
-  b.boss(0,ST[4]+1,6);
-  b.anchor('Boss circle',0,-42,0,'b'); b.anchor('Legendary',0,ST[4]+3,11,'p');
-  b.anchor('Entrance: the barrow',0,9,76,'e'); b.anchor('Way in: the well',0,4,0,'e');
+  b.boss(0,ST[4],6);
+  b.anchor('Boss circle',0,-42,0,'b'); b.anchor('Legendary',0,ST[4]+3,2,'p');
+  b.anchor('Entrance: the barrow',0,9,76,'e'); b.rec('entrance', {at:[0,0,73]}); b.anchor('Way in: the well',0,4,0,'e');
 
   /* ---- traps: twelve spots ---- */
   T(1,30,0,'x'); T(1,-30,0,'x');
@@ -704,7 +903,6 @@ function scV1(b){ /* 1: Great Henge. The Ring of Plinths grown: a bank and ditch
   ch(1,-5,-60,'E'); ch(1,5,-60,'M');                                             // the true reliquary
   ch(2,-50,-36,'M'); ch(2,31,-28,'M');                                           // the cairn ossuary, the secret crypt
   ch(3,74,-7,'E'); ch(3,74,7,'E'); ch(3,74,0,'E');                               // the vault
-  ch(4,0,11,'L');
   for (const [x,z] of [[7,5],[-7,-5],[-6,52],[2,54]]) g(1,x,z);
   for (let i=0;i<4;i++){ const [x,z] = P(i/4*Math.PI*2+0.8,18.5); g(1,x,z); }
   for (let i=0;i<5;i++){ const [x,z] = P(i/5*Math.PI*2+0.3,42.5); g(1,x,z); }
@@ -715,8 +913,9 @@ function scV1(b){ /* 1: Great Henge. The Ring of Plinths grown: a bank and ditch
   for (const [x,z] of [[23,40],[-23,40],[-26,-36],[23,-40],[-46,-14],[-46,0],[40,0],[0,56],[70,-4]]) g(3,x,z);
   for (const [x,z] of [[-20,-48],[2,-34],[-40,-6],[-40,6],[-6,34],[6,34],[-10,-6],[10,-6],[-12,4],[12,4]]) g(4,x,z);
 
-  /* ---- ore ---- */
-  b.ores(24+Math.floor(b.r()*13), [[62,FL[3],-9,76,CL[3],9],[-19,FL[4],-19,19,FL[4]+13,19]]);
+  b.placeTraps(); b.hangBanners();   // D580 to D582
+  /* ---- ore (D570, D602): 20 to 40 blocks of Tetrium and Illyrium in veins, never in the vault's walls or the boss circle's shell ---- */
+  b.ores(20+Math.floor(b.r()*21), [[62,FL[3],-9,76,CL[3],9],[-19,FL[4],-19,19,FL[4]+13,19]]);
 }
 
 function scV2(b){ /* 2: The Spiral. One spiral of standing stones on the surface, over a gallery that winds down three turns from level 1 to level 4 round a solid core, with shrines along it */
@@ -785,6 +984,7 @@ function scV2(b){ /* 2: The Spiral. One spiral of standing stones on the surface
   C(2,-59,-40,-27,-40,'narrow'); C(2,0,10,0,24,'narrow');
   C(3,0,11,0,27,'vault');                                                        // the passage to the vault
   b.fill(-2,FL[3]+1,10,2,CL[3]-1,10,'brick'); b.fill(-1,ST[3],10,1,ST[3]+2,10,'door'); b.anchor('Vault',0,CL[3]+3,0,'v');
+  b.rec('vault', {door:[0,-40,10], facing:'north', inner:[-9,-41,-9,9,-36,9]});
   C(3,8,40,64,40,'collapsed'); C(3,30,41,30,47,'vault');                         // the deep road, the star archive
   C(3,-14,40,-8,40,'vault'); C(3,-60,40,-15,40,'bridge'); C(3,-61,48,-37,48,'ossuary');
   C(4,0,12,0,27,'vault'); C(4,0,-12,0,-41,'vault'); C(4,8,40,31,40,'vault');
@@ -804,12 +1004,12 @@ function scV2(b){ /* 2: The Spiral. One spiral of standing stones on the surface
   for (const [x,z] of [[-8,-8],[8,8]]) b.statue(x,ST[2],z);
   b.mirrorFloor(-1,ST[4],-2);
   b.ringPlinths(0,-56,12,ST[4],12,0);
-  b.fill(-1,ST[4],-57,1,ST[4],-55,'altar'); b.set(0,ST[4]+1,-56,'ember',[0.8,0.3,0.8,0,-0.35,0]);
+  b.bossAltar(0,ST[4],-55,'S');
   b.chain(0,-49,-47,-56); b.set(0,-50,-56,'tet',[0.5,1,0.5,0,0,0]); b.set(0,-51,-56,'tet',[0.3,0.7,0.3,0,0.15,0]);
   for (const [x,z] of [[-9,-65],[9,-65],[-9,-47],[9,-47]]){ b.chain(x,-52,-50,z); b.bones(x,ST[4],z); }
-  b.boss(0,ST[4]+1,-50);
-  b.anchor('Boss circle',0,-42,-56,'b'); b.anchor('Legendary',0,ST[4]+3,-66,'p');
-  b.anchor('Entrance: the spiral\'s heart',0,8,3,'e'); b.anchor('The spiral gallery',30,-20,0,'');
+  b.boss(0,ST[4],-50);
+  b.anchor('Boss circle',0,-42,-56,'b'); b.anchor('Legendary',0,ST[4]+3,-54,'p');
+  b.anchor('Entrance: the spiral\'s heart',0,8,3,'e'); b.rec('entrance', {at:[0,0,2]}); b.anchor('The spiral gallery',30,-20,0,'');
 
   /* ---- traps: eleven spots ---- */
   T(1,48,24,'x'); T(1,-48,-24,'x');
@@ -830,7 +1030,6 @@ function scV2(b){ /* 2: The Spiral. One spiral of standing stones on the surface
   ch(2,-8,-8,'E'); ch(2,8,-8,'M');                                               // the true reliquary
   ch(2,-70,-44,'M'); ch(2,64,9,'M');                                             // the cairn ossuary, the secret crypt
   ch(3,-8,-8,'E'); ch(3,8,-8,'E'); ch(3,0,-8,'E');                               // the vault
-  ch(4,0,-66,'L');
   for (const [k,t] of [[1,0.15],[1,0.66],[2,0.2],[2,0.55],[3,0.35],[3,0.8]]){ const [x,y,z] = gp(k,t,29); b.guard(x,y,z); }
   for (const l of [1,2,3,4]){ g(l,-4,38); g(l,4,40); }
   for (const [x,z] of [[0,20],[52,-52],[30,38],[-38,30],[38,-30],[-30,-38]]) g(1,x,z);
@@ -838,8 +1037,9 @@ function scV2(b){ /* 2: The Spiral. One spiral of standing stones on the surface
   for (const [x,z] of [[0,25],[64,36],[30,52],[-68,36],[-30,52],[50,40],[-40,40]]) g(3,x,z);
   for (const [x,z] of [[-8,8],[8,8],[0,-30],[38,40],[-20,56],[-10,-60],[10,-60],[-12,-48],[12,-48]]) g(4,x,z);
 
-  /* ---- ore ---- */
-  b.ores(24+Math.floor(b.r()*13), [[-10,FL[3],-10,10,CL[3],10],[-17,FL[4],-73,17,FL[4]+13,-39]]);
+  b.placeTraps(); b.hangBanners();   // D580 to D582
+  /* ---- ore (D570, D602): 20 to 40 blocks of Tetrium and Illyrium in veins, never in the vault's walls or the boss circle's shell ---- */
+  b.ores(20+Math.floor(b.r()*21), [[-10,FL[3],-10,10,CL[3],10],[-17,FL[4],-73,17,FL[4]+13,-39]]);
 }
 
 function scV3(b){ /* 3: The Seven Circles. Seven henges, each over its own round chamber; tunnels run in under them to a great chamber two levels tall */
@@ -907,13 +1107,14 @@ function scV3(b){ /* 3: The Seven Circles. Seven henges, each over its own round
   C(2,-45,-43,-45,-33,'narrow');
   // level 3: four ways out of the great chamber's floor
   C(3,24,0,50,0,'bridge'); b.fill(50,FL[3]+1,-4,50,CL[3]-1,4,'brick'); b.fill(50,ST[3],-1,50,ST[3]+2,1,'door'); b.anchor('Vault',58,CL[3]+3,0,'v');
+  b.rec('vault', {door:[50,-40,0], facing:'east', inner:[51,-41,-8,65,-36,8]});
   C(3,-50,0,-24,0,'collapsed'); C(3,0,-50,0,-24,'ossuary'); C(3,0,24,0,50,'vault');
   C(3,1,-45,27,-45,'narrow'); C(3,-1,45,-27,45,'narrow');
   // level 4
   C(4,0,41,0,18,'vault'); C(4,-33,0,-19,0,'collapsed'); C(4,0,-35,0,-19,'ossuary');
 
   /* ---- stairs, shafts and hatches ---- */
-  b.stairs(0,22,0,0,-1,12,5,'deeptile',4); b.anchor('Entrance',0,8,22,'e');      // the great circle's stair
+  b.stairs(0,22,0,0,-1,12,5,'deeptile',4); b.anchor('Entrance',0,8,22,'e'); b.rec('entrance', {at:[0,0,22]});      // the great circle's stair
   b.stairs(0,-8,ST[1],0,-1,15,3,'deeptile',3);                                    // down from the great circle's chamber to the balcony
   b.stairs(-16,-10,ST[2],0,1,17,2,'deeptile',3); b.stairs(16,10,ST[2],0,-1,17,2,'deeptile',3);   // balcony to the great chamber's floor
   b.stairs(0,56,ST[1],0,-1,15,3,'deeptile',3); b.stairs(0,-56,ST[1],0,1,15,3,'deeptile',3);
@@ -939,11 +1140,11 @@ function scV3(b){ /* 3: The Seven Circles. Seven henges, each over its own round
   for (let i=0;i<8;i++){ const [x,z] = P(i/8*Math.PI*2+0.2,22.5); b.statue(x,ST[3],z); }
   b.mirrorFloor(-2,ST[4],50);
   b.ringPlinths(0,0,15,ST[4],12,0);
-  b.fill(-1,ST[4],-1,1,ST[4],1,'altar'); b.set(0,ST[4]+1,0,'ember',[0.8,0.3,0.8,0,-0.35,0]);
+  b.bossAltar(0,ST[4],1,'S');
   b.chain(0,-49,-47,0); b.set(0,-50,0,'tet',[0.5,1,0.5,0,0,0]);
   for (const [x,z] of [[-11,-11],[11,-11],[-11,11],[11,11]]){ b.chain(x,-52,-50,z); b.bones(x,ST[4],z); }
-  b.boss(0,ST[4]+1,8);
-  b.anchor('Great chamber',0,-30,-18,''); b.anchor('Boss circle',0,-42,8,'b'); b.anchor('Legendary',0,ST[4]+3,-12,'p');
+  b.boss(0,ST[4],8);
+  b.anchor('Great chamber',0,-30,-18,''); b.anchor('Boss circle',0,-42,8,'b'); b.anchor('Legendary',0,ST[4]+3,2,'p');
 
   /* ---- traps: twelve spots ---- */
   T(1,45,0,'z'); T(1,-45,0,'z');
@@ -962,7 +1163,6 @@ function scV3(b){ /* 3: The Seven Circles. Seven henges, each over its own round
   ch(1,20,-74,'E'); ch(1,20,-64,'M');                                             // the true reliquary
   ch(2,-52,-54,'M'); ch(2,66,18,'M');                                             // the cairn ossuary, the secret crypt
   ch(3,64,-7,'E'); ch(3,64,7,'E'); ch(3,64,0,'E');                                // the vault
-  ch(4,0,-12,'L');
   OUT.forEach(([cx,cz]) => { g(1,cx-4,cz); g(1,cx+4,cz); });
   kists.forEach(([kx,kz],i) => { if (i===0 || i===3) g(1,kx,kz); });
   for (const [x,z] of [[-6,-6],[6,-4],[45,12],[-45,-12]]) g(1,x,z);
@@ -972,8 +1172,9 @@ function scV3(b){ /* 3: The Seven Circles. Seven henges, each over its own round
   for (const [x,z] of [[-8,-14],[8,14],[14,-8],[-14,8],[44,0],[-58,0],[0,-57],[0,57],[12,-35],[33,-45],[-33,46],[58,4]]) g(3,x,z);
   for (const [x,z] of [[-8,58],[8,46],[-40,-6],[-40,6],[-6,-44],[6,-44],[-12,6],[12,6],[-14,-6],[14,-6]]) g(4,x,z);
 
-  /* ---- ore ---- */
-  b.ores(24+Math.floor(b.r()*13), [[50,FL[3],-9,66,CL[3],9],[-21,FL[4],-21,21,FL[4]+13,21]]);
+  b.placeTraps(); b.hangBanners();   // D580 to D582
+  /* ---- ore (D570, D602): 20 to 40 blocks of Tetrium and Illyrium in veins, never in the vault's walls or the boss circle's shell ---- */
+  b.ores(20+Math.floor(b.r()*21), [[50,FL[3],-9,66,CL[3],9],[-21,FL[4],-21,21,FL[4]+13,21]]);
 }
 
 const SETS = {
@@ -981,16 +1182,19 @@ const SETS = {
     {id:'1', name:'Great Henge', build:scV1, arena:relB, seed:401, axis:'x',
       floors:'4: two rings and the shrines, bone ring and crypts, deep ring and vault, boss circle', arenaFloors:'3 (shrine ring, vault, boss chamber)',
       text:'The Ring of Plinths grown into a great henge. Above ground: an earth bank and ditch round the whole site, broken where four avenues of paired stones and little cairns come in; an outer circle of thirty stones with lintels; a horseshoe of five trilithons; a ring of bluestones round a paved sanctuary with an altar stone, shard plinths and a well (a way in); obelisks at the quarters, the great shard lying fallen, dead trees, and a long barrow on the south avenue whose stone passage is the main entrance. A cairn hides a hatch (the second way in). Level 1: the well chamber, an inner and an outer ring joined by four radials of four corridor styles, four quarter rooms between the rings, twelve shrines round the outside, the barrow\'s hall, and the true reliquary off a blind alcove. Level 2: the cistern, the bone ring, eight crypts, the barrow\'s burial chamber, the cairn ossuary and a secret crypt. Level 3: the deep ring, four rooms, the deep works, an oubliette under a pit, and a bridge over a chasm to the vault. Level 4: the floor of mirrors and the round boss circle under the sanctuary.',
-      arenaText:'The arena form, the same for all three versions: a ring of twelve stones over a wide spiral well, a ring corridor with six shrines, a round vault under the well behind a sealed hatch, and a side stair past the puzzle tiles to a round boss chamber ringed with plinths. It holds no ore.'},
+      arenaText:'The arena form, the same for all three versions: a ring of twelve stones over a wide spiral well, a ring corridor with six shrines, a round vault under the well behind a sealed door down a stair from the ring, and a side stair past the puzzle tiles to a round boss chamber ringed with plinths. It holds no ore.'},
     {id:'2', name:'The Spiral', build:scV2, arena:relB, seed:409, axis:'x',
       floors:'4: one gallery winding down three turns, a landing on each level', arenaFloors:'3 (shrine ring, vault, boss chamber)',
       text:'One spiral of standing stones on the surface, winding nearly three turns inward to the spindle stone, with a gravel path between its arms; the stones grow taller toward the heart. A stair under a trilithon at the heart is the main entrance. Below, a gallery five wide winds down three full turns round a solid core, from level 1 to level 4, with eighteen shrines opening off it and a landing on each level. Level 1: a ring round the gallery, eight rooms beyond it and the foot of a ruined watch tower (a way in). Level 2: the bone ring, six crypts, the cairn ossuary (a hatch from a cairn), a secret crypt under a hidden stair, and the true reliquary inside the core behind a piston door in the gallery wall. Level 3: the vault inside the core, a deep road to the deep works and the star archive, and a bridge over a chasm to the shard quarry. Level 4: the floor of mirrors at the core\'s foot, the boss circle beyond the gallery to the north, the last shrine and the founders\' kist.',
-      arenaText:'The arena form, the same for all three versions: a ring of twelve stones over a wide spiral well, a ring corridor with six shrines, a round vault under the well behind a sealed hatch, and a side stair past the puzzle tiles to a round boss chamber ringed with plinths. It holds no ore.'},
+      arenaText:'The arena form, the same for all three versions: a ring of twelve stones over a wide spiral well, a ring corridor with six shrines, a round vault under the well behind a sealed door down a stair from the ring, and a side stair past the puzzle tiles to a round boss chamber ringed with plinths. It holds no ore.'},
     {id:'3', name:'The Seven Circles', build:scV3, arena:relB, seed:419, axis:'x',
       floors:'4: seven round chambers, tunnels and a great chamber two levels tall, rooms round its floor, boss circle', arenaFloors:'3 (shrine ring, vault, boss chamber)',
       text:'Seven smaller stone circles, each its own kind: the great circle with trilithons and an unfinished totem in the middle (its stair is the main entrance), a gate circle, a well circle (a way in), a circle of keeper statues, a fallen circle, a circle of obelisks and a circle of dead trees with the great shard lying beside it; gravel paths join them, and a cairn hides a hatch. Level 1: a round chamber under each circle, each dressed as its own room, with a kist beside it and crawls between neighbours; the true reliquary behind a kist. Level 2: from under each outer circle a tunnel of its own style runs in to a balcony round the great chamber, with side rooms along them; the cairn ossuary and a secret crypt. Level 3: the great chamber\'s floor, two levels below its dome, with stairs down from the balcony, a hanging shard and a ring of keepers; four ways out to the vault over a chasm, the deep works, the keepers\' tomb and the star chamber; an oubliette. Level 4: the floor of mirrors and the boss circle right under the great chamber.',
-      arenaText:'The arena form, the same for all three versions: a ring of twelve stones over a wide spiral well, a ring corridor with six shrines, a round vault under the well behind a sealed hatch, and a side stair past the puzzle tiles to a round boss chamber ringed with plinths. It holds no ore.'} ]}
+      arenaText:'The arena form, the same for all three versions: a ring of twelve stones over a wide spiral well, a ring corridor with six shrines, a round vault under the well behind a sealed door down a stair from the ring, and a side stair past the puzzle tiles to a round boss chamber ringed with plinths. It holds no ore.'} ]}
 };
+
+/* the arena form as a concept of its own (D599), so the exporter can name it: the same build as every version's arena form */
+SETS.arena = { el:null, card:null, concepts:[{id:'arena', name:'Arena form', build:relB, seed:401, axis:'x'}] };
 
 
 SETS.scp = { el:'v-sc', card:'c-sc', concepts: SETS.sc.concepts.map(c => ({ ...c, design:c.id, size:'M', sizeText:'Levels: ' + c.floors.replace(/^\d+: /, '') + '.' }))

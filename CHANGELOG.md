@@ -312,6 +312,12 @@ All notable changes to BSP-Dungeons-Bosses-Loot are written here. The format fol
 - GameTests for both puzzles: 2,000 rolls of each, every rings roll checked against an answer found by trying every pull; each driven in its dev room by a player's hands, with a ring dragging the next, a lever pulled while it is out, a wrong stone, the cradle, the solve once, a solved room staying solved, the return rolling anew, and a lever and the shard loaded after the return put back; tiles away at the roll shown when their chunk loads; an arena copy and a room laid otherwise left as they stand; a removed copy forgotten.
 - The Shard Circle's three palettes, of which each copy will pick one: grey sarsens (andesite standing stones, stone brick and deepslate); sun-baked (sandstone standing stones, cut sandstone, terracotta below); shard-dark (basalt standing stones, deepslate, amethyst glyphs). Its gold trims are honeycomb blocks. They are in `tools/structure_palette.py`; no Shard Circle copy is written yet.
   - The page of the three, `tools/preview/shard_circle_palettes.html`, shows the three versions and the arena form in each palette, written by `tools/preview/build_palette_page.js` (`shard_circle`, or `all`).
+- The Shard Circle's page (`tools/preview/shard_circle_versions.html`) is ready for the exporter, though no form is exported yet:
+  - it uses the First Reliquary's newer kits, so every trap block, Sealing Room, pit and arrow trap is recorded, and its trap spots and room dressings are laid last, as the exporter lays them;
+  - each form has a Boss Altar with the Legendary chest on its step, a recorded vault door and entrance, and its boss at standing level;
+  - the arena form's vault is reached down a stair from its ring corridor to an upright sealed door, where a sealed hatch stood;
+  - each version rolls 20 to 40 blocks of Tetrium and Illyrium ore in small veins (deepslate ores on the lower two levels), none in the arena form;
+  - the arena form is a form of its own (`arena`).
 
 ### Changed
 - Dev runs only: the guards' drops GameTest counts experience as each orb's value times its count, so orbs that merge while it waits no longer read as less experience and fail it. A GameTest checks that two merged orbs are counted whole.
