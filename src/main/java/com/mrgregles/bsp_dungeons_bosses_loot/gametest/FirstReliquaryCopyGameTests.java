@@ -233,7 +233,7 @@ public class FirstReliquaryCopyGameTests {
                     tile(level, lantern, FoundersStars.LANTERN_GLYPH, Light.DIM, form + ": lantern " + i);
                 }
             }
-            default -> throw new GameTestAssertException(form + " rolled the puzzle '" + copy.parts().puzzle() + "'");
+            default -> ShardCircleCopyGameTests.firstLook(level, copy, form, seed);
         }
     }
 

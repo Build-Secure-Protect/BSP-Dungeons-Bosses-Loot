@@ -26,6 +26,8 @@ DUNGEONS = {
     "carvers_deep": ["minecraft:husk", "minecraft:cave_spider"],
     # D588: the First Reliquary is a cathedral buried whole, its undead those of a crypt
     "first_reliquary": ["minecraft:zombie", "minecraft:skeleton"],
+    # D603: the Shard Circle's temple rings, the same crypt undead as the Reliquary
+    "shard_circle": ["minecraft:zombie", "minecraft:skeleton"],
 }
 
 # the pair for a dungeon with no list of its own, by the dimension its copy stands in (D338)

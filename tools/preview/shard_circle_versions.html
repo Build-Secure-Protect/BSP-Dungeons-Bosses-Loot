@@ -207,7 +207,7 @@ class Builder {
     for (let i=0; i<h; i++){ const t = i < h*0.45 ? 'chis' : (i%3===0 ? 'cracked' : 'polish');
       for (let a=-1; a<=1; a++) for (let b=-1; b<=1; b++){ if (Math.abs(a)+Math.abs(b)===2 && i%2) continue;
         if (lying){ if (axis==='x') this.set(x+i,y+1+a,z+b,t); else this.set(x+a,y+1+b,z+i,t); } else this.set(x+a,y+i,z+b,t); } }
-    if (!lying) this.set(x,y+Math.floor(h*0.3),z,'ill');
+    if (!lying) this.set(x,y+Math.floor(h*0.3),z,'ill',[0.9,0.9,0.9,0,0,0]);   // a glow, never a whole block of the ore (DBL-8c3a: ore only as rolled, D602)
   }
   anchor(text,x,y,z,cls){ this.anchors.push({text,x,y,z,cls:cls||''}); }
 }

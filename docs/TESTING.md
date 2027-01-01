@@ -948,3 +948,28 @@ Use a new world on a server with the jar and the pack, and find several Reliquar
 - [ ] The Carvers' Deep is unchanged: no copy reaches into a sea, a river or a beach.
 
 DBL-8b3d (2026-12-28) measured in a dev world's noise only (no pack): 156 and 136 of 1,024 regions on seeds 20261224 and 7777 hold a copy (41 and 36 before); in about 60 % of them the outer quarter of the footprint reaches water, mostly a river, and in about 40 % a corner of the whole footprint lies more than 12 blocks off the middle's surface.
+
+## DBL-8c3a: the Shard Circle walk-through (2026-12-31, unreleased)
+Use a normal world in survival with operator rights. Place each form with `/dbl place shard_circle <form>` (`1`, `2`, `3`, `arena`) or `/place structure bsp_dungeons_bosses_loot:shard_circle_<form>`, a long way apart (a version is about 155 blocks across and 90 deep). Stand inside a copy and run `/dbl_dev seal`: it names the copy's puzzle, its turn and its palette (A, B or C). Place each version until it has rolled each of its three puzzles.
+
+Every form:
+- [ ] The copy sits in the land whole, nothing cut off at a chunk edge, no water or lava running into it, no mob in it when it is first seen.
+- [ ] `/dbl_dev seal` says "sealed", the puzzle, the turn and the palette; the copy's blocks are that palette's (grey sarsens, sun-baked sandstone, or shard-dark basalt), its gold trims honeycomb blocks.
+- [ ] Walk from the entrance down to the boss circle: every ring, chamber, gallery and stair can be reached on foot, and the secrets open. In the arena form, the vault is reached down a stair from the ring corridor to its sealed door.
+- [ ] The Boss Altar stands in the boss circle with one Legendary chest on its step, facing the boss; it stays shut while the copy is sealed.
+- [ ] The vault door is shut while sealed; protected chests cannot be broken; every other chest gives its own loot once to each player.
+- [ ] Each trap place holds a working trap, armed, facing along its corridor; at the nine trap places too tight for some traps, those never roll there.
+- [ ] Guards (zombies and skeletons) appear at their places as you come near and do not despawn. None stands on a pit's gravel landing.
+- [ ] Versions 1, 2 and 3: Tetrium and Illyrium ore show in small veins in the walls, most of it deep down; the arena form shows none.
+- [ ] The puzzle shows its first roll as you reach it:
+  - the light of the shard: the shard's plinth glows and throws its light across the floor of mirrors, which stands turned so the light misses the lens in the short wall;
+  - the turning rings: three rings of glyph tiles in the antechamber's floor, the gate's tiles pale, three pull levers on its north wall; the keystone (three lit tiles) in a shrine (version 1: on level 1, west of the stair down; version 2: the last shrine on level 4; version 3: the level 4 shrine; the arena: a shrine off the ring corridor);
+  - the shadow clock: twelve dim glyph stones round a stone gnomon, the shard in its cradle beside them; the tablet's three lit tiles in the star chamber (version 2: in the library the star archive leads into; the arena: a shrine off the ring corridor).
+- [ ] Solve it as the puzzle's own walk-through (DBL-2d for the light, DBL-2f3 for the rings and the clock) says: the vault door opens and the Legendary chest opens. `/dbl_dev seal return` seals the copy again with a new roll.
+- [ ] A copy turned each of the four ways (`/dbl_dev seal` names the turn) works the same: the shard's light still leaves toward the mirrors, the rings' gate is still by the levers, the clock's hours still go clockwise.
+
+Arenas:
+- [ ] The arena form placed as an arena by BSP-Region Guard (once DBL-6 is in) is open from the start, its Legendary chest opens, no guard appears, and its mirrors, levers and shard stand still. Until then this cannot be seen in game: a placed copy registers as a world copy.
+
+- [ ] Stop the server with a copy half loaded and start it again: the rest of the copy (ore included) is written as before and it is still one copy.
+- [ ] The same in single player and on a Mohist server.

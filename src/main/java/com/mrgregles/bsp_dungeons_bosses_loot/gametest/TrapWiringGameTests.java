@@ -370,7 +370,9 @@ public class TrapWiringGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(template = EMPTY, timeoutTicks = 900, batch = "dbl_trap_wiring_far")
+    // 4800 ticks (DBL-8c3a, as DBL-T1's shade test): its far chunk's creatures load off the server thread, and a server that
+    // has fallen behind (after a batch that places many large copies) races through a short limit in a second
+    @GameTest(template = EMPTY, timeoutTicks = 4800, batch = "dbl_trap_wiring_far")
     public void a_placed_copys_arrow_traps_fire_every_dispenser_when_their_string_is_walked_into(GameTestHelper h) {
         DungeonFile f = file("1l");
         Placed[] c = new Placed[1];

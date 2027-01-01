@@ -432,7 +432,7 @@ public class CopyTurnGameTests {
      * plain properties, at the place the game turns its place to; and every facing part (its facing, a double chest's other
      * half, an axis, a rail's ends and slope, a wire's, wall's, fence's, bar's or tripwire's sides) points where the page's
      * points, turned, and at the same block the page's points at. The puzzle's spots too (DBL-4b2, D511), but for what its
-     * rule sets: a tile's or lever's light, a lever's notch, a stone's turn, lift and socket, a switch's shape.
+     * rule sets: a tile's or lever's light, a lever's notch, a stone's turn, lift and socket, a switch's shape, a plinth's step and light.
      */
     static void againstThePage(CarversDeepCopyGameTests.Placed p, CopyRecord r) {
         ServerLevel level = p.level;
@@ -507,8 +507,8 @@ public class CopyTurnGameTests {
             }
         }
         check(wrong.isEmpty(), p.form + " turned " + rolls.turn() + ": cells not the page's turned: " + wrong);
-        // a floor, so the check never passes by checking nothing (the First Reliquary's arena form has 63, the fewest)
-        check(pointers > 50, p.form + " turned " + rolls.turn() + ": only " + pointers + " facing parts checked");
+        // a floor, so the check never passes by checking nothing (the Shard Circle's arena form has 33, the fewest)
+        check(pointers > 30, p.form + " turned " + rolls.turn() + ": only " + pointers + " facing parts checked");
         check(spotCells == spots.size(), p.form + " turned " + rolls.turn() + ": " + spotCells + " of the puzzle's " + spots.size() + " spots checked against the page");
         BspDungeonsBossesLoot.LOGGER.info("DBL-4b1: {} turned {}: {} cells ({} of them the puzzle's {} spots) and {} facing parts against the page ({})", p.form, rolls.turn(), cells,
                 spotCells, copy.parts().puzzle(), pointers, kinds);
@@ -528,7 +528,9 @@ public class CopyTurnGameTests {
         return samePlain(page, here, Set.of(com.mrgregles.bsp_dungeons_bosses_loot.block.MarkedTileBlock.LIGHT, com.mrgregles.bsp_dungeons_bosses_loot.block.MarkedTileBlock.GLYPH,
                 com.mrgregles.bsp_dungeons_bosses_loot.block.PuzzleLeverBlock.LIGHT,
                 com.mrgregles.bsp_dungeons_bosses_loot.block.PuzzleLeverBlock.NOTCH, com.mrgregles.bsp_dungeons_bosses_loot.block.PuzzlePieceBlock.LIFTED,
-                com.mrgregles.bsp_dungeons_bosses_loot.block.PuzzlePieceBlock.SOCKET));
+                com.mrgregles.bsp_dungeons_bosses_loot.block.PuzzlePieceBlock.SOCKET,
+                // the light of the shard's plinths (D608): a mirror's step is rolled, every plinth's light the rule's; the shard's step turns with the copy
+                com.mrgregles.bsp_dungeons_bosses_loot.block.TurningPlinthBlock.TURN, com.mrgregles.bsp_dungeons_bosses_loot.block.TurningPlinthBlock.LIGHT));
     }
 
     private static boolean samePlain(BlockState page, BlockState here, Set<Property<?>> ruled) {

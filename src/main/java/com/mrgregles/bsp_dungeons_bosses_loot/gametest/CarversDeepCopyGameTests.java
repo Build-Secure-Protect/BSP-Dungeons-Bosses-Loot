@@ -127,7 +127,8 @@ public class CarversDeepCopyGameTests {
 
     /** The ore blocks a dungeon's copies may hold: the Carvers' Deep's Magnatite (D82), the First Reliquary's Tetrium and Illyrium (D570). */
     static Set<ResourceLocation> oreBlocksOf(DungeonFile f) {
-        return "first_reliquary".equals(f.dungeon) ? Set.of(TETRIUM, DEEP_TETRIUM, ILLYRIUM, DEEP_ILLYRIUM) : Set.of(MAGNATITE, DEEP_MAGNATITE);
+        // the `ores` kit's two kinds (D570: the First Reliquary and, D602, the Shard Circle), else the Magnatite kit's
+        return f.ores != null && "ores".equals(f.ores.kit()) || "first_reliquary".equals(f.dungeon) ? Set.of(TETRIUM, DEEP_TETRIUM, ILLYRIUM, DEEP_ILLYRIUM) : Set.of(MAGNATITE, DEEP_MAGNATITE);
     }
 
     static long seedOf(int s) {
